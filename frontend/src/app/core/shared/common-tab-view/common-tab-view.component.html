@@ -1,0 +1,88 @@
+@if (isMobile) {
+<div>
+    <div class="page-wrapper" [class.dimmed]="isPopoverOpen">
+        <div class="common-card mb-2 shadow-2" [ngClass]="activeTab?.background">
+            <div class="icon bg-white" [ngClass]="activeTab?.color">
+                <i [ngClass]="activeTab?.icon"></i>
+            </div>
+            <div class="info">
+                <div class="info-text">
+                    <strong>{{ activeTab?.title }}</strong>
+                    <span>
+                      {{ activeTab?.subTitle }}
+                    </span>
+                </div>
+                <p-button icon="pi pi-ellipsis-v" [rounded]="true" [text]="true" class="more-btn"
+                    (onClick)="openPopover($event)">
+                </p-button>
+            </div>
+        </div>
+    </div>
+    @if (isPopoverOpen) {
+    <div class="overlay" (click)="closePopover()"></div>
+    }
+    @if (!activeTab?.noTable) {
+    <app-common-table [data]="data" [totalRecords]="totalRecords" [config]="tableConfig" [lazyLoadEvent]="lazyLoadEvent"
+        (lazyLoad)="fetchData($event)" [commentHistory]="commentHistory" [rowExpansionTemplate]="rowExpansionTemplate"
+        (actionClick)="handleAction($event)">
+    </app-common-table>
+    }
+</div>
+}
+
+@if (!isMobile) {
+<p-tabs [value]="activeTabIndex" scrollable (valueChange)="onTabChange($event, null)">
+    <p-tablist>
+        @for (tab of tabList; track tab.value) {
+        <p-tab [value]="tab.value">
+            {{ tab.title }}
+            @if (tab.notify) {
+            <p-badge [value]="tab.notificationCount || 0"></p-badge>
+            }
+        </p-tab>
+        }
+    </p-tablist>
+    <p-tabpanels>
+        @for (tab of tabList; track tab.value) {
+        <p-tabpanel [value]="tab.value">
+            @if (!tab?.noTable) {
+            <app-common-table [data]="data" [totalRecords]="totalRecords" [config]="tableConfig"
+                (lazyLoad)="fetchData($event, tab.value)" [rowExpansionTemplate]="rowExpansionTemplate"
+                [lazyLoadEvent]="lazyLoadEvent" (actionClick)="handleAction($event)">
+            </app-common-table>
+            }
+        </p-tabpanel>
+        }
+    </p-tabpanels>
+</p-tabs>
+}
+
+<p-popover #popover (onHide)="closePopover()">
+    <div class="p-2 w-20rem">
+        @for (tab of tabList; track tab.value; let last = $last) {
+            <div class="flex align-items-center justify-content-between px-3 py-2"
+                [ngClass]="getTabClasses(tab)" [ngStyle]="getTabStyles(tab)"
+                (click)="onTabChange(tab.value, popover)"
+                (keypress)="onTabChange(tab.value, popover)">
+                <div class="flex align-items-center gap-2">
+                    <div class="flex align-items-center justify-content-center border-circle"
+                        [ngClass]="getIconClasses(tab)" [ngStyle]="getIconStyles(tab)"
+                        style="width: 20px; height: 20px;">
+                        <i [class]="tab.icon" class="text-xs"></i>
+                    </div>
+                    <span class="font-semibold">
+                      {{ tab.title }}
+                    </span>
+                </div>
+                @if (tab.notificationCount) {
+                <span class="font-semibold" [ngStyle]="getCountStyles(tab)">
+                    {{ tab.notificationCount }}
+                </span>
+                }
+            </div>
+            @if (!last) {
+            <div class="h-1rem"></div>
+            }
+        }
+    </div>
+</p-popover>

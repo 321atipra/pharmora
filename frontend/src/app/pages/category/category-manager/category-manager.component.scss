@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+
+/* ── Category grid: give the shared table the tree-like look from the mock ── */
+:host ::ng-deep .category-tree-table {
+  /* circular light-teal row-toggler around the chevron */
+  .p-datatable-tbody > tr > td:first-child .p-button {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--app-primary) 12%, #ffffff);
+    color: var(--app-primary);
+
+    &:hover {
+      background: color-mix(in srgb, var(--app-primary) 20%, #ffffff);
+    }
+  }
+
+  /* folder glyph before the category name (config: iconToHeader) */
+  .p-datatable-tbody > tr > td .pi-folder {
+    margin-right: 0.5rem;
+    font-size: 1.05rem;
+    color: var(--app-primary);
+  }
+
+  /* bold category name — second column (first is the toggler) */
+  .p-datatable-tbody > tr > td:nth-child(2) {
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
+}
+
+/* ── Medicines revealed when a category row is expanded ── */
+.medicines-panel {
+  background: color-mix(in srgb, var(--app-primary) 3%, #ffffff);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--app-primary-dark);
+
+    i {
+      font-size: 1rem;
+    }
+  }
+
+  &__view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--app-primary-dark);
+    text-decoration: underline;
+    cursor: pointer;
+
+    i {
+      font-size: 0.75rem;
+    }
+  }
+
+  &__empty {
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+    color: var(--app-text-muted);
+  }
+
+  /* link icon rendered as a rounded teal badge before the medicine name */
+  ::ng-deep .p-datatable-tbody > tr > td .pi-link {
+    margin-right: 0.5rem;
+    padding: 0.4rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    background: color-mix(in srgb, var(--app-primary) 12%, #ffffff);
+    color: var(--app-primary);
+  }
+
+  /* keep the nested medicine rows at normal weight (the category-grid
+     bold rule above would otherwise leak into this nested table) */
+  ::ng-deep .p-datatable-tbody > tr > td:nth-child(2) {
+    font-weight: 400;
+    color: var(--app-text);
+  }
+
+  /* lighter header for the nested medicines table — the mock uses a subtle
+     grey, not the brand-teal header the shared skin applies by default */
+  ::ng-deep .p-datatable-thead > tr > th {
+    background: var(--app-surface) !important;
+    color: var(--app-text) !important;
+  }
+
+  /* the mock shows no paginator inside the panel — the "View all" link
+     is the overflow affordance instead */
+  ::ng-deep .p-paginator {
+    display: none;
+  }
+}

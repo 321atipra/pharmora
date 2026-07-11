@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Brand teal diagonal gradient -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="45%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+
+    <!-- Soft radial glow, top-left -->
+    <radialGradient id="glow" cx="18%" cy="12%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Repeating medical motif tile: plus + capsule -->
+    <pattern id="motif" x="0" y="0" width="180" height="180" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
+      <g fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="3">
+        <!-- medical cross -->
+        <path d="M40 20 h18 v18 h18 v18 h-18 v18 h-18 v-18 h-18 v-18 h18 z"/>
+        <!-- capsule / pill -->
+        <g transform="translate(120 118) rotate(35)">
+          <rect x="-26" y="-13" width="52" height="26" rx="13"/>
+          <line x1="0" y1="-13" x2="0" y2="13"/>
+        </g>
+      </g>
+      <!-- dots -->
+      <g fill="#ffffff" fill-opacity="0.08">
+        <circle cx="150" cy="30" r="4"/>
+        <circle cx="20" cy="150" r="4"/>
+      </g>
+    </pattern>
+  </defs>
+
+  <!-- layers -->
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#motif)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+
+  <!-- large faint decorative crosses -->
+  <g fill="#ffffff" fill-opacity="0.05">
+    <path d="M250 780 h70 v70 h70 v70 h-70 v70 h-70 v-70 h-70 v-70 h70 z"/>
+    <path d="M1560 150 h55 v55 h55 v55 h-55 v55 h-55 v-55 h-55 v-55 h55 z"/>
+  </g>
+
+  <!-- heartbeat / ECG line -->
+  <path d="M0 560 H620 l40 -70 l40 150 l55 -260 l50 300 l45 -120 H1920"
+        fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

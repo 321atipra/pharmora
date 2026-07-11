@@ -1,0 +1,326 @@
+@if (!isMobile) {
+<p-table styleClass="my-table" #dt [value]="data" [lazy]="true" [rows]="rows" [first]="first"
+    (onLazyLoad)="onLazyLoad($event)" [paginator]="true" [rowHover]="true" dataKey="{{config.dataKey}}"
+    [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="rowsPerPageOptions"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [(selection)]="selectedRows" selectionMode="multiple" [expandedRowKeys]="expandedRows" responsiveLayout="scroll"
+    (onRowExpand)="onRowExpand($event)" (onRowCollapse)="onRowCollapse($event)" [scrollable]="true"
+    scrollHeight="calc(100vh - 260px)" paginatorDropdown="true" paginatorDropdownAppendTo="body"
+    [paginatorPosition]="'bottom'">
+
+    <ng-template pTemplate="header">
+        <tr>
+            @if (config.enableSelectAll && config.showCheckbox) {
+            <th id="selectAll" style="width: 3rem">
+                <p-checkbox binary="true" [(ngModel)]="selectAll" (onChange)="toggleSelectAll()"
+                    styleClass="sharp-checkbox"> </p-checkbox>
+            </th>
+            }
+            @if (!config.enableSelectAll && config.showCheckbox) {
+            <th id="singleSelect" style="width: 3rem">#</th>
+            }
+            @if (config.hasAccordian) {
+            <th id="#"></th>
+            }
+            @for (key of headers; track key) {
+            <th id="{{key}}" (click)="onHeaderSort(key)" (keydown.enter)="onHeaderSort(key)">
+                <span class="flex align-items-center gap-2">
+                    {{ config.desktopColumns[key] | translate }}
+                    <i class="fa-solid fa-sort"></i>
+                </span>
+            </th>
+            }
+            @if (hideActionColumn) {
+            <th scope="col">Actions</th>
+            }
+        </tr>
+    </ng-template>
+
+    <ng-template #body let-row let-col let-expanded="expanded">
+        <tr (contextmenu)="emitRightClick({ originalEvent: $event, row: row })"
+            [class.bg-orange-50]="row.isHighlighted"
+            [ngClass]="rowClassFn ? rowClassFn(row) : null">
+            @if (config.enableSelectAll && config.showCheckbox) {
+            <td>
+                <p-checkbox binary="true" [id]="'select' + row[config.dataKey]" [(ngModel)]="row._checked"
+                    (onChange)="onRowCheckboxChange(row,$event)" styleClass="sharp-checkbox">
+                </p-checkbox>
+            </td>
+            }
+            @if (!config.enableSelectAll && config.showCheckbox) {
+            <td>
+                <p-radiobutton name="rowSelect" [value]="row" [(ngModel)]="selectedRow" styleClass="sharp-radio"
+                    [id]="'select' + row[config.dataKey]" (ngModelChange)="onRowSelect()">
+                </p-radiobutton>
+            </td>
+            }
+            @if (config.hasAccordian) {
+            <td>
+                <button pButton pRipple [pRowToggler]="row" class="p-button-text p-button-rounded p-button-plain"
+                    [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                </button>
+            </td>
+            }
+            @for (col of headers; track col) {
+            <td>
+                <app-table-cell [row]="row" [col]="col" [config]="config" [isMobile]="'DESKTOP'"
+                    [commentHistory]="commentHistory" (actionClick)="handleActionClick($event)">
+                </app-table-cell>
+            </td>
+            }
+            @if (hideActionColumn) {
+            <td class="actions-column">
+                <div class="flex gap-2">
+                    @for (action of getRowActions(row); track action.buttonId) {
+                        @if (action.type === 'BUTTON') {
+                        <button pButton [icon]="action.icon" id="{{action.buttonId}}"
+                            [severity]="resolveSeverity(action.severity)" [class]="action.class"
+                            pTooltip="{{ action.tooltip }}"
+                            (click)="triggerAction(action.buttonId, row, $event)"
+                            class="bg-white p-button-outlined text-[14px]">
+                            <span class="flex align-items-center gap-2">
+                                @if (action.label) { <span>{{ action.label }}</span> }
+                                @if (action.badge >= 0) {
+                                <span class="p-badge" [ngClass]="action.badgeClass">
+                                  {{ action.badge }}
+                                </span>
+                                }
+                            </span>
+                        </button>
+                        }
+                        @if (action.type === 'SPLIT_BUTTON') {
+                        <div>
+                            <p-splitButton [icon]="action.icon" [rounded]="action.size === 'rounded'"
+                                [dropdownIcon]="'pi pi-chevron-down'" showDropdown="true"
+                                (onDropdownClick)="onOpenActionMenu(row, action, $event)"
+                                [severity]="resolveSeverity(action.severity)" [label]="action.label ?? ''"
+                                [class]="action.class" pTooltip="{{ action.tooltip }}"
+                                [model]="menuItems" appendTo="body">
+                            </p-splitButton>
+                        </div>
+                        }
+                    }
+                </div>
+            </td>
+            }
+        </tr>
+    </ng-template>
+
+    <ng-template #expandedrow let-row>
+        <tr>
+            <td [attr.colspan]="12">
+                <div class="p-3">
+                    <ng-container *ngTemplateOutlet="rowExpansionTemplate; context: { $implicit: row }"></ng-container>
+                </div>
+            </td>
+        </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+        <tr>
+            <td [attr.colspan]="headers.length + (config.showCheckbox ? 1 : 0) + (config.hasAccordian ? 1 : 0) + (hideActionColumn ? 1 : 0)"
+                class="text-center py-5 text-gray-500">
+                <i class="pi pi-inbox text-3xl mb-2 block"></i>
+                <div class="text-lg font-medium">
+                  No data found
+                </div>
+            </td>
+        </tr>
+    </ng-template>
+
+</p-table>
+}
+
+
+@if (isMobile) {
+<div class="mobile-dataview-wrapper">
+
+    @if (data.length == 0) {
+    <div class="card flex flex-column align-items-center justify-content-center py-6 text-center surface-0 border-round">
+        <i class="fa-solid fa-magnifying-glass fa-shake text-4xl text-400 mb-3"></i>
+        <span class="text-lg font-medium text-600">
+          No data found.
+        </span>
+    </div>
+    }
+
+    @if (data.length > 0) {
+    <p-dataview [value]="data" [rows]="rows">
+        <ng-template #list let-items>
+            <div class="grid">
+                @for (row of items; track $index; let i = $index) {
+                <div class="col-12 px-0">
+                    <div class="surface-card border-round-xl p-3 shadow-1 border-left-4 cursor-pointer transition-all transition-duration-200 hover:shadow-3"
+                        [class.border-orange-300]="row.isHighlighted"
+                        [ngClass]="rowClassFn ? rowClassFn(row) : null" tabindex="-1">
+
+                        @if (config.showCheckbox) {
+                        <div class="col-12 px-0 flex justify-content-end">
+                            @if (config.enableSelectAll) {
+                            <p-checkbox binary="true" [(ngModel)]="row._checked"
+                                (onChange)="onRowCheckboxChange(row,$event)"
+                                (click)="$event.stopPropagation()" styleClass="sharp-checkbox">
+                            </p-checkbox>
+                            }
+                            @if (!config.enableSelectAll) {
+                            <p-radiobutton name="rowSelect" [value]="row" [(ngModel)]="selectedRow"
+                                [id]="'select' + row[config.dataKey]" (ngModelChange)="onRowSelect()"
+                                styleClass="sharp-radio">
+                            </p-radiobutton>
+                            }
+                        </div>
+                        }
+
+                        @if (config.mobileHeader?.length) {
+                        <div class="flex align-items-center gap-3 py-1 mobile-card-header">
+                            <div class="flex align-items-center justify-content-center border-circle font-bold mobile-avatar"
+                                [ngClass]="getAvatarColorClass(row)"
+                                style="width: 48px; height: 48px; min-width: 48px; font-size: 1.1rem;">
+                                {{ getAvatarLetter(row) }}
+                            </div>
+                            <div class="flex flex-column flex-1 overflow-hidden">
+                                @for (item of leftDisplayFields; track item.key; let idx = $index) {
+                                <div [ngClass]="idx === 0
+                                        ? 'text-base font-bold text-900 white-space-nowrap overflow-hidden text-overflow-ellipsis'
+                                        : 'text-sm text-500 white-space-nowrap overflow-hidden text-overflow-ellipsis mt-1'">
+                                    <app-table-cell [row]="row" [col]="item.key" [config]="config"
+                                        [isMobile]="'MOBILE'" (actionClick)="handleActionClick($event)">
+                                    </app-table-cell>
+                                </div>
+                                }
+                            </div>
+                            <div class="flex flex-column align-items-end gap-1"
+                                (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+                                @for (item of rightDisplayFields; track item.key; let idx = $index) {
+                                <div [ngClass]="[item.class || '', idx === 0 ? '' : 'text-xs text-500 mt-1']">
+                                    <app-table-cell [row]="row" [col]="item.key" [config]="config"
+                                        [isMobile]="'MOBILE'" (actionClick)="handleActionClick($event)">
+                                    </app-table-cell>
+                                </div>
+                                }
+                            </div>
+                            <button class="expand-btn bg-transparent border-none cursor-pointer flex align-items-center justify-content-center"
+                                (click)="toggleCard(i); $event.stopPropagation()">
+                                <i class="pi text-sm text-500"
+                                    [ngClass]="activeKey === (currentPage + '_' + i) ? 'pi-chevron-up' : 'pi-chevron-down'">
+                                </i>
+                            </button>
+                        </div>
+                        }
+
+                        <div class="mobile-details-container overflow-hidden"
+                             [style.height]="activeKey === (currentPage + '_' + i) ? 'auto' : '0'"
+                             [style.opacity]="activeKey === (currentPage + '_' + i) ? '1' : '0'"
+                             style="transition: all 0.3s ease-in-out;">
+
+                            <div class="border-top-1 surface-border my-3 opacity-50"></div>
+                            <div class="px-2 mb-3 mt-1">
+                                <span class="text-xs font-bold text-400 uppercase tracking-widest opacity-60 border-left-3 border-primary pl-2">
+                                    Detailed Information
+                                </span>
+                            </div>
+
+                            <div class="grid mb-1 overflow-visible px-1">
+                                @for (item of mobileHeaders; track item) {
+                                <div class="col-6 py-2">
+                                    <div class="flex flex-column gap-1 px-3 py-2 border-round-xl bg-gray-50 border-1 border-transparent hover:border-blue-100 hover:bg-blue-50 transition-all h-full">
+                                        <div class="text-xs font-bold text-500 uppercase tracking-wider mb-1 opacity-70">
+                                            {{ config.mobileSubHeader?.[item] | translate }}
+                                        </div>
+                                        <div class="text-sm font-semibold text-900 flex align-items-center min-h-1rem overflow-hidden"
+                                             [class.line-clamp-2]="isLongValue(row, item) && !isExpanded(row, item)"
+                                             style="word-break: break-word; overflow-wrap: anywhere;">
+                                            <app-table-cell [row]="row" [col]="item" [config]="config"
+                                                (actionClick)="handleActionClick($event)" [isMobile]="'MOBILE'">
+                                            </app-table-cell>
+                                        </div>
+                                        @if (isLongValue(row, item)) {
+                                        <div class="mt-1">
+                                            <button class="bg-transparent border-none p-0 text-blue-500 font-bold text-xs cursor-pointer hover:underline flex align-items-center gap-1"
+                                                (click)="toggleValue(row, item, $event)">
+                                                {{ isExpanded(row, item) ? 'Show less' : 'Read more' }}
+                                                <i class="pi" [ngClass]="isExpanded(row, item) ? 'pi-chevron-up' : 'pi-chevron-right'" style="font-size: 0.6rem;"></i>
+                                            </button>
+                                        </div>
+                                        }
+                                    </div>
+                                </div>
+                                }
+                            </div>
+
+                            @if (hideActionColumn) {
+                            <div class="mobile-actions-wrapper p-3 border-round-xl bg-gray-50 border-1 border-gray-100">
+                                <div class="text-xs font-bold text-500 mb-3 uppercase tracking-widest text-center opacity-60">
+                                  Available Actions
+                                </div>
+                                <div class="grid grid-nogutter">
+                                    @for (action of getRowActions(row); track action.buttonId) {
+                                    <div [class]="getRowActions(row).length === 1 ? 'col-12' : (getRowActions(row).length === 2 ? 'col-6' : 'col-4')"
+                                         class="p-1">
+                                        <button pButton [icon]="action.icon" [label]="action.label || ''"
+                                            [severity]="resolveSeverity(action.severity)"
+                                            class="w-full mobile-action-btn flex justify-content-center"
+                                            [id]="action.buttonId"
+                                            (click)="triggerAction(action.buttonId, row, $event); $event.stopPropagation()">
+                                            @if (action.badge !== undefined && action.badge !== null) {
+                                            <span class="p-badge ml-2" [ngClass]="action.badgeClass">
+                                              {{ action.badge }}
+                                            </span>
+                                            }
+                                        </button>
+                                    </div>
+                                    }
+                                    @for (action of getRowActions(row); track action.buttonId) {
+                                        @if (action.type === 'SPLIT_BUTTON') {
+                                        <div class="col-12 p-1">
+                                            <button pButton [icon]="action.icon" [label]="action.label || 'More Options'"
+                                                [severity]="resolveSeverity(action.severity)"
+                                                class="w-full mobile-action-btn"
+                                                (click)="onOpenActionMenu(row, action, $event); menu.toggle($event); $event.stopPropagation()">
+                                                <i class="pi pi-chevron-down ml-2 text-xs"></i>
+                                            </button>
+                                        </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            }
+
+                            @if (rowExpansionTemplate) {
+                            <div class="mt-3 text-center">
+                                <button pButton
+                                    [icon]="expansionOpenKeys.has(currentPage + '_' + i) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                                    [label]="expansionOpenKeys.has(currentPage + '_' + i) ? 'Hide Details' : 'View Details'"
+                                    class="p-button-outlined p-button-sm w-full"
+                                    (click)="toggleExpansion(i, $event)">
+                                </button>
+                            </div>
+                            }
+
+                            @if (rowExpansionTemplate && expansionOpenKeys.has(currentPage + '_' + i)) {
+                            <div class="mt-3">
+                                <ng-container *ngTemplateOutlet="rowExpansionTemplate; context: { $implicit: row }"></ng-container>
+                            </div>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </ng-template>
+    </p-dataview>
+    }
+
+    @if (data.length > 0) {
+    <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
+        [totalRecords]="totalRecords" [rowsPerPageOptions]="rowsPerPageOptions" dropdownAppendTo="body"
+        [showFirstLastIcon]="true" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" />
+    }
+
+</div>
+}
+
+
+<p-menu #menu [popup]="true" [model]="menuItems"></p-menu>

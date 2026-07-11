@@ -1,0 +1,47 @@
+.balance-header {
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid #0d9488;
+
+  margin-left: -1.5rem;
+  margin-right: -1.5rem;
+  width: calc(100% + 2.7rem);
+}
+
+/* Mobile-only page header. On desktop (≥ 992px, the layout $breakpoint) the
+   topbar breadcrumb trail provides page context, so this in-content title/
+   subtitle block is hidden — mirroring the .topbar-breadcrumb (desktop) /
+   .content-breadcrumb (mobile) split in _responsive.scss. */
+@media screen and (min-width: 992px) {
+  .balance-header {
+    display: none;
+  }
+}
+
+/* 👇 reserves space whether button exists or not */
+.back-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-btn {
+  color: #111827;
+}
+
+.header-title {
+  flex: 1;
+  color: #111827;
+  padding-left: 16px;
+}
+
+.header-title .title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.header-title .subtitle {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}

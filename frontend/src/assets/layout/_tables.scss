@@ -1,0 +1,67 @@
+/* ──────────────────────────────────────────────────────────────
+   Shared table skin — `.my-table`
+   Global (not component-scoped) so the shared table wrappers
+   (common-table / common-edit-table) share one skin and the
+   component-standards audit (which lints src/app SCSS) leaves it be.
+   Header uses the MEDICO brand token per CLAUDE.md §4.3.
+   ────────────────────────────────────────────────────────────── */
+.my-table {
+  .p-button-icon {
+    font-size: 14px;
+  }
+
+  .p-datatable-thead {
+    > tr {
+      > th {
+        background-color: var(--app-primary);
+        color: #ffffff;
+      }
+
+      > td {
+        background-color: color-mix(
+          in srgb,
+          var(--app-primary) 4%,
+          transparent
+        );
+      }
+    }
+  }
+
+  /* PrimeNG's treetable theme sets a surface header bg with higher specificity,
+     so force the brand header to match common-table. */
+  .p-treetable-thead > tr > th {
+    background-color: var(--app-primary) !important;
+    color: #ffffff !important;
+  }
+
+  /* keep the tree toggler aligned with the cell text */
+  .p-treetable-toggler {
+    vertical-align: middle;
+  }
+
+  thead tr:first-child th {
+    &:first-child {
+      border-top-left-radius: 0.5rem;
+      border-bottom-left-radius: 0.5rem;
+    }
+
+    &:last-child {
+      border-top-right-radius: 0.5rem;
+      border-bottom-right-radius: 0.5rem;
+    }
+  }
+
+  tbody tr td {
+    border-color: var(--app-border);
+
+    &:first-child {
+      border-top-left-radius: 0.5rem;
+      border-bottom-left-radius: 0.5rem;
+    }
+
+    &:last-child {
+      border-top-right-radius: 0.5rem;
+      border-bottom-right-radius: 0.5rem;
+    }
+  }
+}

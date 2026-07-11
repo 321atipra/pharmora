@@ -1,0 +1,254 @@
+[
+  {
+    "menuId": "100000",
+    "menuName": "DASHBOARD",
+    "menuPosition": 1,
+    "icon": "pi pi-home",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "100001",
+        "subMenuName": "Overview",
+        "subMenuPosition": 1,
+        "icon": "pi pi-th-large",
+        "mobileIcon": "home",
+        "routerLink": "/",
+        "menuId": ["MN100001"]
+      }
+    ]
+  },
+  {
+    "menuId": "200000",
+    "menuName": "CATALOG",
+    "menuPosition": 2,
+    "icon": "pi pi-book",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "200001",
+        "subMenuName": "Medicines",
+        "subMenuPosition": 1,
+        "icon": "pi pi-box",
+        "mobileIcon": "home",
+        "routerLink": "/medicine",
+        "menuId": ["MN200001"]
+      },
+      {
+        "subMenuId": "200002",
+        "subMenuName": "Categories",
+        "subMenuPosition": 2,
+        "icon": "pi pi-th-large",
+        "mobileIcon": "home",
+        "routerLink": "/category",
+        "menuId": ["MN200002"]
+      },
+      {
+        "subMenuId": "200004",
+        "subMenuName": "Discounts",
+        "subMenuPosition": 3,
+        "icon": "pi pi-percentage",
+        "mobileIcon": "home",
+        "routerLink": "/discount",
+        "menuId": ["MN200004"]
+      }
+    ]
+  },
+  {
+    "menuId": "300000",
+    "menuName": "PROCUREMENT",
+    "menuPosition": 3,
+    "icon": "pi pi-truck",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "300001",
+        "subMenuName": "Suppliers",
+        "subMenuPosition": 1,
+        "icon": "pi pi-users",
+        "mobileIcon": "home",
+        "routerLink": "/supplier",
+        "menuId": ["MN300001"]
+      },
+      {
+        "subMenuId": "300003",
+        "subMenuName": "Purchase Orders",
+        "subMenuPosition": 2,
+        "icon": "pi pi-shopping-bag",
+        "mobileIcon": "home",
+        "routerLink": "/purchase",
+        "menuId": ["MN300003"]
+      },
+      {
+        "subMenuId": "300004",
+        "subMenuName": "Purchase Returns",
+        "subMenuPosition": 4,
+        "icon": "pi pi-replay",
+        "mobileIcon": "home",
+        "routerLink": "/purchase-return",
+        "menuId": ["MN300004"]
+      }
+    ]
+  },
+  {
+    "menuId": "400000",
+    "menuName": "SALES",
+    "menuPosition": 4,
+    "icon": "pi pi-shopping-cart",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "400001",
+        "subMenuName": "Customers",
+        "subMenuPosition": 1,
+        "icon": "pi pi-user",
+        "mobileIcon": "home",
+        "routerLink": "/customer",
+        "menuId": ["MN400001"]
+      },
+      {
+        "subMenuId": "400002",
+        "subMenuName": "Sales / Billing",
+        "subMenuPosition": 2,
+        "icon": "pi pi-shopping-cart",
+        "mobileIcon": "home",
+        "routerLink": "/sales",
+        "menuId": ["MN400002"]
+      },
+      {
+        "subMenuId": "400003",
+        "subMenuName": "Sales Returns",
+        "subMenuPosition": 3,
+        "icon": "pi pi-undo",
+        "mobileIcon": "home",
+        "routerLink": "/sales-return",
+        "menuId": ["MN400003"]
+      }
+    ]
+  },
+  {
+    "menuId": "500000",
+    "menuName": "INVENTORY",
+    "menuPosition": 5,
+    "icon": "pi pi-database",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "500001",
+        "subMenuName": "Stock",
+        "subMenuPosition": 1,
+        "icon": "pi pi-database",
+        "mobileIcon": "home",
+        "routerLink": "/inventory",
+        "menuId": ["MN500001"]
+      },
+      {
+        "subMenuId": "500002",
+        "subMenuName": "Batches",
+        "subMenuPosition": 2,
+        "icon": "pi pi-clone",
+        "mobileIcon": "home",
+        "routerLink": "/batch",
+        "menuId": ["MN500002"]
+      },
+      {
+        "subMenuId": "500003",
+        "subMenuName": "Expiry",
+        "subMenuPosition": 3,
+        "icon": "pi pi-calendar-times",
+        "mobileIcon": "home",
+        "routerLink": "/expiry",
+        "menuId": ["MN500003"]
+      }
+    ]
+  },
+  {
+    "menuId": "700000",
+    "menuName": "HUMAN RESOURCES",
+    "menuPosition": 6,
+    "icon": "pi pi-id-card",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "700001",
+        "subMenuName": "Staff & Roles",
+        "subMenuPosition": 1,
+        "icon": "pi pi-id-card",
+        "mobileIcon": "home",
+        "routerLink": "/staff",
+        "menuId": ["MN700001"]
+      },
+      {
+        "subMenuId": "700002",
+        "subMenuName": "Role & Permissions",
+        "subMenuPosition": 2,
+        "icon": "pi pi-th-large",
+        "mobileIcon": "home",
+        "routerLink": "/staff/roles",
+        "menuId": ["MN700002"]
+      },
+      {
+        "subMenuId": "700003",
+        "subMenuName": "Approval Limits",
+        "subMenuPosition": 3,
+        "icon": "pi pi-sliders-h",
+        "mobileIcon": "home",
+        "routerLink": "/staff/approval-limits",
+        "menuId": ["MN700003"]
+      }
+    ]
+  },
+  {
+    "menuId": "800000",
+    "menuName": "INSIGHTS",
+    "menuPosition": 8,
+    "icon": "pi pi-chart-line",
+    "mobileIcon": "home",
+    "subMenuResponse": [
+      {
+        "subMenuId": "800001",
+        "subMenuName": "Reports",
+        "subMenuPosition": 1,
+        "icon": "pi pi-chart-bar",
+        "mobileIcon": "home",
+        "routerLink": "/report",
+        "menuId": ["MN800001"]
+      },
+      {
+        "subMenuId": "800002",
+        "subMenuName": "Notifications",
+        "subMenuPosition": 2,
+        "icon": "pi pi-bell",
+        "mobileIcon": "home",
+        "routerLink": "/notifications",
+        "menuId": ["MN800002"]
+      }
+    ]
+  },
+  {
+    "menuId": "900000",
+    "menuName": "SYSTEM",
+    "menuPosition": 9,
+    "icon": "pi pi-cog",
+    "mobileIcon": "settings",
+    "subMenuResponse": [
+      {
+        "subMenuId": "900001",
+        "subMenuName": "Settings",
+        "subMenuPosition": 1,
+        "icon": "pi pi-cog",
+        "mobileIcon": "settings",
+        "routerLink": "/settings",
+        "menuId": ["MN900001"]
+      },
+      {
+        "subMenuId": "900002",
+        "subMenuName": "Audit Log",
+        "subMenuPosition": 2,
+        "icon": "pi pi-history",
+        "mobileIcon": "settings",
+        "routerLink": "/audit",
+        "menuId": ["MN900002"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,141 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.supplier.ledger' | translate"
+  [subtitle]="'app.title.supplier.ledger.subtitle' | translate"
+  [backButton]="true"
+  (actionClick)="onBreadcrumbAction($event)"
+/>
+
+<!-- Supplier picker -->
+<div class="card mb-3">
+  <div class="grid formgrid align-items-end">
+    <div class="col-12 md:col-6 field mb-0">
+      <label for="supplierPicker">
+        {{ 'app.label.supplier' | translate }}
+      </label>
+      <p-select
+        inputId="supplierPicker"
+        [options]="supplierOptions"
+        [ngModel]="selectedSupplierId()"
+        (ngModelChange)="onSupplierChange($event)"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        [filter]="true"
+        filterBy="label"
+        class="w-full"
+        [placeholder]="'app.placeholder.select.supplier' | translate"
+      />
+    </div>
+  </div>
+</div>
+
+@if (supplier()) {
+  <!-- Summary cards -->
+  <div class="grid mb-1">
+    <div class="col-12 md:col-4">
+      <div class="common-card danger">
+        <div class="icon danger">
+          <i class="pi pi-wallet"></i>
+        </div>
+        <div class="info">
+          <div class="info-text">
+            <span>
+              {{ 'app.label.outstanding.balance' | translate }}
+            </span>
+            <strong>&#8377; {{ outstanding() | number: '1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-4">
+      <div class="common-card primary">
+        <div class="icon primary">
+          <i class="pi pi-arrow-down-left"></i>
+        </div>
+        <div class="info">
+          <div class="info-text">
+            <span>
+              {{ 'app.label.total.debit' | translate }}
+            </span>
+            <strong>&#8377; {{ totalDebit() | number: '1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-4">
+      <div class="common-card info">
+        <div class="icon info">
+          <i class="pi pi-arrow-up-right"></i>
+        </div>
+        <div class="info">
+          <div class="info-text">
+            <span>
+              {{ 'app.label.total.credit' | translate }}
+            </span>
+            <strong>&#8377; {{ totalCredit() | number: '1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger table -->
+  <div class="request-header accent mb-3">
+    <i class="pi pi-book"></i>
+    {{ 'app.title.ledger.entries' | translate }}
+    <div class="request-action flex align-items-center gap-2 flex-wrap">
+      <button
+        type="button"
+        class="icon-btn"
+        style="background: #166534; border-color: #166534"
+        (click)="exportExcel()"
+      >
+        <span class="icon-btn__icon-wrapper">
+          <i
+            class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+            style="color: #166534"
+          ></i>
+        </span>
+        <span class="icon-btn__text">
+          {{ 'app.label.excel' | translate }}
+        </span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        style="background: #b91c1c; border-color: #b91c1c"
+        (click)="exportPdf()"
+      >
+        <span class="icon-btn__icon-wrapper">
+          <i
+            class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+            style="color: #b91c1c"
+          ></i>
+        </span>
+        <span class="icon-btn__text">
+          {{ 'app.label.pdf' | translate }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <app-common-table
+      [data]="entries()"
+      [totalRecords]="entries().length"
+      [config]="LEDGER_TABLE_CONFIG"
+    ></app-common-table>
+  </div>
+} @else {
+  <div class="card text-center py-6">
+    <i
+      class="pi pi-book"
+      style="font-size: 2rem; color: var(--app-text-muted)"
+    ></i>
+    <p class="mt-2" style="color: var(--app-text-muted)">
+      {{ 'app.label.select.supplier.hint' | translate }}
+    </p>
+  </div>
+}

@@ -1,0 +1,150 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.audit' | translate"
+  [subtitle]="'app.title.audit.subtitle' | translate"
+/>
+
+<!-- Filter bar (shared component) — export buttons projected into the header -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #166534; border-color: #166534"
+    (click)="exportExcel()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+        style="color: #166534"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.excel' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #b91c1c; border-color: #b91c1c"
+    (click)="exportPdf()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+        style="color: #b91c1c"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.pdf' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #2563eb; border-color: #2563eb"
+    (click)="exportCsv()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-download icon-btn__icon-wrapper__icon"
+        style="color: #2563eb"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.csv' | translate }}
+    </span>
+  </button>
+</app-common-filters>
+
+<!-- Section header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-history"></i>
+  {{ 'app.title.audit.trail' | translate }}
+</div>
+
+<div class="card">
+  <app-common-table
+    [data]="logs()"
+    [totalRecords]="logs().length"
+    [config]="AUDIT_TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>
+
+<!-- Change details dialog -->
+<p-dialog
+  [header]="'app.title.change.details' | translate"
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [style]="{ width: '720px' }"
+  styleClass="audit-details-dialog"
+>
+  @if (selectedLog(); as log) {
+    <div class="grid">
+      <div class="col-12 md:col-6 field mb-2">
+        <label>
+          {{ 'app.label.timestamp' | translate }}
+        </label>
+        <div class="detail-value">
+          {{ log.timestamp | date: 'medium' }}
+        </div>
+      </div>
+      <div class="col-12 md:col-6 field mb-2">
+        <label>
+          {{ 'app.label.user' | translate }}
+        </label>
+        <div class="detail-value">
+          {{ log.userName }} ({{ log.userId }})
+        </div>
+      </div>
+      <div class="col-12 md:col-4 field mb-2">
+        <label>
+          {{ 'app.label.action' | translate }}
+        </label>
+        <div class="detail-value">
+          <p-tag
+            [value]="log.action"
+            [severity]="log.action | actionSeverity"
+          />
+        </div>
+      </div>
+      <div class="col-12 md:col-4 field mb-2">
+        <label>
+          {{ 'app.label.entity' | translate }}
+        </label>
+        <div class="detail-value">
+          {{ log.entity }}
+        </div>
+      </div>
+      <div class="col-12 md:col-4 field mb-2">
+        <label>
+          {{ 'app.label.record.id' | translate }}
+        </label>
+        <div class="detail-value">
+          {{ log.recordId }}
+        </div>
+      </div>
+      <div class="col-12 md:col-6 field mb-2">
+        <label>
+          {{ 'app.label.before.value' | translate }}
+        </label>
+        <pre class="value-box before">{{ log.beforeValue || '—' }}</pre>
+      </div>
+      <div class="col-12 md:col-6 field mb-2">
+        <label>
+          {{ 'app.label.after.value' | translate }}
+        </label>
+        <pre class="value-box after">{{ log.afterValue || '—' }}</pre>
+      </div>
+    </div>
+  }
+</p-dialog>

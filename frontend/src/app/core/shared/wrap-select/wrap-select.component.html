@@ -1,0 +1,7 @@
+<div #container class="w-full">
+    <p-select [ngModel]="value" (ngModelChange)="onModelChange($event)" [options]="options" [optionLabel]="optionLabel"
+        [optionValue]="optionValue" [placeholder]="placeholder" filter="true" [filterBy]="optionLabel"
+        [filterPlaceholder]="filterPlaceholder" [styleClass]="'w-full ' + styleClass" [id]="id" [disabled]="disabled"
+        appendTo="body" [readonly]="readOnly" [panelStyle]="panelStyle" [editable]="editable" [showClear]="!readOnly"
+        panelStyleClass="wrap-select-panel"></p-select>
+</div>

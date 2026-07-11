@@ -1,0 +1,18 @@
+<div class="balance-header mb-3">
+    <div class="back-slot">
+        @if (backButton) {
+        <button pButton icon="pi pi-arrow-left" class="p-button-text p-button-rounded header-btn"
+            (click)="backToPrevious()">
+        </button>
+        }
+    </div>
+
+    <div class="header-title">
+        <div class="title mb-1">
+          {{ title }}
+        </div>
+        <div class="subtitle">
+          {{ subtitle }}
+        </div>
+    </div>
+</div>

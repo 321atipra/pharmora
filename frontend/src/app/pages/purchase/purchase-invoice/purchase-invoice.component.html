@@ -1,0 +1,98 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.three.way.match' | translate"
+  [subtitle]="'app.title.three.way.match.subtitle' | translate"
+  [backButton]="true"
+  (actionClick)="onBreadcrumbAction($event)"
+/>
+
+<!-- PO picker -->
+<div class="card mb-3">
+  <div class="grid formgrid align-items-end">
+    <div class="col-12 md:col-6 field mb-0">
+      <label for="poPicker">
+        {{ 'app.label.purchase.order' | translate }}
+      </label>
+      <p-select
+        inputId="poPicker"
+        [options]="poOptions"
+        [ngModel]="selectedPoId()"
+        (ngModelChange)="onPoChange($event)"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        [filter]="true"
+        filterBy="label"
+        class="w-full"
+        [placeholder]="'app.placeholder.select.po' | translate"
+      />
+    </div>
+  </div>
+</div>
+
+@if (rows().length > 0) {
+  <!-- Summary cards -->
+  <div class="grid mb-1">
+    <div class="col-12 md:col-6">
+      <div class="common-card success">
+        <div class="icon success">
+          <i class="pi pi-check-circle"></i>
+        </div>
+        <div class="info">
+          <div class="info-text">
+            <span>
+              {{ 'app.label.matched.lines' | translate }}
+            </span>
+            <strong>{{ matchedCount() }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-6">
+      <div class="common-card danger">
+        <div class="icon danger">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+        <div class="info">
+          <div class="info-text">
+            <span>
+              {{ 'app.label.mismatch.lines' | translate }}
+            </span>
+            <strong>{{ mismatchCount() }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="request-header accent mb-3">
+    <i class="pi pi-check-square"></i>
+    {{ 'app.title.match.comparison' | translate }}
+    <div class="request-action">
+      <p-button
+        [label]="'app.label.post.payable' | translate"
+        icon="pi pi-wallet"
+        (onClick)="postPayable()"
+      />
+    </div>
+  </div>
+
+  <div class="card">
+    <app-common-table
+      [data]="tableData()"
+      [totalRecords]="tableData().length"
+      [config]="MATCH_TABLE_CONFIG"
+    ></app-common-table>
+  </div>
+} @else {
+  <div class="card text-center py-6">
+    <i
+      class="pi pi-check-square"
+      style="font-size: 2rem; color: var(--app-text-muted)"
+    ></i>
+    <p class="mt-2" style="color: var(--app-text-muted)">
+      {{ 'app.label.select.po.match.hint' | translate }}
+    </p>
+  </div>
+}

@@ -1,0 +1,155 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.expiry.management' | translate"
+  [subtitle]="'app.title.expiry.management.subtitle' | translate"
+/>
+
+<!-- Summary cards -->
+<div class="grid mb-1">
+  <div class="col-12 md:col-3">
+    <div class="common-card orange">
+      <div class="icon orange">
+        <i class="pi pi-clock"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.near.expiry.value' | translate }}
+          </span>
+          <strong>&#8377; {{ nearExpiryValue() | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card danger">
+      <div class="icon danger">
+        <i class="pi pi-ban"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.expired.value' | translate }}
+          </span>
+          <strong>&#8377; {{ expiredValue() | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card indigo">
+      <div class="icon indigo">
+        <i class="pi pi-clock"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.near.expiry.count' | translate }}
+          </span>
+          <strong>{{ nearExpiryCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card purple">
+      <div class="icon purple">
+        <i class="pi pi-times-circle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.expired.count' | translate }}
+          </span>
+          <strong>{{ expiredCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter row -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-sliders-h"></i>
+  {{ 'app.label.filters' | translate }}
+  <div class="request-action flex align-items-center gap-2 flex-wrap">
+    <button
+      type="button"
+      class="icon-btn"
+      style="background: #166534; border-color: #166534"
+      (click)="exportExcel()"
+    >
+      <span class="icon-btn__icon-wrapper">
+        <i
+          class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+          style="color: #166534"
+        ></i>
+      </span>
+      <span class="icon-btn__text">
+        {{ 'app.label.excel' | translate }}
+      </span>
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      style="background: #b91c1c; border-color: #b91c1c"
+      (click)="exportPdf()"
+    >
+      <span class="icon-btn__icon-wrapper">
+        <i
+          class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+          style="color: #b91c1c"
+        ></i>
+      </span>
+      <span class="icon-btn__text">
+        {{ 'app.label.pdf' | translate }}
+      </span>
+    </button>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="grid formgrid align-items-end">
+    <div class="col-12 md:col-4 field mb-0">
+      <label for="selectedBucket">
+        {{ 'app.label.expiry.status' | translate }}
+      </label>
+      <p-select
+        inputId="selectedBucket"
+        [options]="bucketOptions"
+        [(ngModel)]="selectedBucket"
+        (ngModelChange)="onBucketChange()"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        class="w-full"
+        [placeholder]="'app.label.all' | translate"
+      />
+    </div>
+    <div class="col-12 md:col-8 field mb-0 flex align-items-end">
+      <p class="hint-text m-0">
+        <i class="pi pi-info-circle"></i>
+        {{
+          'app.label.expiry.threshold.note'
+            | translate: { days: nearExpiryDays }
+        }}
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Expiry table -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-exclamation-triangle"></i>
+  {{ 'app.title.expiry.register' | translate }}
+</div>
+
+<div class="card">
+  <app-common-table
+    [data]="rows()"
+    [totalRecords]="rows().length"
+    [config]="EXPIRY_TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>

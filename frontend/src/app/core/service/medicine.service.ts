@@ -1,0 +1,262 @@
+import { Injectable, signal } from '@angular/core';
+import {
+  CreateMedicineRequest,
+  Medicine,
+} from '../interface/medicine.interface';
+
+@Injectable({ providedIn: 'root' })
+export class MedicineService {
+  private readonly _items = signal<Medicine[]>([
+    {
+      id: 1,
+      genericName: 'Paracetamol 650mg',
+      brandName: 'Dolo 650',
+      manufacturer: 'Micro Labs',
+      category: 'Analgesics',
+      subCategory: 'Antipyretics',
+      scheduleType: 'OTC',
+      prescriptionRequired: 'No',
+      hsnCode: '30049099',
+      gstSlab: 12,
+      unitOfMeasure: 'Tablet',
+      packType: 'Strip',
+      baseUnitConversionFactor: 15,
+      reorderLevel: 100,
+      rackLocation: 'A1-03',
+      barcode: '8901234500011',
+      mrp: 32.5,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 2,
+      genericName: 'Amoxicillin 500mg',
+      brandName: 'Mox 500',
+      manufacturer: 'Sun Pharma',
+      category: 'Antibiotics',
+      subCategory: 'Penicillins',
+      scheduleType: 'H',
+      prescriptionRequired: 'Yes',
+      hsnCode: '30042019',
+      gstSlab: 12,
+      unitOfMeasure: 'Capsule',
+      packType: 'Strip',
+      baseUnitConversionFactor: 10,
+      reorderLevel: 80,
+      rackLocation: 'B2-11',
+      barcode: '8901234500028',
+      mrp: 68.0,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 3,
+      genericName: 'Azithromycin 250mg',
+      brandName: 'Azithral 250',
+      manufacturer: 'Alembic',
+      category: 'Antibiotics',
+      subCategory: 'Macrolides',
+      scheduleType: 'H1',
+      prescriptionRequired: 'Yes',
+      hsnCode: '30042019',
+      gstSlab: 12,
+      unitOfMeasure: 'Tablet',
+      packType: 'Strip',
+      baseUnitConversionFactor: 6,
+      reorderLevel: 60,
+      rackLocation: 'B3-04',
+      barcode: '8901234500035',
+      mrp: 118.5,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 4,
+      genericName: 'Pantoprazole 40mg',
+      brandName: 'Pan 40',
+      manufacturer: 'Alkem',
+      category: 'Antacids',
+      subCategory: 'Proton Pump Inhibitors',
+      scheduleType: 'H',
+      prescriptionRequired: 'Yes',
+      hsnCode: '30049099',
+      gstSlab: 12,
+      unitOfMeasure: 'Tablet',
+      packType: 'Strip',
+      baseUnitConversionFactor: 15,
+      reorderLevel: 90,
+      rackLocation: 'C1-07',
+      barcode: '8901234500042',
+      mrp: 96.0,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 5,
+      genericName: 'Cetirizine 10mg',
+      brandName: 'Cetzine',
+      manufacturer: 'Dr. Reddys',
+      category: 'Antihistamines',
+      subCategory: 'Second Generation',
+      scheduleType: 'OTC',
+      prescriptionRequired: 'No',
+      hsnCode: '30049099',
+      gstSlab: 5,
+      unitOfMeasure: 'Tablet',
+      packType: 'Strip',
+      baseUnitConversionFactor: 10,
+      reorderLevel: 120,
+      rackLocation: 'A2-09',
+      barcode: '8901234500059',
+      mrp: 28.0,
+      status: 'Active',
+      inUse: false,
+    },
+    {
+      id: 6,
+      genericName: 'Metformin 500mg',
+      brandName: 'Glycomet 500',
+      manufacturer: 'USV',
+      category: 'Antidiabetics',
+      subCategory: 'Biguanides',
+      scheduleType: 'H',
+      prescriptionRequired: 'Yes',
+      hsnCode: '30049099',
+      gstSlab: 5,
+      unitOfMeasure: 'Tablet',
+      packType: 'Strip',
+      baseUnitConversionFactor: 20,
+      reorderLevel: 150,
+      rackLocation: 'D1-02',
+      barcode: '8901234500066',
+      mrp: 24.5,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 7,
+      genericName: 'Insulin Glargine 100IU',
+      brandName: 'Lantus',
+      manufacturer: 'Sanofi',
+      category: 'Antidiabetics',
+      subCategory: 'Insulins',
+      scheduleType: 'H1',
+      prescriptionRequired: 'Yes',
+      hsnCode: '30043900',
+      gstSlab: 5,
+      unitOfMeasure: 'Vial',
+      packType: 'Box',
+      baseUnitConversionFactor: 1,
+      reorderLevel: 25,
+      rackLocation: 'F1-01',
+      barcode: '8901234500073',
+      mrp: 852.0,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 8,
+      genericName: 'Vitamin D3 60000 IU',
+      brandName: 'Uprise D3',
+      manufacturer: 'Alkem',
+      category: 'Vitamins',
+      subCategory: 'Fat Soluble',
+      scheduleType: 'OTC',
+      prescriptionRequired: 'No',
+      hsnCode: '30045090',
+      gstSlab: 18,
+      unitOfMeasure: 'Sachet',
+      packType: 'Box',
+      baseUnitConversionFactor: 4,
+      reorderLevel: 40,
+      rackLocation: 'E2-05',
+      barcode: '8901234500080',
+      mrp: 132.0,
+      status: 'Active',
+      inUse: false,
+    },
+    {
+      id: 9,
+      genericName: 'Alprazolam 0.5mg',
+      brandName: 'Alprax 0.5',
+      manufacturer: 'Torrent',
+      category: 'Psychotropics',
+      subCategory: 'Benzodiazepines',
+      scheduleType: 'X',
+      prescriptionRequired: 'Yes',
+      hsnCode: '30049099',
+      gstSlab: 12,
+      unitOfMeasure: 'Tablet',
+      packType: 'Strip',
+      baseUnitConversionFactor: 15,
+      reorderLevel: 30,
+      rackLocation: 'G1-01',
+      barcode: '8901234500097',
+      mrp: 54.0,
+      status: 'Active',
+      inUse: true,
+    },
+    {
+      id: 10,
+      genericName: 'ORS Sachet',
+      brandName: 'Electral',
+      manufacturer: 'FDC',
+      category: 'Electrolytes',
+      subCategory: 'Rehydration',
+      scheduleType: 'OTC',
+      prescriptionRequired: 'No',
+      hsnCode: '30049099',
+      gstSlab: 0,
+      unitOfMeasure: 'Sachet',
+      packType: 'Loose',
+      baseUnitConversionFactor: 1,
+      reorderLevel: 200,
+      rackLocation: 'A3-12',
+      barcode: '8901234500103',
+      mrp: 22.0,
+      status: 'Inactive',
+      inUse: false,
+    },
+  ]);
+  private nextId = 11;
+
+  getAll(): Medicine[] {
+    return this._items();
+  }
+
+  getById(id: number): Medicine | undefined {
+    return this._items().find((i) => i.id === id);
+  }
+
+  /** BR-MED-04 — barcode must be unique across all Active medicines. */
+  isBarcodeTaken(barcode: string, excludeId?: number): boolean {
+    return this._items().some(
+      (i) =>
+        i.status === 'Active' && i.barcode === barcode && i.id !== excludeId,
+    );
+  }
+
+  create(payload: CreateMedicineRequest): void {
+    this._items.update((items) => [
+      ...items,
+      { ...payload, id: this.nextId++ },
+    ]);
+  }
+
+  update(id: number, payload: Partial<CreateMedicineRequest>): void {
+    this._items.update((items) =>
+      items.map((i) => (i.id === id ? { ...i, ...payload } : i)),
+    );
+  }
+
+  /** BR-MED-02 — soft delete (deactivate) when the medicine is in use. */
+  deactivate(id: number): void {
+    this._items.update((items) =>
+      items.map((i) => (i.id === id ? { ...i, status: 'Inactive' } : i)),
+    );
+  }
+
+  delete(id: number): void {
+    this._items.update((items) => items.filter((i) => i.id !== id));
+  }
+}

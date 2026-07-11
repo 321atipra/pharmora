@@ -1,0 +1,69 @@
+::ng-deep .comment-history-overlay {
+  width: 380px !important;
+}
+/* Fix entire popover size */
+.comment-history-overlay .p-popover-content {
+  width: 220px;
+  max-height: 300px;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+/* Scroll only the list */
+.comment-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 10px 10px;
+
+  max-height: 350px; /* header space adjusted */
+  overflow-y: auto; /* scrollbar */
+}
+.comment-text {
+  white-space: pre-line;
+}
+
+.notification-row {
+  padding: 10px 12px;
+  border: 1px solid #dbe3ec;
+  border-radius: 10px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  overflow: hidden;
+  word-break: break-word;
+
+  margin-bottom: 10px;
+}
+
+.notification-row .text-gray-800 {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Hover effect */
+.notification-row:hover {
+  border-color: #1976d2;
+  background-color: #f0f7ff;
+}
+
+/* When unread */
+.unread-notification {
+  font-weight: 600;
+  border-left: 4px solid #1976d2; // highlight bar
+  background-color: #d6e1f7;
+}
+
+/* Keep border visible when clicked (active state) */
+.notification-row:active {
+  border-color: #1976d2;
+  background-color: #e8f2ff;
+}
+
+.blur-overlay {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(5px);
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 1000;
+  pointer-events: none;
+}

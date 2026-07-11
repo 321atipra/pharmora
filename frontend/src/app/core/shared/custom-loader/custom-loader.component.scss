@@ -1,0 +1,64 @@
+.custom-loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.4); /* lighter translucent white overlay */
+  backdrop-filter: blur(6px); /* stronger blur for contrast */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999 !important; /* ensure it's always on top */
+}
+
+.loader-content {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Brighter logo with stronger glow */
+.loader-logo {
+  width: 100px;
+  height: auto;
+  z-index: 2;
+  animation: pulse 2.5s infinite ease-in-out;
+  filter: drop-shadow(0 0 25px rgba(255, 255, 255, 1)); /* intense white glow */
+}
+
+/* Spinner ring with stronger blue glow */
+.spinner-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top: 3px solid #007ad9;
+  border-radius: 50%;
+  animation: spin 1.2s linear infinite;
+  z-index: 1;
+  box-shadow: 0 0 20px rgba(0, 122, 217, 0.6); /* brighter glowing ring */
+}
+
+/* Animations */
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+}

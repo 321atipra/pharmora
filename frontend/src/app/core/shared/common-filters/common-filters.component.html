@@ -1,0 +1,76 @@
+<!-- Filters header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-sliders-h"></i>
+  {{ 'app.label.filters' | translate }}
+</div>
+
+<div class="card mb-3">
+  <div class="grid formgrid align-items-end">
+    @for (f of fields; track f.key) {
+      <div class="field mb-2" [ngClass]="f.colClass || 'col-12 md:col-4'">
+        <label [for]="f.key">{{ f.label | translate }}</label>
+
+        @switch (f.type) {
+          @case ('text') {
+            <input
+              pInputText
+              [id]="f.key"
+              [ngModel]="value[f.key]"
+              (ngModelChange)="onFieldChange(f.key, $event)"
+              class="w-full"
+              [placeholder]="(f.placeholder || '') | translate"
+            />
+          }
+          @case ('select') {
+            <p-select
+              [inputId]="f.key"
+              [options]="f.options || []"
+              [ngModel]="value[f.key]"
+              (ngModelChange)="onFieldChange(f.key, $event)"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              [filter]="!!f.filter"
+              filterBy="label"
+              class="w-full"
+              [placeholder]="'app.label.all' | translate"
+            />
+          }
+          @case ('date') {
+            <app-wrap-datepicker
+              [inputId]="f.key"
+              [ngModel]="value[f.key]"
+              (ngModelChange)="onFieldChange(f.key, $event)"
+              [placeholder]="(f.placeholder || '') | translate"
+            />
+          }
+        }
+      </div>
+    }
+
+    @if (showActions) {
+      <div
+        class="col-12 md:col-4 field mb-0 flex gap-2 justify-content-end align-items-end"
+      >
+        <p-button
+          [label]="'app.label.reset' | translate"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="onReset()"
+        />
+        <p-button
+          [label]="'app.label.search' | translate"
+          icon="pi pi-search"
+          (onClick)="onSearch()"
+        />
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Export buttons — their own card below the filter; the page projects the
+     .icon-btn buttons here. Card auto-hides when nothing is projected. -->
+<div class="card export-card mb-3">
+  <ng-content></ng-content>
+</div>

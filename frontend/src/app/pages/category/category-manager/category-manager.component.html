@@ -1,0 +1,127 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.category.manager' | translate"
+  [subtitle]="'app.title.category.manager.subtitle' | translate"
+/>
+
+<!-- Filter bar (shared component) — export buttons projected into the header -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #166534; border-color: #166534"
+    (click)="exportExcel()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+        style="color: #166534"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.excel' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #b91c1c; border-color: #b91c1c"
+    (click)="exportPdf()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+        style="color: #b91c1c"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.pdf' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #2563eb; border-color: #2563eb"
+    (click)="exportCsv()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-download icon-btn__icon-wrapper__icon"
+        style="color: #2563eb"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.csv' | translate }}
+    </span>
+  </button>
+</app-common-filters>
+
+<!-- Section header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-sitemap"></i>
+  {{ 'app.title.category.hierarchy' | translate }}
+  <div class="request-action">
+    <p-button
+      [label]="'app.label.new.category' | translate"
+      icon="pi pi-plus"
+      (onClick)="addCategory()"
+    />
+  </div>
+</div>
+
+<div class="card category-tree-table">
+  <app-common-table
+    [data]="categoryRows()"
+    [totalRecords]="categoryRows().length"
+    [config]="CATEGORY_TABLE_CONFIG"
+    [rowExpansionTemplate]="medicinesTpl"
+    (actionClick)="handleAction($event)"
+  >
+  </app-common-table>
+</div>
+
+<!-- Expansion panel: the selected category's medicines -->
+<ng-template #medicinesTpl let-category>
+  <div class="medicines-panel">
+    <div class="medicines-panel__header">
+      <div class="medicines-panel__title">
+        <i class="pi pi-clipboard"></i>
+        <span>
+          {{ 'app.label.medicines.in' | translate }} {{ category.name }} ({{
+            medicinesFor(category).length
+          }})
+        </span>
+      </div>
+      @if (medicinesFor(category).length) {
+        <a
+          class="medicines-panel__view-all"
+          href="javascript:void(0)"
+          (click)="viewAllMedicines(category)"
+        >
+          {{ 'app.label.view.all' | translate }}
+          <i class="pi pi-chevron-right"></i>
+        </a>
+      }
+    </div>
+
+    @if (medicinesFor(category).length) {
+      <app-common-table
+        [data]="medicinesFor(category)"
+        [totalRecords]="medicinesFor(category).length"
+        [config]="MEDICINE_SUB_CONFIG"
+        (actionClick)="handleMedicineAction($event)"
+      >
+      </app-common-table>
+    } @else {
+      <div class="medicines-panel__empty">
+        {{ 'app.label.no.medicines' | translate }}
+      </div>
+    }
+  </div>
+</ng-template>

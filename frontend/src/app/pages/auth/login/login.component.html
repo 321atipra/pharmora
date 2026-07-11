@@ -1,0 +1,263 @@
+<div class="auth-shell">
+  <div class="login-box" [attr.data-mobile-step]="mobileStep()">
+    <!-- Left brand panel -->
+    <aside class="auth-brand">
+      <div class="auth-brand-inner">
+        <img
+          src="assets/logo/app-logo.png"
+          alt="Pharmora"
+          class="auth-brand-logo"
+        />
+
+        <h2 class="auth-brand-title">
+          Smarter Pharmacy Management
+        </h2>
+        <p class="auth-brand-tagline">
+          Manage inventory, billing, suppliers, staff and prescriptions — all
+          from one powerful platform.
+        </p>
+
+        <ul class="auth-brand-features">
+          <li>
+            <i class="fa-solid fa-boxes-stacked chip-info"></i>
+            <div class="feat-text">
+              <span class="feat-title">
+                Smart Inventory &amp; Stock Tracking
+              </span>
+              <span class="feat-sub">
+                Real-time stock updates and low-stock alerts
+              </span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-cart-shopping chip-success"></i>
+            <div class="feat-text">
+              <span class="feat-title">
+                Fast Billing &amp; Sales
+              </span>
+              <span class="feat-sub">
+                Quick invoices and seamless checkout
+              </span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-users-gear chip-info"></i>
+            <div class="feat-text">
+              <span class="feat-title">
+                Staff &amp; Role Management
+              </span>
+              <span class="feat-sub">
+                Manage staff, permissions and activities
+              </span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-shield-halved chip-premium"></i>
+            <div class="feat-text">
+              <span class="feat-title">
+                Secure &amp; Reliable
+              </span>
+              <span class="feat-sub">
+                Advanced security with data protection
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <img
+        src="assets/logo/pharmacy-illustration.svg"
+        alt=""
+        class="auth-brand-illustration"
+      />
+
+      <!-- mobile-only: step 1 → step 2 -->
+      <div class="mobile-step-nav">
+        <div class="step-dots">
+          <span class="on"></span>
+          <span></span>
+        </div>
+        <button type="button" class="step-continue" (click)="nextStep()">
+          Continue <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right form panel -->
+    <div class="auth-panel">
+      <!-- Top bar: back (mobile) + language selector -->
+      <div class="auth-topbar">
+        <button type="button" class="step-back" (click)="prevStep()">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <div class="lang-select" (focusout)="onLangBlur($event)">
+          <button
+            type="button"
+            class="lang-trigger"
+            (click)="toggleLang()"
+            aria-label="Language"
+          >
+            <i class="fa-solid fa-globe"></i>
+            <span>
+              {{ currentLangLabel() }}
+            </span>
+            <i
+              class="fa-solid fa-chevron-down lang-caret"
+              [class.open]="langOpen()"
+            ></i>
+          </button>
+          @if (langOpen()) {
+            <ul class="lang-menu">
+              @for (lang of languages; track lang.code) {
+                <li>
+                  <button
+                    type="button"
+                    [class.active]="currentLang() === lang.code"
+                    (click)="selectLang(lang.code)"
+                  >
+                    {{ lang.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <div class="auth-content">
+        <div class="auth-logo">
+          <img src="assets/logo/app-logo.png" alt="Pharmora" />
+        </div>
+
+        <h1 class="auth-title">
+          {{ 'app.title.welcome.back' | translate }}
+        </h1>
+        <p class="auth-subtitle">
+          {{ 'app.title.login.subtitle' | translate }}
+        </p>
+
+        <form [formGroup]="form" (ngSubmit)="doLogIn()" class="auth-form">
+          <div class="field">
+            <label for="userName" class="required-field">
+              {{ 'app.label.username' | translate }}
+            </label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-user input-lead-icon"></i>
+              <input
+                id="userName"
+                type="text"
+                pInputText
+                class="w-full"
+                formControlName="userName"
+                [placeholder]="'app.placeholder.username' | translate"
+                autocomplete="username"
+              />
+            </div>
+            @if (submitted() && form.get('userName')?.invalid) {
+              <small class="auth-error">{{
+                'app.error.username.required' | translate
+              }}</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="password" class="required-field">
+              {{ 'app.label.password' | translate }}
+            </label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-lock input-lead-icon"></i>
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                pInputText
+                class="w-full"
+                formControlName="password"
+                [placeholder]="'app.placeholder.password' | translate"
+                autocomplete="current-password"
+              />
+              <i
+                class="pi password-toggle"
+                [class.pi-eye]="showPassword()"
+                [class.pi-eye-slash]="!showPassword()"
+                (click)="togglePassword()"
+                (keydown.enter)="togglePassword()"
+                tabindex="0"
+                role="button"
+              ></i>
+            </div>
+            @if (submitted() && form.get('password')?.invalid) {
+              <small class="auth-error">{{
+                'app.error.password.required' | translate
+              }}</small>
+            }
+          </div>
+
+          <div class="auth-row">
+            <div class="flex align-items-center gap-2">
+              <p-checkbox
+                inputId="rememberMe"
+                formControlName="rememberMe"
+                [binary]="true"
+              />
+              <label for="rememberMe" class="remember-label">
+                {{ 'app.label.remember.me' | translate }}
+              </label>
+            </div>
+            <a routerLink="/auth/forgot-password" class="auth-link">
+              {{ 'app.label.forgot.password' | translate }}
+            </a>
+          </div>
+
+          <p-button
+            type="submit"
+            class="w-full auth-submit"
+            [label]="'app.button.sign.in' | translate"
+            icon="pi pi-sign-in"
+          />
+        </form>
+
+        <div class="trust-badges">
+          <span>
+            <i class="fa-solid fa-lock"></i> Secure Login
+          </span>
+          <span class="dot">
+            •
+          </span>
+          <span>
+            <i class="fa-solid fa-shield-halved"></i> 256-bit Encryption
+          </span>
+          <span class="dot">
+            •
+          </span>
+          <span>
+            <i class="fa-solid fa-hospital"></i> Trusted by 250+ Pharmacies
+          </span>
+        </div>
+      </div>
+
+      <div class="auth-footer">
+        <span class="secure-note">
+          <i class="fa-solid fa-shield-halved"></i> Your data is secure with us
+        </span>
+        <span class="footer-right">
+          <span class="footer-links">
+            <a href="#" (click)="$event.preventDefault()">Privacy</a>
+            <span class="sep">
+              •
+            </span>
+            <a href="#" (click)="$event.preventDefault()">Terms</a>
+            <span class="sep">
+              •
+            </span>
+            <a href="#" (click)="$event.preventDefault()">Support</a>
+          </span>
+          <span class="footer-copy"
+            >&copy; 2026 Pharmora Technologies Pvt. Ltd.</span
+          >
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-toast />

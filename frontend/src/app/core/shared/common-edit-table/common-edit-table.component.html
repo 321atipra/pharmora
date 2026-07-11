@@ -1,0 +1,442 @@
+@if (!isMobile) {
+  <p-table
+    #dt
+    [value]="data"
+    [dataKey]="config.dataKey"
+    editMode="row"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    styleClass="my-table"
+  >
+    <!-- HEADER -->
+    <ng-template pTemplate="header">
+      <tr>
+        @if (config.ischeckbox) {
+          <th id="checkboxId">#</th>
+        }
+        @for (col of config.columns; track col.field) {
+          <th id="{{ col.field }}" pSortableColumn="{{ col.field }}">
+            {{ col.header | translate }}
+          </th>
+        }
+        @if (editMode) {
+          <th id="actions-column">Actions</th>
+        }
+      </tr>
+    </ng-template>
+
+    <!-- BODY -->
+    <ng-template pTemplate="body" let-row let-editing="editing">
+      <tr [pEditableRow]="row">
+        @if (config.ischeckbox) {
+          <td>
+            <p-checkbox
+              [ngModel]="isRowSelected(row)"
+              binary="true"
+              (onChange)="toggleRowSelection(row, $event.checked)"
+            ></p-checkbox>
+          </td>
+        }
+
+        <!-- DYNAMIC COLUMNS -->
+        @for (col of config.columns; track col.field) {
+          <td>
+            <!-- ================= BADGE ================= -->
+            @if (col.type === 'badge') {
+              <span [ngClass]="getStatusClass(row[col.field])">
+                {{ row[col.field] ? (row[col.field] | titlecase) : '-' }}
+              </span>
+            }
+
+            <!-- ================= TAG (display-only) ================= -->
+            @if (col.type === 'tag') {
+              <p-tag
+                [value]="row[col.field] ?? '-'"
+                [severity]="col.severityField ? row[col.severityField] : undefined"
+              />
+            }
+
+            <!-- ================= READ ONLY ================= -->
+            @if (col.readonly && col.type !== 'badge' && col.type !== 'tag') {
+              @if (checkSubletAndOtherChanged(row, col.field)) {
+                {{ row[col.field] ?? '-' }}
+                <p-badge value="S" />
+              } @else {
+                <app-table-cell
+                  [row]="row"
+                  [col]="col.field"
+                  [config]="config"
+                  [isMobile]="'DESKTOP'"
+                  (actionClick)="onNotifyFromCell($event)"
+                >
+                </app-table-cell>
+              }
+            }
+
+            @if (
+              checkNotValidSublet(row, col.field) &&
+              !col.readonly &&
+              col.type !== 'badge' &&
+              col.type !== 'file'
+            ) {
+              {{ row[col.field] ?? '-' }}
+            }
+
+            <!-- ================= FILE UPLOAD ================= -->
+            @if (col.type === 'file' && !col.readonly) {
+              <p-cellEditor>
+                <!-- EDIT MODE -->
+                <ng-template pTemplate="input">
+                  <div class="flex align-items-center gap-2">
+                    <button
+                      pButton
+                      icon="fa-solid fa-arrow-up-from-bracket"
+                      [text]="true"
+                      type="button"
+                      (click)="fileInput.click()"
+                    ></button>
+
+                    <input
+                      #fileInput
+                      type="file"
+                      accept="image/*,.pdf"
+                      multiple
+                      hidden
+                      (change)="onNativeFileUpload($event, row, col.field)"
+                    />
+
+                    <a
+                      class="text-sm flex align-items-center gap-1 cursor-pointer"
+                      [ngClass]="
+                        row[col.field] ? 'text-primary' : 'text-400 cursor-not-allowed'
+                      "
+                      (click)="row[col.field] && previewFile(row[col.field])"
+                    >
+                      <i class="pi" [ngClass]="row[col.field] ? 'pi-eye' : 'pi-eye-slash'"> </i>
+                    </a>
+                  </div>
+                </ng-template>
+
+                <!-- READ MODE -->
+                <ng-template pTemplate="output">
+                  @if (col.documentCountField; as docField) {
+                    <a
+                      class="text-sm flex align-items-center gap-2 cursor-pointer"
+                      [ngClass]="
+                        row[docField]?.length
+                          ? 'text-primary'
+                          : 'text-400 cursor-not-allowed'
+                      "
+                      (click)="row[docField]?.length && onView(row)"
+                    >
+                      <i
+                        class="pi"
+                        [ngClass]="row[docField]?.length ? 'pi-eye' : 'pi-eye-slash'"
+                      ></i>
+                      @if (row[docField]?.length) {
+                        <span class="text-xs">
+                          ({{ row[docField].length }})
+                        </span>
+                      }
+                    </a>
+                  } @else {
+                    <a
+                      class="text-sm flex align-items-center gap-1 cursor-pointer text-primary"
+                      (click)="onView(row)"
+                    >
+                      <i class="pi pi-eye"></i>
+                    </a>
+                  }
+                </ng-template>
+              </p-cellEditor>
+            }
+
+            <!-- ================= EDITABLE (TEXT / CHECKBOX) ================= -->
+            @if (
+              !col.readonly &&
+              col.type !== 'badge' &&
+              col.type !== 'tag' &&
+              col.type !== 'file' &&
+              !checkNotValidSublet(row, col.field)
+            ) {
+              <p-cellEditor>
+                <!-- EDIT MODE -->
+                <ng-template pTemplate="input">
+                  @if (col.type === 'dropdown') {
+                    <app-wrap-select
+                      [(ngModel)]="row[col.field]"
+                      [options]="col.options"
+                      optionLabel="label"
+                      optionValue="value"
+                      [placeholder]="'ptsi.sams.placeholder.select' | translate"
+                      id="select"
+                      class="w-full"
+                    >
+                    </app-wrap-select>
+                  }
+                  <!-- TEXT / NUMBER -->
+                  @if (!col.type || col.type === 'string' || col.type === 'number') {
+                    <input
+                      pInputText
+                      [type]="col.type === 'number' ? 'number' : 'text'"
+                      [(ngModel)]="row[col.field]"
+                      class="w-full"
+                      (ngModelChange)="onValueChange(row, col.field)"
+                    />
+                  }
+                  <!-- DATE PICKER -->
+                  @if (col.type === 'datePicker') {
+                    <app-wrap-datepicker
+                      [(ngModel)]="row[col.field]"
+                      [placeholder]="'ptsi.sams.placeholder.date' | translate"
+                      inputId="selectDateId"
+                    >
+                    </app-wrap-datepicker>
+                  }
+                  <!-- CHECKBOX -->
+                  @if (col.type === 'checkbox') {
+                    <p-checkbox
+                      [(ngModel)]="row[col.field]"
+                      binary="true"
+                      (onChange)="onValueChange(row, col.field)"
+                    >
+                    </p-checkbox>
+                  }
+                </ng-template>
+
+                <!-- READ MODE -->
+                <ng-template pTemplate="output">
+                  @if (col.type === 'dropdown') {
+                    {{ getDropdownLabel(col.options, row[col.field]) }}
+                  }
+                  <!-- DATE -->
+                  @if (col.type === 'datePicker') {
+                    {{ row[col.field] | date: 'dd-MMM-yyyy' }}
+                  }
+                  <!-- CHECKBOX -->
+                  @if (col.type === 'checkbox') {
+                    @if (row[col.field]) {
+                      <i class="pi pi-check text-green-600"></i>
+                    } @else {
+                      <i class="pi pi-times text-400"></i>
+                    }
+                  }
+                  <!-- DEFAULT -->
+                  @if (!col.type || col.type === 'string' || col.type === 'number') {
+                    {{ row[col.field] ?? '-' }}
+                  }
+                </ng-template>
+              </p-cellEditor>
+            }
+          </td>
+        }
+
+        <!-- ACTIONS -->
+        <td>
+          @if (editMode) {
+            <div class="flex gap-2 align-items-center">
+              <!-- EDIT -->
+              @if (!editing && !isLocked(row)) {
+                <button
+                  [text]="true"
+                  pButton
+                  pInitEditableRow
+                  icon="fa-solid fa-edit"
+                  (click)="onRowEditInit(row)"
+                  class="bg-white outlined text-[14px] border-blue-300 text-blue-600"
+                  text
+                ></button>
+              }
+              <!-- SAVE -->
+              @if (editing && !isLocked(row) && !config?.manualSave) {
+                <button
+                  severity="success"
+                  [text]="true"
+                  pButton
+                  pSaveEditableRow
+                  icon="fa-solid fa-check"
+                  class="bg-white outlined text-[14px] border-green-300 text-green-600"
+                  (click)="onRowEditSave(row)"
+                  text
+                ></button>
+              }
+              <!-- MANUAL SAVE -->
+              @if (editing && !isLocked(row) && config?.manualSave) {
+                <button
+                  severity="success"
+                  [text]="true"
+                  pButton
+                  icon="fa-solid fa-check"
+                  class="bg-white outlined text-[14px] border-green-300 text-green-600"
+                  (click)="onRowEditSave(row)"
+                  text
+                ></button>
+              }
+              <!-- CANCEL -->
+              @if (editing && !isLocked(row)) {
+                <button
+                  severity="danger"
+                  [text]="true"
+                  pButton
+                  pCancelEditableRow
+                  icon="fa-regular fa-xmark"
+                  class="bg-white outlined text-[14px] border-red-300 text-red-600"
+                  (click)="onRowEditCancel(row)"
+                  text
+                ></button>
+              }
+              <!-- COMPLETED LABEL (optional UX) -->
+              @if (isLocked(row)) {
+                <span class="status-badge status-completed"> Locked </span>
+              }
+              @for (action of config.actions || []; track action.buttonId) {
+                <button
+                  pButton
+                  [icon]="action.icon"
+                  [severity]="action.severity || 'secondary'"
+                  [class]="action.class"
+                  [pTooltip]="action.tooltip"
+                  tooltipPosition="top"
+                  class="bg-white p-button-outlined text-[14px]"
+                  (click)="onActionClick(action.buttonId, row)"
+                ></button>
+              }
+            </div>
+          }
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td
+          [attr.colspan]="config.columns.length + (editMode ? 1 : 0)"
+          class="text-center py-5 text-gray-500"
+        >
+          <i class="pi pi-inbox text-3xl mb-2 block"></i>
+          <div class="text-lg font-medium">
+            No data found
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+}
+
+@if (isMobile) {
+  <p-dataview
+    [value]="data"
+    [paginator]="true"
+    [rows]="10"
+    [lazy]="true"
+    [totalRecords]="totalRecords"
+  >
+    <ng-template #list let-items>
+      <div class="grid">
+        @for (row of items; track row[config.dataKey]; let i = $index) {
+          <div class="col-12">
+            <div class="surface-card border-round-xl p-3 shadow-2">
+              @for (item of config.columns; track item.field) {
+                <div class="grid align-items-center text-sm py-1">
+                  <!-- LABEL -->
+                  <div class="col-6 font-medium text-600">
+                    {{ item.header }}
+                  </div>
+
+                  <div class="col-6 text-right">
+                    <!-- STATUS BADGE -->
+                    @if (item.type === 'badge') {
+                      <span [ngClass]="getStatusClass(row[item.field])">
+                        {{ row[item.field] | titlecase }}
+                      </span>
+                    }
+                    <!-- TAG -->
+                    @if (item.type === 'tag') {
+                      <p-tag
+                        [value]="row[item.field] ?? '-'"
+                        [severity]="item.severityField ? row[item.severityField] : undefined"
+                      />
+                    }
+                    <!-- EDIT MODE -->
+                    @if (
+                      !item.readonly &&
+                      item.type !== 'badge' &&
+                      item.type !== 'tag' &&
+                      editingRows[row[config.dataKey]]
+                    ) {
+                      <input
+                        pInputText
+                        [type]="item.type || 'text'"
+                        [(ngModel)]="row[item.field]"
+                        class="w-full"
+                      />
+                    }
+                    <!-- VIEW MODE -->
+                    @if (
+                      !item.readonly &&
+                      item.type !== 'badge' &&
+                      item.type !== 'tag' &&
+                      !editingRows[row[config.dataKey]]
+                    ) {
+                      <span>
+                        {{ row[item.field] }}
+                      </span>
+                    }
+                    <!-- READ ONLY -->
+                    @if (item.readonly && item.type !== 'badge' && item.type !== 'tag') {
+                      <span>
+                        {{ row[item.field] }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+
+              <div class="flex justify-content-end gap-2 mt-3">
+                <!-- EDIT -->
+                @if (!editingRows[row[config.dataKey]] && row.status !== 'COMPLETED') {
+                  <button
+                    pButton
+                    icon="pi pi-pencil"
+                    (click)="onRowEditInit(row)"
+                    rounded
+                  ></button>
+                }
+                <!-- SAVE -->
+                @if (editingRows[row[config.dataKey]] && row.status !== 'COMPLETED') {
+                  <button
+                    pButton
+                    icon="pi pi-check"
+                    severity="success"
+                    (click)="onRowEditSave(row)"
+                    rounded
+                  ></button>
+                }
+                <!-- CANCEL -->
+                @if (editingRows[row[config.dataKey]] && row.status !== 'COMPLETED') {
+                  <button
+                    pButton
+                    icon="pi pi-times"
+                    severity="secondary"
+                    (click)="onRowEditCancel(row)"
+                    rounded
+                  ></button>
+                }
+                <!-- LOCKED -->
+                @if (row.status === 'COMPLETED') {
+                  <span class="status-badge status-completed"> Locked </span>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate="empty">
+      <div class="text-center py-5 text-gray-500">
+        <i class="pi pi-inbox text-3xl mb-2 block"></i>
+        <div class="text-lg font-medium">
+          No data found
+        </div>
+      </div>
+    </ng-template>
+  </p-dataview>
+}

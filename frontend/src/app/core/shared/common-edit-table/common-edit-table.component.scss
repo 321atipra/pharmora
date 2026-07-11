@@ -1,0 +1,46 @@
+.status-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-upcoming {
+  background: #fff7cc;
+  color: #5a4100; // Changed to a darker color for better contrast
+}
+
+.status-progress {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.status-completed {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+/* SAVE – Green */
+.action-save {
+  background-color: #e8f5e9 !important;
+  color: #2e7d32 !important;
+  border: none;
+}
+
+.action-save:hover {
+  background-color: #c8e6c9 !important;
+}
+
+/* CANCEL – Red / Orange */
+.action-cancel {
+  background-color: #fbe9e7 !important;
+  color: #a31500 !important;
+  border: none;
+}
+
+.action-cancel:hover {
+  background-color: #ffccbc !important;
+}
+
+/* `.my-table` skin moved to global src/assets/layout/_tables.scss */

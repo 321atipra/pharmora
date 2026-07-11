@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+/* Export buttons live in their own card below the filter (the page projects
+   the .icon-btn buttons via <ng-content>). Right-aligned, tighter than the
+   default card padding, and auto-hidden when the page projects nothing. */
+.export-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+
+  &:not(:has(*)) {
+    display: none;
+  }
+}

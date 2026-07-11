@@ -1,0 +1,112 @@
+
+.layout-content-wrapper {
+    //padding: 2rem;
+    padding-top: 0 !important; // Prevent extra space below fixed topbar
+}
+
+.layout-content{
+    padding: 2rem;
+    // padding-top: 0rem !important;
+}
+
+@media (max-width: 768px) {
+  .layout-content {
+    padding: 1.25rem !important;
+    padding-top: 0 !important;
+     padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+
+@media screen and (max-width: 991px) {
+    .layout-container .layout-content-wrapper {
+        padding: 0rem !important;
+    }
+}
+
+
+// Footer styling - compact and clean
+app-footer, footer {
+  // background: #3c8dbc !important;
+  // color: #fff !important;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  padding: 0.25rem 0 0.2rem 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-shadow: none;
+  transition: background 0.2s;
+}
+
+app-footer .grid,
+footer .grid {
+  margin: 0 !important;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+app-footer .col-12,
+footer .col-12 {
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+app-footer .text-xs,
+footer .text-xs {
+  font-size: 11px !important;
+  font-weight: 400;
+}
+
+app-footer .text-sm,
+footer .text-sm {
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+app-footer .text-left,
+footer .text-left {
+  text-align: left !important;
+}
+
+app-footer .text-right,
+footer .text-right {
+  text-align: right !important;
+}
+
+// Responsive: stack footer text on mobile
+@media (max-width: 768px) {
+  app-footer .col-12,
+  footer .col-12 {
+    text-align: center !important;
+    margin-bottom: 0.2rem;
+  }
+  app-footer .col-12:last-child,
+  footer .col-12:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Ensure footer sticks to bottom on all screens
+.layout-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.layout-content-wrapper {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.layout-content {
+  flex: 1 0 auto;
+}
+app-footer, footer {
+  flex-shrink: 0;
+  margin-top: auto;
+}

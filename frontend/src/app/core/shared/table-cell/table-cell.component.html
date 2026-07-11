@@ -1,0 +1,135 @@
+@if (isCheckboxColumn()) {
+  <div class="flex justify-content-center">
+    <p-checkbox binary="true" [(ngModel)]="row[col]" (onChange)="onCheckboxChange($event)"
+      (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()"
+      (keydown.space)="$event.stopPropagation()" styleClass="sharp-checkbox">
+    </p-checkbox>
+  </div>
+} @else if (isValueIcon()) {
+  @if (row[col]) {
+  <div style="color: green;">
+    <i class="pi pi-check mr-2"></i>
+  </div>
+  }
+  @if (!row[col]) {
+  <div style="color: red;">
+    <i class="pi pi-times mr-2"></i>
+  </div>
+  }
+} @else if (isStatusColumn()) {
+
+  @if (!row[col] || row[col] === '-' || row[col] === '') {
+  <span class="text-gray-400 font-medium pl-1">
+    —
+  </span>
+  }
+
+  @if (row[col] && row[col] !== '-' && row[col] !== '') {
+    @if (isClickable()) {
+    <a class="cursor-pointer" href="javascript:void(0)" (click)="onLinkClick(row, col, $event)">
+      <span class="inline-flex align-items-center gap-1 px-3 py-1 border-round-3xl text-xs font-semibold white-space-nowrap"
+        [ngClass]="getStatusSeverityClass(row[col])" [pTooltip]="row[col]" tooltipPosition="top">
+        @if (row['exitStatusIcon']) { <i [class]="row['exitStatusIcon'] + ' text-xs'"></i> }
+        @if (!row['exitStatusIcon']) { <i class="pi pi-circle-fill text-xs opacity-60"></i> }
+        {{ row[col] }}
+      </span>
+    </a>
+    } @else {
+    <span class="inline-flex align-items-center gap-1 px-3 py-1 border-round-3xl text-xs font-semibold white-space-nowrap"
+      [ngClass]="getStatusSeverityClass(row[col])" [pTooltip]="row[col]" tooltipPosition="top">
+      @if (row['exitStatusIcon']) { <i [class]="row['exitStatusIcon'] + ' text-xs'"></i> }
+      @if (!row['exitStatusIcon']) { <i class="pi pi-circle-fill text-xs opacity-60"></i> }
+      {{ row[col] }}
+    </span>
+    }
+  }
+
+} @else {
+
+  <div class="flex flex-column gap-1">
+
+    @if (isClickable()) {
+    <a class="text-primary cursor-pointer flex align-items-center gap-2 font-semibold" href="javascript:void(0)"
+      (click)="onLinkClick(row, col, $event)">
+      <span class="flex align-items-center gap-2">
+        @if (config.iconToHeader?.[col]) { <i [class]="(config.iconToHeader?.[col] ?? '') + ' text-xs'"></i> }
+        <span>
+          {{ formatValue(col, row[col]) }}
+        </span>
+        @if (col === 'pourGrid' && $any(row)?.hasSublet) {
+        <p-badge value="S" severity="info" class="text-xs"></p-badge>
+        }
+      </span>
+      @if (isNotifyColumn(col, row)) {
+      <i class="pi pi-bell text-orange-500" (click)="onNotifyClick(row, col, $event)"
+        (keypress.space)="showCommentHistory($event, row)" (keydown.enter)="showCommentHistory($event, row)"
+        pBadge severity="danger" tooltipPosition="top"></i>
+      }
+      <app-comment-history #commentHistoryOverlay [comments]="getCommentsForActivity()"
+        (notificationClick)="onNotificationRowClick($event)" (markAllClicked)="onMarkAllRead($event)">
+      </app-comment-history>
+    </a>
+    } @else {
+    <span class="flex align-items-center gap-2 text-gray-700">
+      <span class="flex align-items-center gap-2">
+        @if (tagColumns.includes(col)) {
+          @if (row[col] && row[col] !== '-') {
+          <span class="inline-flex align-items-center gap-1 px-3 py-1 border-round-3xl text-xs font-bold text-600"
+            [ngClass]="getStatusSeverityClass(row[col])" style="letter-spacing: 0.02em;">
+            @if (row['exitStatusIcon']) { <i [class]="row['exitStatusIcon'] + ' text-xs'"></i> }
+            {{ row[col] | lowercase }}
+          </span>
+          }
+          @if (!row[col] || row[col] === '-') {
+          <span class="text-gray-400 pl-2">
+            —
+          </span>
+          }
+        } @else {
+          @if (config.iconToHeader?.[col]) { <i [class]="(config.iconToHeader?.[col] ?? '') + ' mr-1 text-xs'"></i> }
+          <span>
+            {{ formatValue(col, row[col]) }}
+          </span>
+          @if (col === 'pourGrid' && $any(row)?.hasSublet) {
+          <p-badge value="S" severity="info" class="text-xs"></p-badge>
+          }
+        }
+      </span>
+      @if (isNotifyColumn(col, row)) {
+      <i class="pi pi-bell text-orange-500" pBadge severity="danger"></i>
+      }
+    </span>
+    }
+
+    @if (tagColumns.includes(col) && $any(row).notify) {
+    <p-tag severity="info" value="New" class="w-fit text-xs"></p-tag>
+    }
+
+    @if (getCombinedColumn(); as items) {
+    <div class="flex flex-wrap gap-2 text-xs text-600">
+      @for (item of items; track item.field) {
+        @if (item.type === 'icon' && row[item.field]) {
+        <span class="flex align-items-center gap-1">
+          <i [class]="item.icon + ' ' + item.color + ' text-xs'"></i>
+          <span>
+            {{ formatValue(item.field, row[item.field]) }}
+          </span>
+        </span>
+        }
+        @if (item.type === 'label' && row[item.field]) {
+        <span class="flex align-items-center gap-1">
+          <span class="font-semibold">
+            {{ item.text }}
+          </span>
+          <span>
+            {{ formatValue(item.field, row[item.field]) }}
+          </span>
+        </span>
+        }
+      }
+    </div>
+    }
+
+  </div>
+
+}

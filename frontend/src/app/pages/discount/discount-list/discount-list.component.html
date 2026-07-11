@@ -1,0 +1,173 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.discount' | translate"
+  [subtitle]="'app.title.discount.subtitle' | translate"
+/>
+
+<!-- Summary cards -->
+<div class="grid mb-1">
+  <div class="col-12 md:col-3">
+    <div class="common-card success">
+      <div class="icon success">
+        <i class="pi pi-check-circle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.active.rules' | translate }}
+          </span>
+          <strong>{{ activeCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card info">
+      <div class="icon info">
+        <i class="pi pi-calendar-clock"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.scheduled.rules' | translate }}
+          </span>
+          <strong>{{ scheduledCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card danger">
+      <div class="icon danger">
+        <i class="pi pi-times-circle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.expired.rules' | translate }}
+          </span>
+          <strong>{{ expiredCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card orange">
+      <div class="icon orange">
+        <i class="pi pi-shield"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.approval.rules' | translate }}
+          </span>
+          <strong>{{ approvalCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter bar (shared component) — export buttons projected into the header -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #166534; border-color: #166534"
+    (click)="exportExcel()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+        style="color: #166534"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.excel' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #b91c1c; border-color: #b91c1c"
+    (click)="exportPdf()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+        style="color: #b91c1c"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.pdf' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #2563eb; border-color: #2563eb"
+    (click)="exportCsv()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-download icon-btn__icon-wrapper__icon"
+        style="color: #2563eb"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.csv' | translate }}
+    </span>
+  </button>
+</app-common-filters>
+
+<!-- DPCO / NLEM compliance note -->
+<div class="card mb-3 dpco-note">
+  <i class="pi pi-info-circle"></i>
+  {{ 'app.label.dpco.note' | translate }}
+</div>
+
+<!-- Section header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-percentage"></i>
+  {{ 'app.title.discount.rules' | translate }}
+  <div class="request-action">
+    <p-button
+      [label]="'app.label.new.rule' | translate"
+      icon="pi pi-plus"
+      (onClick)="addRule()"
+    />
+  </div>
+</div>
+
+<div class="card mb-3">
+  <app-common-table
+    [data]="rules()"
+    [totalRecords]="rules().length"
+    [config]="RULES_TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>
+
+<!-- Role Discount Caps -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-users"></i>
+  {{ 'app.title.role.caps' | translate }}
+</div>
+
+<div class="card">
+  <p class="hint-text mt-0">
+    <i class="pi pi-info-circle"></i>
+    {{ 'app.label.role.caps.note' | translate }}
+  </p>
+  <app-common-table
+    [data]="roleCaps"
+    [totalRecords]="roleCaps.length"
+    [config]="ROLE_CAPS_TABLE_CONFIG"
+  ></app-common-table>
+</div>

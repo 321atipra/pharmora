@@ -1,0 +1,357 @@
+
+/* ── MEDICO CSS Custom Properties ───────────────────────── */
+:root {
+  --app-primary:        #14b8a6;
+  --app-primary-dark: #0d9488;
+  --app-secondary:      #f43f5e;
+  --app-info:        #06b6d4;
+  --app-danger:         #ef4444;
+  --app-success:       #22c55e;
+  --app-accent:      #6366f1;
+  --app-premium:      #8b5cf6;
+  --app-warning:     #f59e0b;
+  --app-input-bg:    #eef1f6;
+  --app-surface:     #f1f5f9;
+  --app-border:      #d1d5db;
+  --app-text:        #111827;
+  --app-text-sec:    #6b7280;
+  --app-text-dark:   #0f172a;
+  --app-text-muted:  #64748b;
+}
+
+/* ── Icon Font Fixes ─────────────────────────────────── */
+.pi, [class^='pi-'], [class*=' pi-'] {
+  font-family: 'PrimeIcons', sans-serif !important;
+  font-style: normal;
+  font-weight: normal;
+}
+
+.fa, .fas, .fa-solid, [class^='fa-'], [class*=' fa-'] {
+  font-family: 'Font Awesome 7 Free', sans-serif !important;
+  font-weight: 900 !important;
+}
+
+/* ── Input Controls ──────────────────────────────────── */
+div .p-inputtext,
+div .p-select,
+div .p-multiselect {
+  background: #eef1f6;
+  border: none;
+}
+
+.p-inputtext,
+.p-select,
+.p-multiselect {
+  height: 32px !important;
+  background: #eef1f6 !important;
+  border: none !important;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .p-inputtext,
+  .p-select { height: 34px !important; }
+}
+
+@media (min-width: 1200px) {
+  .p-inputtext,
+  .p-select { height: 36px !important; }
+}
+
+.p-inputtextarea,
+div .p-textarea {
+  background: #eef1f6;
+  border: none;
+  border-radius: 6px;
+  min-height: 60px;
+  padding: 6px 10px;
+}
+
+@media (min-width: 768px)  { .p-inputtextarea, div .p-textarea { min-height: 70px; } }
+@media (min-width: 1200px) { .p-inputtextarea, div .p-textarea { min-height: 80px; } }
+
+.p-select-panel,
+.p-multiselect-panel { z-index: 9999 !important; }
+
+/* ── Buttons ─────────────────────────────────────────── */
+.p-button,
+.p-button.p-button-sm,
+.p-button.p-button-lg {
+  height: 30px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  border-radius: 6px;
+}
+
+@media (min-width: 768px) {
+  .p-button,
+  .p-button.p-button-sm,
+  .p-button.p-button-lg { height: 32px !important; padding: 0 16px !important; font-size: 13px !important; }
+}
+
+@media (min-width: 1200px) {
+  .p-button,
+  .p-button.p-button-sm,
+  .p-button.p-button-lg { height: 34px !important; padding: 0 18px !important; font-size: 13px !important; }
+}
+
+/* icon-btn is defined in tailwind.css @layer components — do NOT duplicate here */
+
+/* ── Field ───────────────────────────────────────────── */
+.field label {
+  margin-bottom: 6px;
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text);
+}
+
+.required-field::after {
+  content: ' *';
+  color: #ef4444;
+}
+
+/* ── Section Header (request-header) ────────────────── */
+.request-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 0.875rem 1.25rem;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--app-text-dark);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 1rem;
+  position: relative;
+
+  &.accent {
+    border-bottom: 4px solid #0d9488;
+    color: #0d9488;
+  }
+
+  .request-action {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+/* ── Stat Card (common-card) ─────────────────────────── */
+.common-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  margin-bottom: 0;
+
+  .icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    i { font-size: 1.2rem; color: #ffffff; }
+
+    &.primary   { background: #14b8a6; }
+    &.secondary { background: #f43f5e; }
+    &.info   { background: #06b6d4; }
+    &.danger    { background: #ef4444; }
+    &.success  { background: #22c55e; }
+    &.accent { background: #6366f1; }
+    &.premium { background: #8b5cf6; }
+  }
+
+  .info {
+    flex: 1;
+    min-width: 0;
+
+    .info-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      span {
+        font-size: 0.775rem;
+        color: var(--app-text-sec);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      strong {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--app-text-dark);
+        line-height: 1.1;
+      }
+    }
+  }
+
+  // Number color matches icon accent — add color class to BOTH .common-card and .icon
+  &.primary   .info-text strong { color: #14b8a6; }
+  &.secondary .info-text strong { color: #f43f5e; }
+  &.info   .info-text strong { color: #06b6d4; }
+  &.danger    .info-text strong { color: #ef4444; }
+  &.success  .info-text strong { color: #22c55e; }
+  &.accent .info-text strong { color: #6366f1; }
+  &.premium .info-text strong { color: #8b5cf6; }
+}
+
+/* ── Data Table (secondary-table) ───────────────────── */
+.secondary-table {
+  .p-datatable-thead > tr > th {
+    background: #f1f5f9 !important;
+    color: var(--app-text-dark) !important;
+    font-weight: 600 !important;
+    font-size: 1rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border: 1px solid #d1d5db !important;
+    padding: 0.75rem !important;
+  }
+
+  .p-datatable-tbody > tr > td {
+    border: 1px solid #d1d5db !important;
+    padding: 0.75rem !important;
+    font-size: 1rem;
+    color: var(--app-text);
+  }
+
+  .p-datatable-tbody > tr:hover > td {
+    background: #f1f5f9 !important;
+  }
+}
+
+/* ── Confirm Dialog ──────────────────────────────────── */
+.confirm-dialog {
+  .p-dialog-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem !important;
+  }
+
+  .confirm-icon { font-size: 3rem; }
+  .confirm-title { font-size: 1.125rem; font-weight: 700; color: var(--app-text-dark); }
+  .confirm-message { font-size: 13px; color: var(--app-text-sec); text-align: center; }
+  .confirm-actions { display: flex; gap: 1rem; margin-top: 0.5rem; }
+
+  &.primary    .confirm-icon { color: #14b8a6; }
+  &.success   .confirm-icon { color: #22c55e; }
+  &.danger     .confirm-icon { color: #ef4444; }
+  &.warning .confirm-icon { color: #f59e0b; }
+  &.secondary  .confirm-icon { color: #f43f5e; }
+}
+
+/* ── Toast ───────────────────────────────────────────── */
+.p-toast.p-toast-top-right,
+.p-toast.p-toast-top-center { top: 70px; }
+
+/* ── Dialog ──────────────────────────────────────────── */
+.p-dialog .p-dialog-header {
+  padding: 10px 15px;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 20px;
+}
+
+.no-dialog-header .p-dialog-header { display: none !important; }
+
+/* ── Login Box ───────────────────────────────────────── */
+.login-box {
+  width: 95vw;
+  max-width: 500px;
+  min-width: 350px;
+  padding: 2.5rem 2rem;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 768px) {
+  .login-box { min-width: 400px; padding: 3rem 4rem; }
+}
+
+/* ── Validation ──────────────────────────────────────── */
+textarea.ng-invalid::placeholder,
+.p-inputtext.ng-invalid::placeholder { color: #9e9e9e !important; }
+.p-select.ng-invalid .p-select-label.p-placeholder { color: #9e9e9e !important; }
+
+/* ── PrimeNG Overrides ───────────────────────────────── */
+p-radiobutton, p-radio-button { display: inline-flex; }
+.p-checkbox { display: block !important; }
+.p-tag-icon { line-height: 1.2; }
+
+/* ── Footer ──────────────────────────────────────────── */
+.layout-footer {
+  padding: 1rem 2rem;
+  background: transparent;
+  margin-top: auto;
+  text-align: center;
+  font-size: 11px;
+  color: var(--app-text-muted);
+}
+
+/* ── Sidebar footer user info ────────────────────────── */
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid rgba(0,0,0,0.08);
+
+  .user-info { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--app-text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: var(--app-text-muted); }
+}
+
+/* ── App logo ─────────────────────────────────────────── */
+.app-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+
+  .app-name { font-size: 13px; font-weight: 700; color: var(--app-text-dark); }
+}
+
+/* ── Scrollbar ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Mobile fixes (prototype has no bottom navbar) ───── */
+@media (max-width: 768px) {
+  .layout-content { padding-bottom: 1.25rem !important; }
+}
+
+/* Request-header wraps on mobile when multiple action buttons are present */
+@media (max-width: 576px) {
+  .request-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .request-header .request-action {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* ── app-dialog-mask (DynamicDialog dark backdrop) ─── */
+.app-dialog-mask { background: rgba(0, 0, 0, 0.6) !important; }

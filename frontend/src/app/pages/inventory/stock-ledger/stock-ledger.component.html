@@ -1,0 +1,141 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.stock.ledger' | translate"
+  [subtitle]="'app.title.stock.ledger.subtitle' | translate"
+/>
+
+<!-- Summary cards -->
+<div class="grid mb-1">
+  <div class="col-12 md:col-3">
+    <div class="common-card primary">
+      <div class="icon primary">
+        <i class="pi pi-wallet"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.total.stock.value' | translate }}
+          </span>
+          <strong>&#8377; {{ totalStockValue | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card info">
+      <div class="icon info">
+        <i class="pi pi-box"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.total.skus' | translate }}
+          </span>
+          <strong>{{ totalSkus }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card orange">
+      <div class="icon orange">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.low.stock.count' | translate }}
+          </span>
+          <strong>{{ lowStockCount }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card danger">
+      <div class="icon danger">
+        <i class="pi pi-times-circle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.out.of.stock.count' | translate }}
+          </span>
+          <strong>{{ outOfStockCount }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter bar (shared component) — export buttons projected into the header -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #166534; border-color: #166534"
+    (click)="exportExcel()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+        style="color: #166534"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.excel' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #b91c1c; border-color: #b91c1c"
+    (click)="exportPdf()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+        style="color: #b91c1c"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.pdf' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #2563eb; border-color: #2563eb"
+    (click)="exportCsv()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-download icon-btn__icon-wrapper__icon"
+        style="color: #2563eb"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.csv' | translate }}
+    </span>
+  </button>
+</app-common-filters>
+
+<!-- Ledger table -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-book"></i>
+  {{ 'app.title.ledger.movements' | translate }}
+</div>
+
+<div class="card">
+  <app-common-table
+    [data]="entries()"
+    [totalRecords]="entries().length"
+    [config]="LEDGER_TABLE_CONFIG"
+  ></app-common-table>
+</div>

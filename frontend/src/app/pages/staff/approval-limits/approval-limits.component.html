@@ -1,0 +1,27 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.approval.limits' | translate"
+  [subtitle]="'app.title.approval.limits.subtitle' | translate"
+/>
+
+<!-- Section header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-sliders-h"></i>
+  {{ 'app.title.approval.limits.config' | translate }}
+  <div class="request-action">
+    <p-button
+      [label]="'app.label.save' | translate"
+      icon="pi pi-save"
+      (onClick)="save()"
+    />
+  </div>
+</div>
+
+<div class="card">
+  <app-common-edit-table
+    [data]="limits()"
+    [totalRecords]="limits().length"
+    [config]="APPROVAL_LIMITS_CONFIG"
+  ></app-common-edit-table>
+</div>

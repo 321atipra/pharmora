@@ -1,0 +1,41 @@
+@use "./assets/layout/layout";
+@use "primeflex/primeflex.css";
+
+/* ── Global Fonts ────────────────────────────────────── */
+body {
+  font-family: "Poppins", Arial, Helvetica, sans-serif;
+}
+
+p,
+span,
+div,
+label,
+input,
+textarea,
+select,
+button,
+th,
+td {
+  font-family: "Poppins", Arial, Helvetica, sans-serif;
+}
+
+/* ── Wrap Select Panel ───────────────────────────────── */
+/* Apply to <p-select> or <p-multiselect> to allow long option text to wrap */
+.wrap-select-panel .p-select-option {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere;
+  align-items: flex-start !important;
+  line-height: 1.4;
+}
+
+/* ── Full-Width Panel ────────────────────────────────── */
+.full-width-panel {
+  min-width: 100% !important;
+}
+
+/* ── DatePicker Input Background ─────────────────────── */
+div .p-datepicker-dropdown {
+  background: #eef1f6;
+  border: none;
+}

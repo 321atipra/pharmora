@@ -1,0 +1,325 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="
+    (isEdit ? 'app.title.edit.discount' : 'app.title.add.discount') | translate
+  "
+  [subtitle]="'app.title.discount.form.subtitle' | translate"
+  [backButton]="true"
+  (actionClick)="onBreadcrumbAction($event)"
+/>
+
+<div class="request-header accent mb-3">
+  <i class="pi pi-percentage"></i>
+  {{ 'app.title.discount.details' | translate }}
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="card mb-3">
+    <div class="grid formgrid">
+      <!-- Identity -->
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="ruleName">
+          {{ 'app.label.rule.name' | translate }}
+        </label>
+        <input
+          pInputText
+          id="ruleName"
+          formControlName="ruleName"
+          class="w-full"
+          [placeholder]="'app.placeholder.rule.name' | translate"
+        />
+        @if (hasError('ruleName')) {
+          <small class="p-error">{{ 'app.error.rule.name' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="discountType">
+          {{ 'app.label.discount.type' | translate }}
+        </label>
+        <app-wrap-select
+          id="discountType"
+          formControlName="discountType"
+          [options]="typeOptions"
+          [placeholder]="'app.placeholder.discount.type' | translate"
+        />
+        @if (hasError('discountType')) {
+          <small class="p-error">{{ 'app.error.discount.type' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="scope">
+          {{ 'app.label.scope' | translate }}
+        </label>
+        <app-wrap-select
+          id="scope"
+          formControlName="scope"
+          [options]="scopeOptions"
+          [placeholder]="'app.placeholder.scope' | translate"
+        />
+        @if (hasError('scope')) {
+          <small class="p-error">{{ 'app.error.scope' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="targetRef">
+          {{ 'app.label.target' | translate }}
+        </label>
+        <input
+          pInputText
+          id="targetRef"
+          formControlName="targetRef"
+          class="w-full"
+          [placeholder]="'app.placeholder.target' | translate"
+        />
+        <small class="hint-text">
+          {{ 'app.label.target.hint' | translate }}
+        </small>
+        @if (hasError('targetRef')) {
+          <small class="p-error">{{ 'app.error.target' | translate }}</small>
+        }
+      </div>
+
+      <!-- Value & caps -->
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="discountValue">
+          {{ 'app.label.discount.value' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="discountValue"
+          formControlName="discountValue"
+          class="w-full"
+          [min]="0"
+          [maxFractionDigits]="2"
+        />
+        <small class="hint-text">
+          {{ 'app.label.discount.value.hint' | translate }}
+        </small>
+        @if (hasError('discountValue', 'required')) {
+          <small class="p-error">{{ 'app.error.discount.value' | translate }}</small>
+        } @else if (hasError('discountValue', 'max')) {
+          <small class="p-error">{{ 'app.error.discount.value.max' | translate }}</small>
+        } @else if (hasError('discountValue', 'min')) {
+          <small class="p-error">{{ 'app.error.discount.value.min' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="maxDiscountPct">
+          {{ 'app.label.max.discount.pct' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="maxDiscountPct"
+          formControlName="maxDiscountPct"
+          class="w-full"
+          [min]="0"
+          [max]="100"
+          suffix="%"
+        />
+        @if (hasError('maxDiscountPct', 'required')) {
+          <small class="p-error">{{ 'app.error.max.discount.pct' | translate }}</small>
+        } @else if (hasError('maxDiscountPct', 'max')) {
+          <small class="p-error">{{ 'app.error.pct.range' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="capAmount">
+          {{ 'app.label.cap.amount' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="capAmount"
+          formControlName="capAmount"
+          class="w-full"
+          mode="currency"
+          currency="INR"
+          locale="en-IN"
+          [min]="0"
+        />
+        <small class="hint-text">
+          {{ 'app.label.cap.amount.hint' | translate }}
+        </small>
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="minBillAmount">
+          {{ 'app.label.min.bill' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="minBillAmount"
+          formControlName="minBillAmount"
+          class="w-full"
+          mode="currency"
+          currency="INR"
+          locale="en-IN"
+          [min]="0"
+        />
+      </div>
+
+      <!-- Validity -->
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="validFrom">
+          {{ 'app.label.valid.from' | translate }}
+        </label>
+        <app-wrap-datepicker
+          inputId="validFrom"
+          formControlName="validFrom"
+          [placeholder]="'app.placeholder.valid.from' | translate"
+        />
+        @if (hasError('validFrom')) {
+          <small class="p-error">{{ 'app.error.valid.from' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="validTo">
+          {{ 'app.label.valid.to' | translate }}
+        </label>
+        <app-wrap-datepicker
+          inputId="validTo"
+          formControlName="validTo"
+          [placeholder]="'app.placeholder.valid.to' | translate"
+        />
+        @if (hasError('validTo', 'required')) {
+          <small class="p-error">{{ 'app.error.valid.to' | translate }}</small>
+        } @else if (invalidDateRange) {
+          <small class="p-error">{{ 'app.error.date.range' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="priority">
+          {{ 'app.label.priority' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="priority"
+          formControlName="priority"
+          class="w-full"
+          [min]="1"
+          [showButtons]="true"
+        />
+        <small class="hint-text">
+          {{ 'app.label.priority.hint' | translate }}
+        </small>
+        @if (hasError('priority')) {
+          <small class="p-error">{{ 'app.error.priority' | translate }}</small>
+        }
+      </div>
+
+      <!-- Role caps & flags -->
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="cashierCapPct">
+          {{ 'app.label.cashier.cap' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="cashierCapPct"
+          formControlName="cashierCapPct"
+          class="w-full"
+          [min]="0"
+          [max]="100"
+          suffix="%"
+        />
+        @if (hasError('cashierCapPct', 'required')) {
+          <small class="p-error">{{ 'app.error.cashier.cap' | translate }}</small>
+        } @else if (hasError('cashierCapPct', 'max')) {
+          <small class="p-error">{{ 'app.error.pct.range' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="storeManagerCapPct">
+          {{ 'app.label.manager.cap' | translate }}
+        </label>
+        <p-inputNumber
+          inputId="storeManagerCapPct"
+          formControlName="storeManagerCapPct"
+          class="w-full"
+          [min]="0"
+          [max]="100"
+          suffix="%"
+        />
+        @if (hasError('storeManagerCapPct', 'required')) {
+          <small class="p-error">{{ 'app.error.manager.cap' | translate }}</small>
+        } @else if (hasError('storeManagerCapPct', 'max')) {
+          <small class="p-error">{{ 'app.error.pct.range' | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="requiresApproval">
+          {{ 'app.label.requires.approval' | translate }}
+        </label>
+        <app-wrap-select
+          id="requiresApproval"
+          formControlName="requiresApproval"
+          [options]="yesNoOptions"
+          [placeholder]="'app.placeholder.select' | translate"
+        />
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="combinable">
+          {{ 'app.label.combinable' | translate }}
+        </label>
+        <app-wrap-select
+          id="combinable"
+          formControlName="combinable"
+          [options]="yesNoOptions"
+          [placeholder]="'app.placeholder.select' | translate"
+        />
+        <small class="hint-text">
+          {{ 'app.label.combinable.hint' | translate }}
+        </small>
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="dpcoControlled">
+          {{ 'app.label.dpco.controlled' | translate }}
+        </label>
+        <app-wrap-select
+          id="dpcoControlled"
+          formControlName="dpcoControlled"
+          [options]="yesNoOptions"
+          [placeholder]="'app.placeholder.select' | translate"
+        />
+        <small class="hint-text">
+          {{ 'app.label.dpco.controlled.hint' | translate }}
+        </small>
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="status">
+          {{ 'app.label.status' | translate }}
+        </label>
+        <app-wrap-select
+          id="status"
+          formControlName="status"
+          [options]="statusOptions"
+          [placeholder]="'app.placeholder.status' | translate"
+        />
+        @if (hasError('status')) {
+          <small class="p-error">{{ 'app.error.status' | translate }}</small>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-content-end gap-2">
+    <p-button
+      type="button"
+      [label]="'app.label.cancel' | translate"
+      icon="pi pi-times"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="cancel()"
+    />
+    <p-button
+      type="submit"
+      [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
+      icon="pi pi-check"
+    />
+  </div>
+</form>

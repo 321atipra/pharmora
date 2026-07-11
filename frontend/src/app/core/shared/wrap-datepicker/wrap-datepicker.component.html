@@ -1,0 +1,6 @@
+<p-datepicker [ngModel]="value" (ngModelChange)="onModelChange($event)" [monthNavigator]="monthNavigator"
+    [yearNavigator]="yearNavigator" [showIcon]="showIcon" [readonlyInput]="readonlyInput" [placeholder]="placeholder"
+    [maxDate]="maxDate" [minDate]="minDate" [yearRange]="yearRange" appendTo="body" [dateFormat]="dateFormat"
+    (onInput)="onDateTyped($event)" [styleClass]="styleClass" [inputId]="inputId" [disabled]="isDisabled" 
+    [timeOnly]="timeonly" [showTime]="showTime || timeonly" [hourFormat]="hourFormat">
+</p-datepicker>

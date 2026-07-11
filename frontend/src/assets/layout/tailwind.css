@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .icon-btn {
+    @apply relative border inline-flex items-center rounded-md cursor-pointer;
+    font-family: inherit;
+    background: transparent;
+    transition: box-shadow 0.5s;
+  }
+
+  .icon-btn:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  .icon-btn__icon-wrapper {
+    @apply relative flex items-center self-stretch bg-white;
+    padding: 0 10px;
+    border-radius: 5px 0 0 5px;
+  }
+
+  .icon-btn__icon-wrapper::after {
+    content: '';
+    @apply absolute bg-white;
+    width: 15px;
+    height: 15px;
+    right: -5px;
+    top: 57%;
+    margin-top: -10px;
+    margin-left: -10px;
+    transform: rotate(45deg);
+    z-index: 1;
+  }
+
+  .icon-btn__icon-wrapper__icon {
+    @apply relative;
+    z-index: 2;
+    font-size: 1rem;
+  }
+
+  .icon-btn__text {
+    @apply text-white whitespace-nowrap grow;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}

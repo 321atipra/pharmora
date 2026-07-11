@@ -1,0 +1,66 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.role.matrix' | translate"
+  [subtitle]="'app.title.role.matrix.subtitle' | translate"
+/>
+
+<!-- Section header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-th-large"></i>
+  {{ 'app.title.permission.matrix' | translate }}
+  <div class="request-action">
+    <p-button
+      [label]="'app.label.save' | translate"
+      icon="pi pi-save"
+      (onClick)="save()"
+    />
+  </div>
+</div>
+
+<div class="card">
+  <p-table
+    [value]="permissions()"
+    styleClass="secondary-table"
+    [scrollable]="true"
+    scrollHeight="520px"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>
+          {{ 'app.label.module' | translate }}
+        </th>
+        <th>
+          {{ 'app.label.screen.action' | translate }}
+        </th>
+        @for (role of roles; track trackByCode($index, role)) {
+          <th class="text-center role-col">
+            {{ role.name }}
+          </th>
+        }
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td class="font-medium">
+          {{ row.module }}
+        </td>
+        <td>
+          {{ row.screenAction }}
+        </td>
+        @for (role of roles; track trackByCode($index, role)) {
+          <td class="text-center">
+            <p-checkbox [(ngModel)]="row.roles[role.code]" [binary]="true" />
+          </td>
+        }
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="roles.length + 2" class="text-center py-4">
+          {{ 'app.label.not.found' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

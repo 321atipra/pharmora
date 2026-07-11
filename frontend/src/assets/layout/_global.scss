@@ -1,0 +1,516 @@
+/* -------------------- Global Fonts -------------------- */
+/* Apply Poppins ONLY to normal content */
+body {
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
+}
+
+/* Text elements only (safe – excludes icons) */
+p,
+span,
+div,
+label,
+input,
+textarea,
+select,
+button,
+th,
+td {
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
+}
+
+/* -------------------- Wrap Select Panel -------------------- */
+.wrap-select-panel .p-select-option {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere;
+    align-items: flex-start !important;
+    line-height: 1.4;
+}
+
+/* -------------------- Font Awesome FIX (FA 7) -------------------- */
+/* Force correct font for Font Awesome icons */
+.fa,
+.fas,
+.fa-solid,
+[class^='fa-'],
+[class*=' fa-'] {
+    font-family: 'Font Awesome 7 Free' !important;
+    font-weight: 900 !important;
+}
+
+// Dialog base styles
+.p-dialog {
+    .p-dialog-header {
+        padding: 10px 15px;
+        border-bottom: 1px solid #ccc;
+        margin-bottom: 20px;
+    }
+
+    .p-inputtext {
+        background: #eef1f6;
+        border: none;
+    }
+
+    .p-select {
+        background: #eef1f6;
+        border: none;
+    }
+
+    .p-datepicker-dropdown {
+        background: #eef1f6;
+        border: none;
+    }
+
+    .p-message-error {
+        outline: 0;
+        background: white;
+        border: none;
+        box-shadow: none;
+    }
+
+    .p-message-text {
+        font-weight: 400;
+    }
+}
+
+div .p-inputtext {
+    background: #eef1f6;
+    border: none;
+
+    &:focus,
+    &:enabled:focus {
+        background: #eef1f6 !important;
+        -webkit-box-shadow: 0 0 0 1000px #eef1f6 inset !important;
+        box-shadow: 0 0 0 1000px #eef1f6 inset !important;
+    }
+}
+
+/* Chrome autofill overrides background — inset box-shadow is the only way to fix it */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #eef1f6 inset !important;
+    box-shadow: 0 0 0 1000px #eef1f6 inset !important;
+}
+
+div .p-textarea {
+    background: #eef1f6;
+    border: none;
+}
+
+div .p-select {
+    background: #eef1f6;
+    border: none;
+}
+
+div .p-multiselect {
+    background: #eef1f6;
+    border: none;
+}
+div .p-datepicker-dropdown {
+    background: #eef1f6;
+    border: none;
+}
+
+div .p-message-error {
+    outline: 0;
+    background: white;
+    border: none;
+    box-shadow: none;
+}
+
+div .p-message-text {
+    font-weight: 400;
+}
+
+/* Delete Client Dialog */
+.delete-client-dialog {
+    .p-dialog {
+        background-color: red;
+        border: 1px solid black;
+    }
+
+    .p-dialog-header {
+        padding: 0;
+    }
+
+    .p-dialog-footer {
+        padding: 0;
+    }
+}
+
+/* ONLY this confirm dialog */
+.custom-confirm {
+    .p-dialog-header {
+        padding: 10px 20px;
+        background-color: #f1f5f9;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+    }
+
+    .p-dialog-content {
+        padding: 0px 20px 20px 20px;
+    }
+
+    .p-confirmdialog-reject-button {
+        padding: 20px;
+        background-color: #f1f5f9;
+        color: #475569;
+        border: none;
+
+        &:not(:disabled):hover {
+            border: none;
+            background-color: #e8e9ea;
+            color: #475569;
+        }
+    }
+
+    .p-confirmdialog-accept-button {
+        padding: 20px;
+    }
+}
+
+/* -------------------- PrimeIcons FIX -------------------- */
+.pi,
+[class^='pi-'],
+[class*=' pi-'] {
+    font-family: 'PrimeIcons' !important;
+    font-style: normal;
+    font-weight: normal;
+}
+
+/* Remove border and box-shadow from logo images in sidebar */
+.sidebar .logo img,
+.sidebar img.logo,
+.sidebar img[src*='logo'] {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Utility class for a responsive, centered login box */
+.login-box {
+    width: 95vw;
+    max-width: 500px;
+    min-width: 350px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+@media (min-width: 768px) {
+    .login-box {
+        min-width: 400px;
+        padding-left: 4rem;
+        padding-right: 4rem;
+    }
+}
+
+.required-field::after {
+    content: ' *';
+    color: red;
+}
+
+/* Default - small screens */
+.p-inputtext,
+.p-select {
+    height: 30px !important;
+    border-radius: 8px;
+}
+
+.p-select .p-select-label {
+    line-height: 30px !important;
+    display: flex !important;
+    align-items: center !important;
+    height: 100%;
+}
+
+.field label {
+    margin-bottom: 6px;
+    display: inline-block;
+}
+
+.full-width-panel {
+    min-width: 100% !important;
+}
+
+.p-select-panel {
+    z-index: 9999 !important;
+}
+
+/***** Center selected value inside p-select *****/
+.p-select {
+    display: flex !important;
+    /* Duplicate selector merged above */
+    height: 100%;
+    line-height: 30px !important;
+}
+
+/* ===== TABLE WRAPPER ===== */
+.secondary-table .p-datatable-table {
+    min-width: 50rem;
+    // border-collapse: collapse;
+}
+
+/* ===== COMMON CELLS ===== */
+.secondary-table .p-datatable-thead>tr>th,
+.secondary-table .p-datatable-tbody>tr>td {
+    // border: 1px solid #ccc;
+    padding: 0.75rem;
+    vertical-align: top;
+}
+
+/* ===== GROUP HEADER (FIRST ROW) ===== */
+.secondary-table .p-datatable-thead>tr:first-child>th {
+    // border: 2px solid #00000066;
+    background: #f1f5f9;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* ===== GROUP HEADER (FIRST ROW) ===== */
+.secondary-table .p-datatable-thead>tr:nth-child(2)>th {
+    background-color: #14b8a6;
+    color: white;
+}
+
+.secondary-table .p-datatable-tbody>tr:hover {
+    background-color: #f1f5f9;
+}
+
+.secondary-table .p-datatable-thead tr th:first-child {
+    border-top-left-radius: 0.5rem;
+    border-bottom-left-radius: 0.5rem;
+}
+
+.secondary-table .p-datatable-thead tr th:last-child {
+    border-top-right-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+}
+
+.secondary-table .p-datatable-tbody>tr>td {
+    border-color: #d1d5db;
+}
+
+.secondary-table tbody tr td:first-child {
+    border-top-left-radius: 0.5rem;
+    border-bottom-left-radius: 0.5rem;
+}
+
+.secondary-table tbody tr td:last-child {
+    border-top-right-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+}
+
+@media (min-width: 768px) {
+
+    .p-inputtext,
+    .p-select {
+        height: 34px !important;
+    }
+
+    .p-select .p-select-label {
+        line-height: 34px !important;
+    }
+}
+
+@media (min-width: 1200px) {
+
+    .p-inputtext,
+    .p-select {
+        height: 36px !important;
+    }
+
+    .p-select .p-select-label {
+        line-height: 36px !important;
+    }
+}
+
+/* SMALL - Mobile */
+.p-button,
+.p-button.p-button-sm,
+.p-button.p-button-lg {
+    height: 30px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    border-radius: 6px;
+}
+
+/* MEDIUM - Tablet */
+@media (min-width: 768px) {
+    .p-button,
+    .p-button.p-button-sm,
+    .p-button.p-button-lg {
+        height: 32px !important;
+        padding: 0 16px !important;
+        font-size: 13px !important;
+    }
+}
+
+/* LARGE - Desktop */
+@media (min-width: 1200px) {
+    .p-button,
+    .p-button.p-button-sm,
+    .p-button.p-button-lg {
+        height: 34px !important;
+        padding: 0 18px !important;
+        font-size: 13px !important;
+    }
+}
+
+/* Normalise height with input/select */
+.p-multiselect,
+.p-select,
+.p-inputtext {
+    height: 32px !important;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+}
+
+/* Align text vertically */
+.p-multiselect .p-multiselect-label,
+.p-select .p-select-label {
+    line-height: 32px !important;
+    display: flex;
+    align-items: center;
+}
+
+/* Keep panel above all containers */
+.p-multiselect-panel {
+    z-index: 9999 !important;
+}
+
+/* Textarea styling to match inputs */
+.p-inputtextarea {
+    border-radius: 6px;
+    min-height: 60px;
+    padding: 6px 10px;
+}
+
+/* Responsive height */
+@media (min-width: 768px) {
+    .p-inputtextarea {
+        min-height: 70px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .p-inputtextarea {
+        min-height: 80px;
+    }
+}
+
+.p-column-title {
+    display: none !important;
+}
+
+@media (min-width: 768px) {
+    .p-column-title {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .layout-footer {
+        padding-bottom: 70px; // Adjust to match navbar height
+    }
+}
+
+
+
+textarea.ng-invalid::placeholder {
+    color: #9e9e9e !important;
+    opacity: 1 !important;
+}
+
+/* InputText */
+.p-inputtext.ng-invalid::placeholder {
+    color: #9e9e9e !important;
+    opacity: 1 !important;
+}
+
+/* p-select (CORRECT way) */
+.p-select.ng-invalid .p-select-label.p-placeholder {
+    color: #9e9e9e !important;
+    /* neutral placeholder color */
+}
+
+/* For PrimeNG InputNumber */
+.p-inputnumber.ng-invalid .p-inputtext::placeholder {
+    color: #9e9e9e !important;
+    opacity: 1 !important;
+}
+
+/* For p-password */
+.p-password input::placeholder {
+  color: #9e9e9e !important;
+  opacity: 1 !important;
+}
+
+/* styles.scss */
+.blur-mask {
+    backdrop-filter: blur(5px);
+    background: rgba(15, 23, 42, 0.35);
+}
+
+/* PrimeNG 19 DynamicDialog — applied via maskStyleClass in AppDialogService */
+.dialog-mask {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+/* -------------------- Confirm Dialog Button Override -------------------- */
+/* Uses button.p-button (element + class) for higher specificity over .p-button alone */
+.confirm-dialog .confirm-actions button.p-button {
+    height: auto !important;
+    padding: 0.65rem 2rem !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+    min-width: 130px;
+    line-height: 1.4;
+}
+
+//for mobile APK
+/*
+.page-container {
+  padding-bottom: calc(52px + env(safe-area-inset-bottom));
+}
+
+
+body {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+ 
+
+.layout-topbar,
+.header,
+.topbar {
+    padding-top: env(safe-area-inset-top);
+}
+ 
+.layout-footer {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important;
+}
+ 
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%; // prevents auto zoom
+}
+ 
+.layout-topbar {
+    padding-top: env(safe-area-inset-top);
+    height: calc(40px + env(safe-area-inset-top)); // 🔥 reduce from 60 → 50
+}
+ 
+.layout-main {
+    padding-top: 60px; // ✅ ONLY header height (NOT safe-area again)
+}
+ 
+.layout-topbar {
+    padding-bottom: 0 !important;
+}
+ 
+.layout-topbar * {
+    margin-top: 0 !important;
+}
+*/

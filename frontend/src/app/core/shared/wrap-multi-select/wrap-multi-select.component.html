@@ -1,0 +1,17 @@
+<div #container class="w-full" >
+    <p-multiSelect
+        [options]="options"
+        [(ngModel)]="value"
+        (ngModelChange)="onModelChange($event)"
+        [optionLabel]="optionLabel"
+        [optionValue]="optionValue"
+        [placeholder]="placeholder"
+        [filter]="true"
+        [filterBy]="optionLabel"
+        [styleClass]="'w-full ' + styleClass"
+        [panelStyle]="panelStyle"
+        appendTo="body"
+        (onChange)="onModelChange($event.value)"
+        [showClear]="!readOnly">
+    </p-multiSelect>
+</div>

@@ -1,0 +1,146 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { DatePipe, DecimalPipe, Location } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
+import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { CommonTableConfig } from '@/core/interface/common-table-config';
+import { ActionConstant } from '@/core/constrains/action-constant';
+import { SupplierService } from '@/core/service/supplier.service';
+import {
+  Supplier,
+  SupplierLedgerEntry,
+} from '@/core/interface/supplier.interface';
+import { SelectOption } from '@/core/interface/select-option.interface';
+
+/** Ledger row with a precomputed display date (dd-MMM-yyyy). */
+type LedgerRow = SupplierLedgerEntry & { dateDisplay: string };
+
+@Component({
+  selector: 'app-supplier-ledger',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    DecimalPipe,
+    FormsModule,
+    TranslatePipe,
+    ToastModule,
+    ButtonModule,
+    SelectModule,
+    BreadcrumbsComponent,
+    CommonTableComponent,
+  ],
+  templateUrl: './supplier-ledger.component.html',
+  styleUrl: './supplier-ledger.component.scss',
+})
+export class SupplierLedgerComponent implements OnInit {
+  private readonly service = inject(SupplierService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly messageService = inject(MessageService);
+  private readonly translate = inject(TranslateService);
+
+  readonly LEDGER_TABLE_CONFIG: CommonTableConfig = {
+    tableId: 'supplier-ledger-table',
+    dataKey: 'id',
+    hasAccordian: false,
+    desktopColumns: {
+      dateDisplay: 'app.label.date',
+      txnType: 'app.label.txn.type',
+      referenceNo: 'app.label.reference.no',
+      debit: 'app.label.debit',
+      credit: 'app.label.credit',
+      balance: 'app.label.running.balance',
+    },
+    tagColumns: ['txnType'],
+    formattedColumns: { currency: ['debit', 'credit', 'balance'] },
+    avatarKey: 'referenceNo',
+    mobileHeader: [
+      { key: 'referenceNo', position: 'left' },
+      { key: 'dateDisplay', position: 'left' },
+      { key: 'txnType', position: 'right' },
+    ],
+    mobileSubHeader: {
+      debit: 'app.label.debit',
+      credit: 'app.label.credit',
+      balance: 'app.label.running.balance',
+    },
+  };
+
+  private readonly datePipe = new DatePipe('en-US');
+
+  readonly supplierOptions: SelectOption<number>[] = this.service
+    .getAll()
+    .map((s) => ({ label: s.name, value: s.id }));
+
+  readonly selectedSupplierId = signal<number | null>(null);
+
+  readonly supplier = computed<Supplier | undefined>(() => {
+    const id = this.selectedSupplierId();
+    return id === null ? undefined : this.service.getById(id);
+  });
+
+  readonly entries = computed<LedgerRow[]>(() => {
+    const id = this.selectedSupplierId();
+    const rows = id === null ? [] : this.service.getLedger(id);
+    return rows.map((e) => ({
+      ...e,
+      dateDisplay: this.datePipe.transform(e.date, 'dd-MMM-yyyy') ?? '',
+    }));
+  });
+
+  readonly totalDebit = computed(() =>
+    this.entries().reduce((sum, e) => sum + e.debit, 0),
+  );
+  readonly totalCredit = computed(() =>
+    this.entries().reduce((sum, e) => sum + e.credit, 0),
+  );
+  readonly outstanding = computed(
+    () => this.supplier()?.outstandingBalance ?? 0,
+  );
+
+  ngOnInit(): void {
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam) {
+      this.selectedSupplierId.set(Number(idParam));
+    }
+  }
+
+  onSupplierChange(id: number | null): void {
+    this.selectedSupplierId.set(id);
+  }
+
+  onBreadcrumbAction(event: { action: string }): void {
+    if (event.action === ActionConstant.GO_BACK) {
+      this.location.back();
+    }
+  }
+
+  exportExcel(): void {
+    this.notify();
+  }
+
+  exportPdf(): void {
+    this.notify();
+  }
+
+  private notify(): void {
+    this.messageService.add({
+      severity: 'info',
+      summary: this.translate.instant('app.label.export'),
+      detail: this.translate.instant('app.label.backend.pending'),
+    });
+  }
+}

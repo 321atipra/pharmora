@@ -1,0 +1,135 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.alert.center' | translate"
+  [subtitle]="'app.title.alert.center.subtitle' | translate"
+/>
+
+<!-- Summary cards -->
+<div class="grid mb-1">
+  <div class="col-12 md:col-3">
+    <div class="common-card info">
+      <div class="icon info">
+        <i class="pi pi-bell"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.unread.alerts' | translate }}
+          </span>
+          <strong>{{ unreadCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card danger">
+      <div class="icon danger">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.critical.alerts' | translate }}
+          </span>
+          <strong>{{ criticalCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card success">
+      <div class="icon success">
+        <i class="pi pi-check-circle"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.acknowledged.alerts' | translate }}
+          </span>
+          <strong>{{ acknowledgedCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 md:col-3">
+    <div class="common-card indigo">
+      <div class="icon indigo">
+        <i class="pi pi-inbox"></i>
+      </div>
+      <div class="info">
+        <div class="info-text">
+          <span>
+            {{ 'app.label.total.alerts' | translate }}
+          </span>
+          <strong>{{ totalCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter bar (shared component) — export buttons projected into the header -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #166534; border-color: #166534"
+    (click)="exportExcel()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+        style="color: #166534"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.excel' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #b91c1c; border-color: #b91c1c"
+    (click)="exportPdf()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+        style="color: #b91c1c"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.pdf' | translate }}
+    </span>
+  </button>
+</app-common-filters>
+
+<!-- Section header -->
+<div class="request-header accent mb-3">
+  <i class="pi pi-bell"></i>
+  {{ 'app.title.alerts' | translate }}
+  <div class="request-action">
+    <p-button
+      [label]="'app.label.mark.all.read' | translate"
+      icon="pi pi-check-circle"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="confirmMarkAllRead()"
+    />
+  </div>
+</div>
+
+<div class="card">
+  <app-common-table
+    [data]="alerts()"
+    [totalRecords]="alerts().length"
+    [config]="ALERT_TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>

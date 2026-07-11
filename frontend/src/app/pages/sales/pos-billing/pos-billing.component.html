@@ -1,0 +1,330 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="
+    (viewMode() ? 'app.title.invoice.details' : 'app.title.pos.billing')
+      | translate
+  "
+  [subtitle]="'app.title.pos.billing.subtitle' | translate"
+  [backButton]="true"
+  (actionClick)="onBreadcrumbAction($event)"
+/>
+
+<form [formGroup]="form">
+  <div class="grid">
+    <!-- ── Left / centre: cart ─────────────────────────── -->
+    <div class="col-12 lg:col-8">
+      <!-- Customer bar -->
+      <div class="request-header accent mb-3">
+        <i class="pi pi-user"></i>
+        {{ 'app.label.customer' | translate }}
+        @if (viewMode() && status()) {
+          <div class="request-action">
+            <p-tag [value]="invoiceNumber()" severity="info" />
+          </div>
+        }
+      </div>
+
+      <div class="card mb-3">
+        <div class="grid formgrid align-items-end">
+          <div class="col-12 md:col-4 field mb-2">
+            <label for="customerPhone">
+              {{ 'app.label.phone' | translate }}
+            </label>
+            <div class="flex gap-2">
+              <input
+                pInputText
+                id="customerPhone"
+                formControlName="customerPhone"
+                class="w-full"
+                [placeholder]="'app.placeholder.phone.lookup' | translate"
+              />
+              @if (!viewMode()) {
+                <p-button
+                  type="button"
+                  icon="pi pi-search"
+                  [outlined]="true"
+                  (onClick)="lookupCustomer()"
+                />
+              }
+            </div>
+          </div>
+          <div class="col-12 md:col-5 field mb-2">
+            <label class="required-field" for="customerName">
+              {{ 'app.label.customer.name' | translate }}
+            </label>
+            <input
+              pInputText
+              id="customerName"
+              formControlName="customerName"
+              class="w-full"
+              [placeholder]="'app.placeholder.walk.in.name' | translate"
+            />
+            @if (hasError(form, 'customerName')) {
+              <small class="p-error">
+                {{ 'app.error.customer.name' | translate }}
+              </small>
+            }
+          </div>
+          <div class="col-12 md:col-3 field mb-2">
+            <label>
+              {{ 'app.label.payment.mode' | translate }}
+            </label>
+            <app-wrap-select
+              formControlName="paymentMode"
+              [options]="paymentModes"
+              [placeholder]="'app.placeholder.payment.mode' | translate"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Item entry -->
+      @if (!viewMode()) {
+        <div class="card mb-3" [formGroup]="picker">
+          <div class="grid formgrid align-items-end">
+            <div class="col-12 md:col-5 field mb-0">
+              <label>
+                {{ 'app.label.medicine' | translate }}
+              </label>
+              <app-wrap-select
+                formControlName="medicineId"
+                [options]="medicineOptions"
+                [placeholder]="'app.placeholder.search.medicine' | translate"
+              />
+            </div>
+            <div class="col-12 md:col-4 field mb-0">
+              <label>
+                {{ 'app.label.barcode' | translate }}
+              </label>
+              <input
+                pInputText
+                formControlName="barcode"
+                class="w-full"
+                [placeholder]="'app.placeholder.scan.barcode' | translate"
+              />
+            </div>
+            <div class="col-12 md:col-3 field mb-0">
+              <p-button
+                type="button"
+                [label]="'app.label.add.item' | translate"
+                icon="pi pi-plus"
+                styleClass="w-full"
+                (onClick)="addItem()"
+              />
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Cart lines -->
+      <div class="request-header accent mb-3">
+        <i class="pi pi-shopping-cart"></i>
+        {{ 'app.title.bill.items' | translate }}
+      </div>
+
+      <div class="card mb-3">
+        <app-common-edit-table
+          [data]="lineRows()"
+          [totalRecords]="lineRows().length"
+          [config]="CART_CONFIG"
+          [editMode]="!viewMode()"
+          (actionClick)="handleAction($event)"
+        />
+      </div>
+
+      <!-- Prescription capture (Schedule H/H1/X) -->
+      @if (scheduled()) {
+        <div class="request-header danger mb-3">
+          <i class="pi pi-file-check"></i>
+          {{ 'app.title.prescription' | translate }}
+        </div>
+        <div class="card mb-3" formGroupName="prescription">
+          <div class="grid formgrid">
+            <div class="col-12 md:col-6 field mb-0">
+              <label class="required-field" for="doctorName">
+                {{ 'app.label.doctor.name' | translate }}
+              </label>
+              <input
+                pInputText
+                id="doctorName"
+                formControlName="doctorName"
+                class="w-full"
+                [placeholder]="'app.placeholder.doctor.name' | translate"
+              />
+              @if (hasError(prescription, 'doctorName')) {
+                <small class="p-error">
+                  {{ 'app.error.doctor.name' | translate }}
+                </small>
+              }
+            </div>
+            <div class="col-12 md:col-6 field mb-0">
+              <label class="required-field" for="prescriptionNo">
+                {{ 'app.label.prescription.no' | translate }}
+              </label>
+              <input
+                pInputText
+                id="prescriptionNo"
+                formControlName="prescriptionNo"
+                class="w-full"
+                [placeholder]="'app.placeholder.prescription.no' | translate"
+              />
+              @if (hasError(prescription, 'prescriptionNo')) {
+                <small class="p-error">
+                  {{ 'app.error.prescription.no' | translate }}
+                </small>
+              }
+            </div>
+          </div>
+          <small class="hint-text mt-2 block">
+            {{ 'app.label.prescription.compliance' | translate }}
+          </small>
+        </div>
+      }
+    </div>
+
+    <!-- ── Right: summary + payment ────────────────────── -->
+    <div class="col-12 lg:col-4">
+      <div class="request-header accent mb-3">
+        <i class="pi pi-calculator"></i>
+        {{ 'app.title.bill.summary' | translate }}
+      </div>
+
+      <div class="card mb-3 summary-card">
+        <div class="totals-row">
+          <span>
+            {{ 'app.label.sub.total' | translate }}
+          </span>
+          <strong>&#8377; {{ totals().subTotal | number: '1.2-2' }}</strong>
+        </div>
+        <div class="totals-row">
+          <span>
+            {{ 'app.label.item.discount' | translate }}
+          </span>
+          <strong>- &#8377; {{ totals().itemDiscount | number: '1.2-2' }}</strong>
+        </div>
+        <div class="totals-row align-items-center">
+          <span>
+            {{ 'app.label.bill.discount' | translate }}
+          </span>
+          <p-inputNumber
+            formControlName="billDiscount"
+            mode="currency"
+            currency="INR"
+            locale="en-IN"
+            [min]="0"
+            styleClass="summary-input"
+          />
+        </div>
+        <div class="totals-row">
+          <span>
+            {{ 'app.label.cgst' | translate }}
+          </span>
+          <strong>&#8377; {{ totals().cgst | number: '1.2-2' }}</strong>
+        </div>
+        <div class="totals-row">
+          <span>
+            {{ 'app.label.sgst' | translate }}
+          </span>
+          <strong>&#8377; {{ totals().sgst | number: '1.2-2' }}</strong>
+        </div>
+        <div class="totals-row">
+          <span>
+            {{ 'app.label.round.off' | translate }}
+          </span>
+          <strong>&#8377; {{ totals().roundOff | number: '1.2-2' }}</strong>
+        </div>
+        <div class="totals-row grand">
+          <span>
+            {{ 'app.label.grand.total' | translate }}
+          </span>
+          <strong>&#8377; {{ totals().grandTotal | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="request-header accent mb-3">
+        <i class="pi pi-wallet"></i>
+        {{ 'app.title.payment' | translate }}
+      </div>
+
+      <div class="card mb-3">
+        <div class="grid formgrid">
+          <div class="col-12 field mb-2">
+            <label>
+              {{ 'app.label.payment.mode' | translate }}
+            </label>
+            <app-wrap-select
+              formControlName="paymentMode"
+              [options]="paymentModes"
+              [placeholder]="'app.placeholder.payment.mode' | translate"
+            />
+          </div>
+          <div class="col-12 field mb-2">
+            <label>
+              {{ 'app.label.amount.tendered' | translate }}
+            </label>
+            <p-inputNumber
+              formControlName="paidAmount"
+              mode="currency"
+              currency="INR"
+              locale="en-IN"
+              [min]="0"
+              styleClass="w-full"
+            />
+          </div>
+          <div class="col-12 field mb-0">
+            <div class="totals-row change">
+              <span>
+                {{ 'app.label.change.due' | translate }}
+              </span>
+              <strong>&#8377; {{ change() | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      @if (!viewMode()) {
+        <div class="flex flex-column gap-2">
+          <p-button
+            type="button"
+            [label]="'app.label.save.print' | translate"
+            icon="pi pi-print"
+            styleClass="w-full"
+            (onClick)="saveAndPrint()"
+          />
+          <div class="flex gap-2">
+            <p-button
+              type="button"
+              [label]="'app.label.hold' | translate"
+              icon="pi pi-pause"
+              severity="warn"
+              [outlined]="true"
+              styleClass="w-full"
+              (onClick)="hold()"
+            />
+            <p-button
+              type="button"
+              [label]="'app.label.clear' | translate"
+              icon="pi pi-times"
+              severity="secondary"
+              [outlined]="true"
+              styleClass="w-full"
+              (onClick)="clear()"
+            />
+          </div>
+        </div>
+      } @else {
+        <div class="flex justify-content-end">
+          <p-button
+            type="button"
+            [label]="'app.label.cancel' | translate"
+            icon="pi pi-arrow-left"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="cancel()"
+          />
+        </div>
+      }
+    </div>
+  </div>
+</form>
