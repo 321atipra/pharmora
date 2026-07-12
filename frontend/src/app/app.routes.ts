@@ -6,7 +6,9 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./layout/components/app.layout').then((m) => m.AppLayoutComponent),
+      import('./layout/components/app.layout').then(
+        (m) => m.AppLayoutComponent,
+      ),
     children: [
       {
         path: '',

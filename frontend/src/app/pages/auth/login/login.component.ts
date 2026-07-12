@@ -58,6 +58,7 @@ export class LoginComponent {
   readonly languages = [
     { code: 'en', label: 'English' },
     { code: 'hi', label: 'हिन्दी' },
+    { code: 'or', label: 'ଓଡ଼ିଆ' },
   ];
   readonly langOpen = signal(false);
   /** mobile-only 2-step flow: 1 = brand intro, 2 = login form */
