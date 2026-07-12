@@ -27,17 +27,22 @@ export default [
   {
     path: 'ledger',
     data: { breadcrumb: 'Supplier Ledger' },
-    loadComponent: () =>
-      import('./supplier-ledger/supplier-ledger.component').then(
-        (m) => m.SupplierLedgerComponent,
-      ),
-  },
-  {
-    path: 'ledger/:id',
-    data: { breadcrumb: 'Supplier Ledger' },
-    loadComponent: () =>
-      import('./supplier-ledger/supplier-ledger.component').then(
-        (m) => m.SupplierLedgerComponent,
-      ),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./supplier-ledger/supplier-ledger.component').then(
+            (m) => m.SupplierLedgerComponent,
+          ),
+      },
+      {
+        path: ':id',
+        data: { breadcrumb: 'Supplier Ledger' },
+        loadComponent: () =>
+          import('./supplier-ledger/supplier-ledger.component').then(
+            (m) => m.SupplierLedgerComponent,
+          ),
+      },
+    ],
   },
 ] as Routes;

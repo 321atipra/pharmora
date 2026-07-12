@@ -494,7 +494,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       this.messageService.add({
         severity: 'error',
         summary: this.translate.instant('app.title.pos.billing'),
-        detail: this.translate.instant('app.error.customer.required'),
+        detail: this.translate.instant('app.error.customer.name'),
       });
       return false;
     }

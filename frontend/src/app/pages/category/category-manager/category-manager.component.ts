@@ -324,7 +324,7 @@ export class CategoryManagerComponent {
     if (row.parentId === null && this.service.hasChildren(row.id)) {
       this.messageService.add({
         severity: 'warn',
-        summary: this.translate.instant('app.title.category'),
+        summary: this.translate.instant('app.label.category'),
         detail: this.translate.instant('app.error.category.has.children'),
       });
       return;
@@ -356,7 +356,7 @@ export class CategoryManagerComponent {
       {
         styleClass: 'confirm-dialog danger',
         data: {
-          header: this.translate.instant('app.title.confirmation'),
+          header: this.translate.instant('app.label.confirmation'),
           headerIcon: 'fa-solid fa-triangle-exclamation fa-shake',
           message: this.translate.instant('app.error.delete.confirm'),
           submitButton: this.translate.instant('app.label.delete'),
@@ -375,7 +375,7 @@ export class CategoryManagerComponent {
       {
         styleClass: 'confirm-dialog danger',
         data: {
-          header: this.translate.instant('app.title.confirmation'),
+          header: this.translate.instant('app.label.confirmation'),
           headerIcon: 'fa-solid fa-triangle-exclamation fa-shake',
           message: this.translate.instant('app.error.delete.confirm'),
           submitButton: this.translate.instant('app.label.delete'),
@@ -393,7 +393,7 @@ export class CategoryManagerComponent {
     this.refresh();
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.category'),
+      summary: this.translate.instant('app.label.category'),
       detail: this.translate.instant('app.label.category.deactivated'),
     });
   }
@@ -403,7 +403,7 @@ export class CategoryManagerComponent {
     this.refresh();
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.category'),
+      summary: this.translate.instant('app.label.category'),
       detail: this.translate.instant('app.label.category.deleted'),
     });
   }

@@ -239,7 +239,7 @@ export class MedicineListComponent {
       {
         styleClass: 'confirm-dialog danger',
         data: {
-          header: this.translate.instant('app.title.confirmation'),
+          header: this.translate.instant('app.label.confirmation'),
           headerIcon: 'fa-solid fa-triangle-exclamation fa-shake',
           message: this.translate.instant('app.error.delete.confirm'),
           submitButton: this.translate.instant('app.label.delete'),
@@ -257,7 +257,7 @@ export class MedicineListComponent {
     this.refresh();
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.medicine'),
+      summary: this.translate.instant('app.label.medicine'),
       detail: this.translate.instant('app.label.medicine.deactivated'),
     });
   }
@@ -267,7 +267,7 @@ export class MedicineListComponent {
     this.refresh();
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.medicine'),
+      summary: this.translate.instant('app.label.medicine'),
       detail: this.translate.instant('app.label.medicine.deleted'),
     });
   }

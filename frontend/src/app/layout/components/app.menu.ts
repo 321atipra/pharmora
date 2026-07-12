@@ -6,7 +6,7 @@ import {
   inject,
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AppMenuitem } from './app.menuitem';
+import { AppMenuitemComponent } from './app.menuitem';
 import type {
   MenuItem,
   MenuJsonItem,
@@ -16,7 +16,7 @@ import type {
   selector: 'app-menu',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppMenuitem, RouterModule],
+  imports: [AppMenuitemComponent, RouterModule],
   template: `
     <ul class="layout-menu">
       @for (item of model; track item; let i = $index) {
@@ -30,7 +30,7 @@ import type {
     </ul>
   `,
 })
-export class AppMenu implements OnInit {
+export class AppMenuComponent implements OnInit {
   model: MenuItem[] = [];
 
   private readonly cdr = inject(ChangeDetectorRef);

@@ -2,13 +2,7 @@ import { MenuItem } from 'primeng/api';
 
 // Define ActionSeverity type based on your application's needs
 export type ActionSeverity =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'info'
-  | 'warning'
-  | 'help'
-  | 'danger';
+  'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'help' | 'danger';
 
 /**
  * Severity values accepted by PrimeNG's `p-button` (v19).

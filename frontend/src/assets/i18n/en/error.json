@@ -62,7 +62,6 @@
       "salutation": "Salutation is required.",
       "email.id": "Email ID is required.",
       "email.id.invalid": "Invalid Email ID.",
-      "mobile.no": "Mobile number is required.",
       "mobile.no.invalid": "Invalid mobile number.",
       "date.of.joining": "Date of joining is required.",
       "approved.by": "Approved by is required.",
@@ -153,7 +152,6 @@
       "select.medicine.add": "Select a medicine or scan a barcode to add.",
       "no.sellable.batch": "No sellable batch available for this medicine.",
       "no.items": "Add at least one item to the bill.",
-      "customer.required": "Customer name is required.",
       "prescription.required": "Doctor name and prescription number are required for scheduled drugs.",
       "payment.shortfall": "Tendered amount is less than the payable total.",
       "doctor.name": "Doctor name is required.",
@@ -165,7 +163,6 @@
       "batch.required": "Batch is required.",
       "qty.required": "Quantity is required.",
       "qty.min": "Quantity must be greater than zero.",
-      "reason.required": "Reason code is required.",
       "negative.stock": "Adjustment would drive batch stock below zero.",
       "approve.confirm": "Are you sure you want to approve this record?",
       "block.confirm": "Are you sure you want to block this batch from sale?",
@@ -207,13 +204,9 @@
       "pattern": "Invalid format.",
       "invalid": "Invalid value.",
       "project": "Project is required.",
-      "from.date": "From date is required.",
-      "to.date": "To date is required.",
-      "email": "Email is required.",
       "mobile.number": "Mobile number is required.",
       "mobile.number.validation": "Mobile number must be 10 digits.",
-      "remarks": "Remarks are required.",
-      "fill.required": "Please fill all required fields."
+      "remarks": "Remarks are required."
     }
   }
 }

@@ -2,7 +2,7 @@
 
 <app-breadcrumbs
   [title]="'app.title.generate.report' | translate"
-  [subtitle]="'app.title.report.form.subtitle' | translate"
+  [subtitle]="'app.title.report.configure.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -26,7 +26,9 @@
           [placeholder]="'app.placeholder.report.type' | translate"
         />
         @if (hasError('reportType')) {
-          <small class="p-error">{{ 'app.error.report.type' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.report.type' | translate }}
+          </small>
         }
       </div>
 
@@ -41,7 +43,9 @@
           [placeholder]="'app.placeholder.format' | translate"
         />
         @if (hasError('format')) {
-          <small class="p-error">{{ 'app.error.format' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.format' | translate }}
+          </small>
         }
       </div>
 
@@ -55,7 +59,9 @@
           [placeholder]="'app.placeholder.from.date' | translate"
         />
         @if (hasError('dateFrom')) {
-          <small class="p-error">{{ 'app.error.date.from' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.date.from' | translate }}
+          </small>
         }
       </div>
 
@@ -69,7 +75,9 @@
           [placeholder]="'app.placeholder.to.date' | translate"
         />
         @if (hasError('dateTo')) {
-          <small class="p-error">{{ 'app.error.date.to' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.date.to' | translate }}
+          </small>
         }
       </div>
     </div>

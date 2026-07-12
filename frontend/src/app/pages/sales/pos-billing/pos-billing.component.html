@@ -17,7 +17,7 @@
       <!-- Customer bar -->
       <div class="request-header accent mb-3">
         <i class="pi pi-user"></i>
-        {{ 'app.label.customer' | translate }}
+        {{ 'app.title.customer' | translate }}
         @if (viewMode() && status()) {
           <div class="request-action">
             <p-tag [value]="invoiceNumber()" severity="info" />
@@ -58,7 +58,7 @@
               id="customerName"
               formControlName="customerName"
               class="w-full"
-              [placeholder]="'app.placeholder.walk.in.name' | translate"
+              [placeholder]="'app.placeholder.customer.name' | translate"
             />
             @if (hasError(form, 'customerName')) {
               <small class="p-error">
@@ -67,10 +67,11 @@
             }
           </div>
           <div class="col-12 md:col-3 field mb-2">
-            <label>
+            <label for="customerPaymentMode">
               {{ 'app.label.payment.mode' | translate }}
             </label>
             <app-wrap-select
+              id="customerPaymentMode"
               formControlName="paymentMode"
               [options]="paymentModes"
               [placeholder]="'app.placeholder.payment.mode' | translate"
@@ -84,20 +85,22 @@
         <div class="card mb-3" [formGroup]="picker">
           <div class="grid formgrid align-items-end">
             <div class="col-12 md:col-5 field mb-0">
-              <label>
+              <label for="medicineId">
                 {{ 'app.label.medicine' | translate }}
               </label>
               <app-wrap-select
+                id="medicineId"
                 formControlName="medicineId"
                 [options]="medicineOptions"
                 [placeholder]="'app.placeholder.search.medicine' | translate"
               />
             </div>
             <div class="col-12 md:col-4 field mb-0">
-              <label>
+              <label for="barcode">
                 {{ 'app.label.barcode' | translate }}
               </label>
               <input
+                id="barcode"
                 pInputText
                 formControlName="barcode"
                 class="w-full"
@@ -195,13 +198,17 @@
           <span>
             {{ 'app.label.sub.total' | translate }}
           </span>
-          <strong>&#8377; {{ totals().subTotal | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ totals().subTotal | number: '1.2-2' }}
+          </strong>
         </div>
         <div class="totals-row">
           <span>
             {{ 'app.label.item.discount' | translate }}
           </span>
-          <strong>- &#8377; {{ totals().itemDiscount | number: '1.2-2' }}</strong>
+          <strong>
+            - &#8377; {{ totals().itemDiscount | number: '1.2-2' }}
+          </strong>
         </div>
         <div class="totals-row align-items-center">
           <span>
@@ -220,25 +227,33 @@
           <span>
             {{ 'app.label.cgst' | translate }}
           </span>
-          <strong>&#8377; {{ totals().cgst | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ totals().cgst | number: '1.2-2' }}
+          </strong>
         </div>
         <div class="totals-row">
           <span>
             {{ 'app.label.sgst' | translate }}
           </span>
-          <strong>&#8377; {{ totals().sgst | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ totals().sgst | number: '1.2-2' }}
+          </strong>
         </div>
         <div class="totals-row">
           <span>
             {{ 'app.label.round.off' | translate }}
           </span>
-          <strong>&#8377; {{ totals().roundOff | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ totals().roundOff | number: '1.2-2' }}
+          </strong>
         </div>
         <div class="totals-row grand">
           <span>
             {{ 'app.label.grand.total' | translate }}
           </span>
-          <strong>&#8377; {{ totals().grandTotal | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ totals().grandTotal | number: '1.2-2' }}
+          </strong>
         </div>
       </div>
 
@@ -250,20 +265,22 @@
       <div class="card mb-3">
         <div class="grid formgrid">
           <div class="col-12 field mb-2">
-            <label>
+            <label for="paymentMode">
               {{ 'app.label.payment.mode' | translate }}
             </label>
             <app-wrap-select
+              id="paymentMode"
               formControlName="paymentMode"
               [options]="paymentModes"
               [placeholder]="'app.placeholder.payment.mode' | translate"
             />
           </div>
           <div class="col-12 field mb-2">
-            <label>
+            <label for="paidAmount">
               {{ 'app.label.amount.tendered' | translate }}
             </label>
             <p-inputNumber
+              inputId="paidAmount"
               formControlName="paidAmount"
               mode="currency"
               currency="INR"
@@ -277,7 +294,9 @@
               <span>
                 {{ 'app.label.change.due' | translate }}
               </span>
-              <strong>&#8377; {{ change() | number: '1.2-2' }}</strong>
+              <strong>
+                &#8377; {{ change() | number: '1.2-2' }}
+              </strong>
             </div>
           </div>
         </div>

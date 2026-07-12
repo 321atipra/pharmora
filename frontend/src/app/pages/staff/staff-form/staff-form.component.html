@@ -2,7 +2,7 @@
 
 <app-breadcrumbs
   [title]="(isEdit ? 'app.title.edit.staff' : 'app.title.add.staff') | translate"
-  [subtitle]="'app.title.staff.form.subtitle' | translate"
+  [subtitle]="'app.title.staff.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -27,9 +27,13 @@
           [placeholder]="'app.placeholder.name' | translate"
         />
         @if (hasError('name', 'required')) {
-          <small class="p-error">{{ 'app.error.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.name' | translate }}
+          </small>
         } @else if (hasError('name', 'maxlength')) {
-          <small class="p-error">{{ 'app.error.name.max' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.name.max' | translate }}
+          </small>
         }
       </div>
 
@@ -45,7 +49,9 @@
           [placeholder]="'app.placeholder.employee.id' | translate"
         />
         @if (hasError('employeeId', 'required')) {
-          <small class="p-error">{{ 'app.error.employee.id' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.employee.id' | translate }}
+          </small>
         } @else if (hasError('employeeId', 'duplicate')) {
           <small class="p-error">
             {{ 'app.error.employee.id.duplicate' | translate }}
@@ -64,7 +70,9 @@
           [placeholder]="'app.placeholder.role' | translate"
         />
         @if (hasError('role')) {
-          <small class="p-error">{{ 'app.error.role' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.role' | translate }}
+          </small>
         }
       </div>
 
@@ -80,9 +88,13 @@
           [placeholder]="'app.placeholder.phone' | translate"
         />
         @if (hasError('phone', 'required')) {
-          <small class="p-error">{{ 'app.error.phone' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.phone' | translate }}
+          </small>
         } @else if (hasError('phone', 'pattern')) {
-          <small class="p-error">{{ 'app.error.phone.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.phone.invalid' | translate }}
+          </small>
         }
       </div>
 
@@ -98,7 +110,9 @@
           [placeholder]="'app.placeholder.email' | translate"
         />
         @if (hasError('email', 'email')) {
-          <small class="p-error">{{ 'app.error.email.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.email.invalid' | translate }}
+          </small>
         }
       </div>
 
@@ -112,7 +126,9 @@
           [placeholder]="'app.placeholder.date.of.joining' | translate"
         />
         @if (hasError('joiningDate')) {
-          <small class="p-error">{{ 'app.error.date.of.joining' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.date.of.joining' | translate }}
+          </small>
         }
       </div>
 
@@ -130,9 +146,13 @@
           [min]="0"
         />
         @if (hasError('salary', 'required')) {
-          <small class="p-error">{{ 'app.error.salary' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.salary' | translate }}
+          </small>
         } @else if (hasError('salary', 'min')) {
-          <small class="p-error">{{ 'app.error.salary.min' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.salary.min' | translate }}
+          </small>
         }
       </div>
 
@@ -147,7 +167,9 @@
           [placeholder]="'app.placeholder.status' | translate"
         />
         @if (hasError('status')) {
-          <small class="p-error">{{ 'app.error.status' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.status' | translate }}
+          </small>
         }
       </div>
     </div>

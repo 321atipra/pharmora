@@ -8,9 +8,8 @@ describe('CommonEditTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonEditTableComponent]
-    })
-    .compileComponents();
+      imports: [CommonEditTableComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(CommonEditTableComponent);
     component = fixture.componentInstance;

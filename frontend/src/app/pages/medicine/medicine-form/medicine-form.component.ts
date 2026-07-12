@@ -191,7 +191,7 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
     if (this.form.invalid) {
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.medicine'),
+        summary: this.translate.instant('app.label.medicine'),
         detail: this.translate.instant('app.error.invalid.form'),
       });
       return;
@@ -207,7 +207,7 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
       this.form.get('barcode')?.setErrors({ duplicate: true });
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.medicine'),
+        summary: this.translate.instant('app.label.medicine'),
         detail: this.translate.instant('app.error.barcode.duplicate'),
       });
       return;
@@ -221,7 +221,7 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
 
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.medicine'),
+      summary: this.translate.instant('app.label.medicine'),
       detail: this.translate.instant(
         this.isEdit ? 'app.label.medicine.updated' : 'app.label.medicine.saved',
       ),

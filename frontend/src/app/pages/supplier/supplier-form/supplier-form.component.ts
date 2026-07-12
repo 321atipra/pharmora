@@ -118,7 +118,7 @@ export class SupplierFormComponent implements OnInit {
     if (this.form.invalid) {
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.supplier'),
+        summary: this.translate.instant('app.label.supplier'),
         detail: this.translate.instant('app.error.invalid.form'),
       });
       return;
@@ -136,7 +136,7 @@ export class SupplierFormComponent implements OnInit {
       this.form.get('drugLicenseNo')?.setErrors({ duplicate: true });
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.supplier'),
+        summary: this.translate.instant('app.label.supplier'),
         detail: this.translate.instant('app.error.drug.license.duplicate'),
       });
       return;
@@ -151,7 +151,7 @@ export class SupplierFormComponent implements OnInit {
       this.form.get('gstin')?.setErrors({ duplicate: true });
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.supplier'),
+        summary: this.translate.instant('app.label.supplier'),
         detail: this.translate.instant('app.error.gstin.duplicate'),
       });
       return;
@@ -169,7 +169,7 @@ export class SupplierFormComponent implements OnInit {
 
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.supplier'),
+      summary: this.translate.instant('app.label.supplier'),
       detail: this.translate.instant(
         this.isEdit ? 'app.label.supplier.updated' : 'app.label.supplier.saved',
       ),

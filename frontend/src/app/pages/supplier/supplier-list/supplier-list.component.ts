@@ -242,7 +242,7 @@ export class SupplierListComponent {
     this.refresh();
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.supplier'),
+      summary: this.translate.instant('app.label.supplier'),
       detail: this.translate.instant('app.label.supplier.deactivated'),
     });
   }
@@ -252,7 +252,7 @@ export class SupplierListComponent {
     this.refresh();
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.supplier'),
+      summary: this.translate.instant('app.label.supplier'),
       detail: this.translate.instant('app.label.supplier.deleted'),
     });
   }

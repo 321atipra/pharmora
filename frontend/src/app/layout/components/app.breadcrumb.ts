@@ -3,16 +3,15 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
-  OnDestroy,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ActivatedRouteSnapshot,
   NavigationEnd,
   Router,
   RouterModule,
 } from '@angular/router';
-import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 interface Breadcrumb {
@@ -38,19 +37,21 @@ interface Breadcrumb {
     </nav>
   `,
 })
-export class AppBreadcrumb implements OnInit, OnDestroy {
+export class AppBreadcrumbComponent implements OnInit {
   breadcrumbs: Breadcrumb[] = [];
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly sub: Subscription;
 
   constructor() {
-    this.sub = this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd))
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.build());
   }
 
-  // setTimeout defers build to next tick — needed because AppLayout is lazy-loaded
+  // setTimeout defers build to next tick — needed because AppLayoutComponent is lazy-loaded
   // and the full child route tree is not yet in the snapshot during ngOnInit
   ngOnInit() {
     setTimeout(() => this.build());
@@ -77,9 +78,5 @@ export class AppBreadcrumb implements OnInit, OnDestroy {
     if (route.firstChild) {
       this.addBreadcrumb(route.firstChild, routeUrl, crumbs);
     }
-  }
-
-  ngOnDestroy() {
-    this.sub.unsubscribe();
   }
 }

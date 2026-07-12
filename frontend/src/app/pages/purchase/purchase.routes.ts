@@ -27,18 +27,23 @@ export default [
   {
     path: 'grn',
     data: { breadcrumb: 'Goods Receipt' },
-    loadComponent: () =>
-      import('./grn-entry/grn-entry.component').then(
-        (m) => m.GrnEntryComponent,
-      ),
-  },
-  {
-    path: 'grn/:id',
-    data: { breadcrumb: 'Goods Receipt' },
-    loadComponent: () =>
-      import('./grn-entry/grn-entry.component').then(
-        (m) => m.GrnEntryComponent,
-      ),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./grn-entry/grn-entry.component').then(
+            (m) => m.GrnEntryComponent,
+          ),
+      },
+      {
+        path: ':id',
+        data: { breadcrumb: 'Goods Receipt' },
+        loadComponent: () =>
+          import('./grn-entry/grn-entry.component').then(
+            (m) => m.GrnEntryComponent,
+          ),
+      },
+    ],
   },
   {
     path: 'invoice',

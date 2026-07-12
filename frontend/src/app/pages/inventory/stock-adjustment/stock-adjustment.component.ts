@@ -17,12 +17,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import {
   CommonTableConfig,
   TableAction,
@@ -62,12 +62,12 @@ type AdjustmentRow = StockAdjustment & {
     TranslatePipe,
     ToastModule,
     ButtonModule,
-    SelectModule,
     InputTextModule,
     InputNumberModule,
     TextareaModule,
     BreadcrumbsComponent,
     CommonTableComponent,
+    WrapSelectComponent,
   ],
   templateUrl: './stock-adjustment.component.html',
   styleUrl: './stock-adjustment.component.scss',

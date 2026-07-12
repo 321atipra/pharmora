@@ -1,33 +1,38 @@
-
 /* ── MEDICO CSS Custom Properties ───────────────────────── */
 :root {
-  --app-primary:        #14b8a6;
+  --app-primary: #14b8a6;
   --app-primary-dark: #0d9488;
-  --app-secondary:      #f43f5e;
-  --app-info:        #06b6d4;
-  --app-danger:         #ef4444;
-  --app-success:       #22c55e;
-  --app-accent:      #6366f1;
-  --app-premium:      #8b5cf6;
-  --app-warning:     #f59e0b;
-  --app-input-bg:    #eef1f6;
-  --app-surface:     #f1f5f9;
-  --app-border:      #d1d5db;
-  --app-text:        #111827;
-  --app-text-sec:    #6b7280;
-  --app-text-dark:   #0f172a;
-  --app-text-muted:  #64748b;
+  --app-secondary: #f43f5e;
+  --app-info: #06b6d4;
+  --app-danger: #ef4444;
+  --app-success: #22c55e;
+  --app-accent: #6366f1;
+  --app-premium: #8b5cf6;
+  --app-warning: #f59e0b;
+  --app-input-bg: #eef1f6;
+  --app-surface: #f1f5f9;
+  --app-border: #d1d5db;
+  --app-text: #111827;
+  --app-text-sec: #6b7280;
+  --app-text-dark: #0f172a;
+  --app-text-muted: #64748b;
 }
 
 /* ── Icon Font Fixes ─────────────────────────────────── */
-.pi, [class^='pi-'], [class*=' pi-'] {
-  font-family: 'PrimeIcons', sans-serif !important;
+.pi,
+[class^="pi-"],
+[class*=" pi-"] {
+  font-family: "PrimeIcons", sans-serif !important;
   font-style: normal;
   font-weight: normal;
 }
 
-.fa, .fas, .fa-solid, [class^='fa-'], [class*=' fa-'] {
-  font-family: 'Font Awesome 7 Free', sans-serif !important;
+.fa,
+.fas,
+.fa-solid,
+[class^="fa-"],
+[class*=" fa-"] {
+  font-family: "Font Awesome 7 Free", sans-serif !important;
   font-weight: 900 !important;
 }
 
@@ -52,12 +57,16 @@ div .p-multiselect {
 
 @media (min-width: 768px) {
   .p-inputtext,
-  .p-select { height: 34px !important; }
+  .p-select {
+    height: 34px !important;
+  }
 }
 
 @media (min-width: 1200px) {
   .p-inputtext,
-  .p-select { height: 36px !important; }
+  .p-select {
+    height: 36px !important;
+  }
 }
 
 .p-inputtextarea,
@@ -69,11 +78,23 @@ div .p-textarea {
   padding: 6px 10px;
 }
 
-@media (min-width: 768px)  { .p-inputtextarea, div .p-textarea { min-height: 70px; } }
-@media (min-width: 1200px) { .p-inputtextarea, div .p-textarea { min-height: 80px; } }
+@media (min-width: 768px) {
+  .p-inputtextarea,
+  div .p-textarea {
+    min-height: 70px;
+  }
+}
+@media (min-width: 1200px) {
+  .p-inputtextarea,
+  div .p-textarea {
+    min-height: 80px;
+  }
+}
 
 .p-select-panel,
-.p-multiselect-panel { z-index: 9999 !important; }
+.p-multiselect-panel {
+  z-index: 9999 !important;
+}
 
 /* ── Buttons ─────────────────────────────────────────── */
 .p-button,
@@ -88,13 +109,21 @@ div .p-textarea {
 @media (min-width: 768px) {
   .p-button,
   .p-button.p-button-sm,
-  .p-button.p-button-lg { height: 32px !important; padding: 0 16px !important; font-size: 13px !important; }
+  .p-button.p-button-lg {
+    height: 32px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+  }
 }
 
 @media (min-width: 1200px) {
   .p-button,
   .p-button.p-button-sm,
-  .p-button.p-button-lg { height: 34px !important; padding: 0 18px !important; font-size: 13px !important; }
+  .p-button.p-button-lg {
+    height: 34px !important;
+    padding: 0 18px !important;
+    font-size: 13px !important;
+  }
 }
 
 /* icon-btn is defined in tailwind.css @layer components — do NOT duplicate here */
@@ -109,7 +138,7 @@ div .p-textarea {
 }
 
 .required-field::after {
-  content: ' *';
+  content: " *";
   color: #ef4444;
 }
 
@@ -161,15 +190,32 @@ div .p-textarea {
     justify-content: center;
     flex-shrink: 0;
 
-    i { font-size: 1.2rem; color: #ffffff; }
+    i {
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
 
-    &.primary   { background: #14b8a6; }
-    &.secondary { background: #f43f5e; }
-    &.info   { background: #06b6d4; }
-    &.danger    { background: #ef4444; }
-    &.success  { background: #22c55e; }
-    &.accent { background: #6366f1; }
-    &.premium { background: #8b5cf6; }
+    &.primary {
+      background: #14b8a6;
+    }
+    &.secondary {
+      background: #f43f5e;
+    }
+    &.info {
+      background: #06b6d4;
+    }
+    &.danger {
+      background: #ef4444;
+    }
+    &.success {
+      background: #22c55e;
+    }
+    &.accent {
+      background: #6366f1;
+    }
+    &.premium {
+      background: #8b5cf6;
+    }
   }
 
   .info {
@@ -202,13 +248,27 @@ div .p-textarea {
   }
 
   // Number color matches icon accent — add color class to BOTH .common-card and .icon
-  &.primary   .info-text strong { color: #14b8a6; }
-  &.secondary .info-text strong { color: #f43f5e; }
-  &.info   .info-text strong { color: #06b6d4; }
-  &.danger    .info-text strong { color: #ef4444; }
-  &.success  .info-text strong { color: #22c55e; }
-  &.accent .info-text strong { color: #6366f1; }
-  &.premium .info-text strong { color: #8b5cf6; }
+  &.primary .info-text strong {
+    color: #14b8a6;
+  }
+  &.secondary .info-text strong {
+    color: #f43f5e;
+  }
+  &.info .info-text strong {
+    color: #06b6d4;
+  }
+  &.danger .info-text strong {
+    color: #ef4444;
+  }
+  &.success .info-text strong {
+    color: #22c55e;
+  }
+  &.accent .info-text strong {
+    color: #6366f1;
+  }
+  &.premium .info-text strong {
+    color: #8b5cf6;
+  }
 }
 
 /* ── Data Table (secondary-table) ───────────────────── */
@@ -246,21 +306,47 @@ div .p-textarea {
     padding: 2rem !important;
   }
 
-  .confirm-icon { font-size: 3rem; }
-  .confirm-title { font-size: 1.125rem; font-weight: 700; color: var(--app-text-dark); }
-  .confirm-message { font-size: 13px; color: var(--app-text-sec); text-align: center; }
-  .confirm-actions { display: flex; gap: 1rem; margin-top: 0.5rem; }
+  .confirm-icon {
+    font-size: 3rem;
+  }
+  .confirm-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--app-text-dark);
+  }
+  .confirm-message {
+    font-size: 13px;
+    color: var(--app-text-sec);
+    text-align: center;
+  }
+  .confirm-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
 
-  &.primary    .confirm-icon { color: #14b8a6; }
-  &.success   .confirm-icon { color: #22c55e; }
-  &.danger     .confirm-icon { color: #ef4444; }
-  &.warning .confirm-icon { color: #f59e0b; }
-  &.secondary  .confirm-icon { color: #f43f5e; }
+  &.primary .confirm-icon {
+    color: #14b8a6;
+  }
+  &.success .confirm-icon {
+    color: #22c55e;
+  }
+  &.danger .confirm-icon {
+    color: #ef4444;
+  }
+  &.warning .confirm-icon {
+    color: #f59e0b;
+  }
+  &.secondary .confirm-icon {
+    color: #f43f5e;
+  }
 }
 
 /* ── Toast ───────────────────────────────────────────── */
 .p-toast.p-toast-top-right,
-.p-toast.p-toast-top-center { top: 70px; }
+.p-toast.p-toast-top-center {
+  top: 70px;
+}
 
 /* ── Dialog ──────────────────────────────────────────── */
 .p-dialog .p-dialog-header {
@@ -269,7 +355,9 @@ div .p-textarea {
   margin-bottom: 20px;
 }
 
-.no-dialog-header .p-dialog-header { display: none !important; }
+.no-dialog-header .p-dialog-header {
+  display: none !important;
+}
 
 /* ── Login Box ───────────────────────────────────────── */
 .login-box {
@@ -283,18 +371,32 @@ div .p-textarea {
 }
 
 @media (min-width: 768px) {
-  .login-box { min-width: 400px; padding: 3rem 4rem; }
+  .login-box {
+    min-width: 400px;
+    padding: 3rem 4rem;
+  }
 }
 
 /* ── Validation ──────────────────────────────────────── */
 textarea.ng-invalid::placeholder,
-.p-inputtext.ng-invalid::placeholder { color: #9e9e9e !important; }
-.p-select.ng-invalid .p-select-label.p-placeholder { color: #9e9e9e !important; }
+.p-inputtext.ng-invalid::placeholder {
+  color: #9e9e9e !important;
+}
+.p-select.ng-invalid .p-select-label.p-placeholder {
+  color: #9e9e9e !important;
+}
 
 /* ── PrimeNG Overrides ───────────────────────────────── */
-p-radiobutton, p-radio-button { display: inline-flex; }
-.p-checkbox { display: block !important; }
-.p-tag-icon { line-height: 1.2; }
+p-radiobutton,
+p-radio-button {
+  display: inline-flex;
+}
+.p-checkbox {
+  display: block !important;
+}
+.p-tag-icon {
+  line-height: 1.2;
+}
 
 /* ── Footer ──────────────────────────────────────────── */
 .layout-footer {
@@ -312,11 +414,26 @@ p-radiobutton, p-radio-button { display: inline-flex; }
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  border-top: 1px solid rgba(0,0,0,0.08);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
 
-  .user-info { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-  .user-name { font-size: 13px; font-weight: 600; color: var(--app-text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .user-role { font-size: 11px; color: var(--app-text-muted); }
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+  .user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--app-text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-role {
+    font-size: 11px;
+    color: var(--app-text-muted);
+  }
 }
 
 /* ── App logo ─────────────────────────────────────────── */
@@ -326,18 +443,34 @@ p-radiobutton, p-radio-button { display: inline-flex; }
   gap: 0.5rem;
   text-decoration: none;
 
-  .app-name { font-size: 13px; font-weight: 700; color: var(--app-text-dark); }
+  .app-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--app-text-dark);
+  }
 }
 
 /* ── Scrollbar ───────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
 
 /* ── Mobile fixes (prototype has no bottom navbar) ───── */
 @media (max-width: 768px) {
-  .layout-content { padding-bottom: 1.25rem !important; }
+  .layout-content {
+    padding-bottom: 1.25rem !important;
+  }
 }
 
 /* Request-header wraps on mobile when multiple action buttons are present */
@@ -354,4 +487,6 @@ p-radiobutton, p-radio-button { display: inline-flex; }
 }
 
 /* ── app-dialog-mask (DynamicDialog dark backdrop) ─── */
-.app-dialog-mask { background: rgba(0, 0, 0, 0.6) !important; }
+.app-dialog-mask {
+  background: rgba(0, 0, 0, 0.6) !important;
+}

@@ -2,9 +2,9 @@
 
 <app-breadcrumbs
   [title]="
-    (isEdit ? 'app.title.edit.category' : 'app.title.add.category') | translate
+    (isEdit ? 'app.title.edit.category' : 'app.label.new.category') | translate
   "
-  [subtitle]="'app.title.category.form.subtitle' | translate"
+  [subtitle]="'app.title.category.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -44,7 +44,9 @@
           [placeholder]="'app.placeholder.category.name' | translate"
         />
         @if (hasError('name', 'required')) {
-          <small class="p-error">{{ 'app.error.category.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.category.name' | translate }}
+          </small>
         } @else if (hasError('name', 'duplicate')) {
           <small class="p-error">
             {{ 'app.error.category.name.duplicate' | translate }}
@@ -75,7 +77,9 @@
           [placeholder]="'app.placeholder.default.schedule' | translate"
         />
         @if (hasError('defaultScheduleType')) {
-          <small class="p-error">{{ 'app.error.default.schedule' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.default.schedule' | translate }}
+          </small>
         }
       </div>
 
@@ -90,7 +94,9 @@
           [placeholder]="'app.placeholder.status' | translate"
         />
         @if (hasError('status')) {
-          <small class="p-error">{{ 'app.error.status' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.status' | translate }}
+          </small>
         }
       </div>
     </div>

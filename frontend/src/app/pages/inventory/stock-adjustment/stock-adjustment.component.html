@@ -24,50 +24,43 @@
         <label class="required-field" for="medicineId">
           {{ 'app.label.medicine' | translate }}
         </label>
-        <p-select
-          inputId="medicineId"
-          [options]="medicineOptions"
+        <app-wrap-select
+          id="medicineId"
           formControlName="medicineId"
-          (onChange)="onMedicineChange($event.value)"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          filterBy="label"
-          class="w-full"
+          [options]="medicineOptions"
+          (changed)="onMedicineChange($event)"
           [placeholder]="'app.placeholder.select.medicine' | translate"
         />
         @if (hasError('medicineId')) {
-          <small class="p-error">{{ 'app.error.medicine.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.medicine.required' | translate }}
+          </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="batchNo">
           {{ 'app.label.batch' | translate }}
         </label>
-        <p-select
-          inputId="batchNo"
-          [options]="batchOptions()"
+        <app-wrap-select
+          id="batchNo"
           formControlName="batchNo"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full"
+          [options]="batchOptions()"
           [placeholder]="'app.placeholder.select.batch' | translate"
         />
         @if (hasError('batchNo')) {
-          <small class="p-error">{{ 'app.error.batch.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.batch.required' | translate }}
+          </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="type">
           {{ 'app.label.adjustment.type' | translate }}
         </label>
-        <p-select
-          inputId="type"
-          [options]="typeOptions"
+        <app-wrap-select
+          id="type"
           formControlName="type"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full"
+          [options]="typeOptions"
         />
       </div>
       <div class="col-12 md:col-4 field mb-2">
@@ -82,26 +75,29 @@
           [placeholder]="'app.placeholder.quantity' | translate"
         />
         @if (hasError('qty', 'required')) {
-          <small class="p-error">{{ 'app.error.qty.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.qty.required' | translate }}
+          </small>
         } @else if (hasError('qty', 'min')) {
-          <small class="p-error">{{ 'app.error.qty.min' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.qty.min' | translate }}
+          </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="reason">
           {{ 'app.label.reason' | translate }}
         </label>
-        <p-select
-          inputId="reason"
-          [options]="reasonOptions"
+        <app-wrap-select
+          id="reason"
           formControlName="reason"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full"
+          [options]="reasonOptions"
           [placeholder]="'app.placeholder.reason' | translate"
         />
         @if (hasError('reason')) {
-          <small class="p-error">{{ 'app.error.reason.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.reason.code' | translate }}
+          </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">

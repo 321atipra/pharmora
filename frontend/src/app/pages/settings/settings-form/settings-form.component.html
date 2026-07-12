@@ -2,7 +2,7 @@
 
 <app-breadcrumbs
   [title]="'app.title.edit.settings' | translate"
-  [subtitle]="'app.title.settings.form.subtitle' | translate"
+  [subtitle]="'app.title.settings.update.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -28,7 +28,9 @@
           [placeholder]="'app.placeholder.store.name' | translate"
         />
         @if (hasError('storeName', 'required')) {
-          <small class="p-error">{{ 'app.error.store.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.store.name' | translate }}
+          </small>
         }
       </div>
 
@@ -62,7 +64,9 @@
           [placeholder]="'app.placeholder.gstin' | translate"
         />
         @if (hasError('gstin', 'pattern')) {
-          <small class="p-error">{{ 'app.error.gstin.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.gstin.invalid' | translate }}
+          </small>
         } @else {
           <small class="hint-text">{{
             'app.label.gstin.optional.hint' | translate
@@ -97,7 +101,9 @@
           [placeholder]="'app.placeholder.phone' | translate"
         />
         @if (hasError('phone', 'pattern')) {
-          <small class="p-error">{{ 'app.error.phone.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.phone.invalid' | translate }}
+          </small>
         }
       </div>
 
@@ -113,7 +119,9 @@
           [placeholder]="'app.placeholder.email' | translate"
         />
         @if (hasError('email', 'email')) {
-          <small class="p-error">{{ 'app.error.email.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.email.invalid' | translate }}
+          </small>
         }
       </div>
 

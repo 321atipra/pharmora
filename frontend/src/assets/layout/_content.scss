@@ -1,31 +1,30 @@
-
 .layout-content-wrapper {
-    //padding: 2rem;
-    padding-top: 0 !important; // Prevent extra space below fixed topbar
+  //padding: 2rem;
+  padding-top: 0 !important; // Prevent extra space below fixed topbar
 }
 
-.layout-content{
-    padding: 2rem;
-    // padding-top: 0rem !important;
+.layout-content {
+  padding: 2rem;
+  // padding-top: 0rem !important;
 }
 
 @media (max-width: 768px) {
   .layout-content {
     padding: 1.25rem !important;
     padding-top: 0 !important;
-     padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
 }
 
 @media screen and (max-width: 991px) {
-    .layout-container .layout-content-wrapper {
-        padding: 0rem !important;
-    }
+  .layout-container .layout-content-wrapper {
+    padding: 0rem !important;
+  }
 }
 
-
 // Footer styling - compact and clean
-app-footer, footer {
+app-footer,
+footer {
   // background: #3c8dbc !important;
   // color: #fff !important;
   width: 100%;
@@ -106,7 +105,8 @@ footer .text-right {
 .layout-content {
   flex: 1 0 auto;
 }
-app-footer, footer {
+app-footer,
+footer {
   flex-shrink: 0;
   margin-top: auto;
 }

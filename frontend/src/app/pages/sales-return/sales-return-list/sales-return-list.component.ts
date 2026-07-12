@@ -115,7 +115,7 @@ export class SalesReturnListComponent {
     desktopColumns: {
       returnNumber: 'app.label.return.number',
       invoiceNo: 'app.label.invoice',
-      customerName: 'app.label.customer',
+      customerName: 'app.title.customer',
       returnDateDisplay: 'app.label.return.date',
       reasonCode: 'app.label.reason.code',
       refundMode: 'app.label.refund.mode',

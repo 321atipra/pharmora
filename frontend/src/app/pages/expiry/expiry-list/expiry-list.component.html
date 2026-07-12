@@ -17,7 +17,9 @@
           <span>
             {{ 'app.label.near.expiry.value' | translate }}
           </span>
-          <strong>&#8377; {{ nearExpiryValue() | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ nearExpiryValue() | number: '1.2-2' }}
+          </strong>
         </div>
       </div>
     </div>
@@ -32,7 +34,9 @@
           <span>
             {{ 'app.label.expired.value' | translate }}
           </span>
-          <strong>&#8377; {{ expiredValue() | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ expiredValue() | number: '1.2-2' }}
+          </strong>
         </div>
       </div>
     </div>
@@ -47,7 +51,9 @@
           <span>
             {{ 'app.label.near.expiry.count' | translate }}
           </span>
-          <strong>{{ nearExpiryCount() }}</strong>
+          <strong>
+            {{ nearExpiryCount() }}
+          </strong>
         </div>
       </div>
     </div>
@@ -62,82 +68,60 @@
           <span>
             {{ 'app.label.expired.count' | translate }}
           </span>
-          <strong>{{ expiredCount() }}</strong>
+          <strong>
+            {{ expiredCount() }}
+          </strong>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Filter row -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-sliders-h"></i>
-  {{ 'app.label.filters' | translate }}
-  <div class="request-action flex align-items-center gap-2 flex-wrap">
-    <button
-      type="button"
-      class="icon-btn"
-      style="background: #166534; border-color: #166534"
-      (click)="exportExcel()"
-    >
-      <span class="icon-btn__icon-wrapper">
-        <i
-          class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
-          style="color: #166534"
-        ></i>
-      </span>
-      <span class="icon-btn__text">
-        {{ 'app.label.excel' | translate }}
-      </span>
-    </button>
-    <button
-      type="button"
-      class="icon-btn"
-      style="background: #b91c1c; border-color: #b91c1c"
-      (click)="exportPdf()"
-    >
-      <span class="icon-btn__icon-wrapper">
-        <i
-          class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
-          style="color: #b91c1c"
-        ></i>
-      </span>
-      <span class="icon-btn__text">
-        {{ 'app.label.pdf' | translate }}
-      </span>
-    </button>
-  </div>
-</div>
+<!-- Filter bar (shared component) — export buttons projected into the header -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #166534; border-color: #166534"
+    (click)="exportExcel()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
+        style="color: #166534"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.excel' | translate }}
+    </span>
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    style="background: #b91c1c; border-color: #b91c1c"
+    (click)="exportPdf()"
+  >
+    <span class="icon-btn__icon-wrapper">
+      <i
+        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
+        style="color: #b91c1c"
+      ></i>
+    </span>
+    <span class="icon-btn__text">
+      {{ 'app.label.pdf' | translate }}
+    </span>
+  </button>
+</app-common-filters>
 
-<div class="card mb-3">
-  <div class="grid formgrid align-items-end">
-    <div class="col-12 md:col-4 field mb-0">
-      <label for="selectedBucket">
-        {{ 'app.label.expiry.status' | translate }}
-      </label>
-      <p-select
-        inputId="selectedBucket"
-        [options]="bucketOptions"
-        [(ngModel)]="selectedBucket"
-        (ngModelChange)="onBucketChange()"
-        optionLabel="label"
-        optionValue="value"
-        [showClear]="true"
-        class="w-full"
-        [placeholder]="'app.label.all' | translate"
-      />
-    </div>
-    <div class="col-12 md:col-8 field mb-0 flex align-items-end">
-      <p class="hint-text m-0">
-        <i class="pi pi-info-circle"></i>
-        {{
-          'app.label.expiry.threshold.note'
-            | translate: { days: nearExpiryDays }
-        }}
-      </p>
-    </div>
-  </div>
-</div>
+<p class="hint-text mb-3">
+  <i class="pi pi-info-circle"></i>
+  {{ 'app.label.expiry.threshold.note' | translate: { days: nearExpiryDays } }}
+</p>
 
 <!-- Expiry table -->
 <div class="request-header accent mb-3">

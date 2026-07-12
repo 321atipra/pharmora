@@ -7,13 +7,14 @@ import {
   Renderer2,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { filter, Subscription } from 'rxjs';
-import { AppTopbar } from './app.topbar';
-import { AppSidebar } from './app.sidebar';
-import { AppFooter } from './app.footer';
-import { AppProfileSidebar } from './app.profilesidebar';
+import { filter } from 'rxjs';
+import { AppTopbarComponent } from './app.topbar';
+import { AppSidebarComponent } from './app.sidebar';
+import { AppFooterComponent } from './app.footer';
+import { AppProfileSidebarComponent } from './app.profilesidebar';
 import { LayoutService } from '../service/layout.service';
 
 @Component({
@@ -23,10 +24,10 @@ import { LayoutService } from '../service/layout.service';
   imports: [
     NgClass,
     RouterModule,
-    AppTopbar,
-    AppSidebar,
-    AppFooter,
-    AppProfileSidebar,
+    AppTopbarComponent,
+    AppSidebarComponent,
+    AppFooterComponent,
+    AppProfileSidebarComponent,
   ],
   template: `
     <div class="layout-container" [ngClass]="containerClass">
@@ -47,8 +48,7 @@ import { LayoutService } from '../service/layout.service';
     </div>
   `,
 })
-export class AppLayout implements OnDestroy {
-  overlayMenuOpenSubscription: Subscription;
+export class AppLayoutComponent implements OnDestroy {
   menuOutsideClickListener: (() => void) | null = null;
   isDesktop = window.innerWidth > 768;
 
@@ -58,22 +58,24 @@ export class AppLayout implements OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
-    this.overlayMenuOpenSubscription =
-      this.layoutService.overlayOpen$.subscribe(() => {
-        this.menuOutsideClickListener ??= this.renderer.listen(
-          'document',
-          'click',
-          (event: MouseEvent) => {
-            if (this.isOutsideClicked(event)) this.hideMenu();
-          },
-        );
-        if (this.layoutService.layoutState().staticMenuMobileActive) {
-          this.blockBodyScroll();
-        }
-      });
+    this.layoutService.overlayOpen$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.menuOutsideClickListener ??= this.renderer.listen(
+        'document',
+        'click',
+        (event: MouseEvent) => {
+          if (this.isOutsideClicked(event)) this.hideMenu();
+        },
+      );
+      if (this.layoutService.layoutState().staticMenuMobileActive) {
+        this.blockBodyScroll();
+      }
+    });
 
     this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd))
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => {
         this.hideMenu();
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -147,7 +149,6 @@ export class AppLayout implements OnDestroy {
   }
 
   ngOnDestroy() {
-    this.overlayMenuOpenSubscription?.unsubscribe();
     if (this.menuOutsideClickListener) this.menuOutsideClickListener();
   }
 }

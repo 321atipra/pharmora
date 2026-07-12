@@ -17,7 +17,9 @@
           <span>
             {{ 'app.label.total.stock.value' | translate }}
           </span>
-          <strong>&#8377; {{ totalStockValue | number: '1.2-2' }}</strong>
+          <strong>
+            &#8377; {{ totalStockValue | number: '1.2-2' }}
+          </strong>
         </div>
       </div>
     </div>
@@ -32,7 +34,9 @@
           <span>
             {{ 'app.label.total.skus' | translate }}
           </span>
-          <strong>{{ totalSkus }}</strong>
+          <strong>
+            {{ totalSkus }}
+          </strong>
         </div>
       </div>
     </div>
@@ -45,9 +49,11 @@
       <div class="info">
         <div class="info-text">
           <span>
-            {{ 'app.label.low.stock.count' | translate }}
+            {{ 'app.label.low.stock' | translate }}
           </span>
-          <strong>{{ lowStockCount }}</strong>
+          <strong>
+            {{ lowStockCount }}
+          </strong>
         </div>
       </div>
     </div>
@@ -62,7 +68,9 @@
           <span>
             {{ 'app.label.out.of.stock.count' | translate }}
           </span>
-          <strong>{{ outOfStockCount }}</strong>
+          <strong>
+            {{ outOfStockCount }}
+          </strong>
         </div>
       </div>
     </div>

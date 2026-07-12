@@ -2,9 +2,9 @@
 
 <app-breadcrumbs
   [title]="
-    (isEdit ? 'app.title.edit.discount' : 'app.title.add.discount') | translate
+    (isEdit ? 'app.title.edit.discount' : 'app.label.new.rule') | translate
   "
-  [subtitle]="'app.title.discount.form.subtitle' | translate"
+  [subtitle]="'app.title.discount.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -30,7 +30,9 @@
           [placeholder]="'app.placeholder.rule.name' | translate"
         />
         @if (hasError('ruleName')) {
-          <small class="p-error">{{ 'app.error.rule.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.rule.name' | translate }}
+          </small>
         }
       </div>
 
@@ -45,7 +47,9 @@
           [placeholder]="'app.placeholder.discount.type' | translate"
         />
         @if (hasError('discountType')) {
-          <small class="p-error">{{ 'app.error.discount.type' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.discount.type' | translate }}
+          </small>
         }
       </div>
 
@@ -60,7 +64,9 @@
           [placeholder]="'app.placeholder.scope' | translate"
         />
         @if (hasError('scope')) {
-          <small class="p-error">{{ 'app.error.scope' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.scope' | translate }}
+          </small>
         }
       </div>
 
@@ -79,7 +85,9 @@
           {{ 'app.label.target.hint' | translate }}
         </small>
         @if (hasError('targetRef')) {
-          <small class="p-error">{{ 'app.error.target' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.target' | translate }}
+          </small>
         }
       </div>
 
@@ -99,11 +107,17 @@
           {{ 'app.label.discount.value.hint' | translate }}
         </small>
         @if (hasError('discountValue', 'required')) {
-          <small class="p-error">{{ 'app.error.discount.value' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.discount.value' | translate }}
+          </small>
         } @else if (hasError('discountValue', 'max')) {
-          <small class="p-error">{{ 'app.error.discount.value.max' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.discount.value.max' | translate }}
+          </small>
         } @else if (hasError('discountValue', 'min')) {
-          <small class="p-error">{{ 'app.error.discount.value.min' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.discount.value.min' | translate }}
+          </small>
         }
       </div>
 
@@ -120,9 +134,13 @@
           suffix="%"
         />
         @if (hasError('maxDiscountPct', 'required')) {
-          <small class="p-error">{{ 'app.error.max.discount.pct' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.max.discount.pct' | translate }}
+          </small>
         } @else if (hasError('maxDiscountPct', 'max')) {
-          <small class="p-error">{{ 'app.error.pct.range' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.pct.range' | translate }}
+          </small>
         }
       </div>
 
@@ -170,7 +188,9 @@
           [placeholder]="'app.placeholder.valid.from' | translate"
         />
         @if (hasError('validFrom')) {
-          <small class="p-error">{{ 'app.error.valid.from' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.valid.from' | translate }}
+          </small>
         }
       </div>
 
@@ -184,9 +204,13 @@
           [placeholder]="'app.placeholder.valid.to' | translate"
         />
         @if (hasError('validTo', 'required')) {
-          <small class="p-error">{{ 'app.error.valid.to' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.valid.to' | translate }}
+          </small>
         } @else if (invalidDateRange) {
-          <small class="p-error">{{ 'app.error.date.range' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.date.range' | translate }}
+          </small>
         }
       </div>
 
@@ -205,7 +229,9 @@
           {{ 'app.label.priority.hint' | translate }}
         </small>
         @if (hasError('priority')) {
-          <small class="p-error">{{ 'app.error.priority' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.priority' | translate }}
+          </small>
         }
       </div>
 
@@ -223,9 +249,13 @@
           suffix="%"
         />
         @if (hasError('cashierCapPct', 'required')) {
-          <small class="p-error">{{ 'app.error.cashier.cap' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.cashier.cap' | translate }}
+          </small>
         } @else if (hasError('cashierCapPct', 'max')) {
-          <small class="p-error">{{ 'app.error.pct.range' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.pct.range' | translate }}
+          </small>
         }
       </div>
 
@@ -242,9 +272,13 @@
           suffix="%"
         />
         @if (hasError('storeManagerCapPct', 'required')) {
-          <small class="p-error">{{ 'app.error.manager.cap' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.manager.cap' | translate }}
+          </small>
         } @else if (hasError('storeManagerCapPct', 'max')) {
-          <small class="p-error">{{ 'app.error.pct.range' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.pct.range' | translate }}
+          </small>
         }
       </div>
 
@@ -301,7 +335,9 @@
           [placeholder]="'app.placeholder.status' | translate"
         />
         @if (hasError('status')) {
-          <small class="p-error">{{ 'app.error.status' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.status' | translate }}
+          </small>
         }
       </div>
     </div>

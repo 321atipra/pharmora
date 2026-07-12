@@ -2,7 +2,7 @@
 
 <app-breadcrumbs
   [title]="'app.title.dashboard' | translate"
-  [subtitle]="'app.label.page.subtitle' | translate"
+  [subtitle]="'app.label.subtitle' | translate"
 />
 
 <!-- Filter + export row -->
@@ -64,10 +64,11 @@
 <div class="card mb-4">
   <div class="grid formgrid align-items-end">
     <div class="col-12 md:col-3 field mb-0">
-      <label>
+      <label for="branch">
         {{ 'app.label.branch' | translate }}
       </label>
       <p-select
+        inputId="branch"
         [options]="branchOptions"
         [(ngModel)]="selectedBranch"
         optionLabel="label"
@@ -78,10 +79,11 @@
       />
     </div>
     <div class="col-12 md:col-3 field mb-0">
-      <label>
+      <label for="fromDate">
         {{ 'app.label.from.date' | translate }}
       </label>
       <p-datepicker
+        inputId="fromDate"
         [(ngModel)]="fromDate"
         dateFormat="dd/mm/yy"
         [showIcon]="true"
@@ -90,10 +92,11 @@
       />
     </div>
     <div class="col-12 md:col-3 field mb-0">
-      <label>
+      <label for="toDate">
         {{ 'app.label.to.date' | translate }}
       </label>
       <p-datepicker
+        inputId="toDate"
         [(ngModel)]="toDate"
         dateFormat="dd/mm/yy"
         [showIcon]="true"
@@ -131,7 +134,9 @@
             <span>
               {{ stat.labelKey | translate }}
             </span>
-            <strong>{{ stat.value }}</strong>
+            <strong>
+              {{ stat.value }}
+            </strong>
           </div>
         </div>
       </div>
@@ -190,7 +195,7 @@
   <div class="col-12 lg:col-5">
     <div class="request-header accent mb-3">
       <i class="pi pi-hourglass"></i>
-      {{ 'app.title.near.expiry' | translate }}
+      {{ 'app.label.near.expiry' | translate }}
     </div>
     <div class="card">
       <app-common-table

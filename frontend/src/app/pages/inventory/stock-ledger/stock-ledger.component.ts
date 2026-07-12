@@ -114,7 +114,7 @@ export class StockLedgerComponent {
       medicineName: 'app.label.medicine',
       batchNo: 'app.label.batch',
       movementType: 'app.label.movement.type',
-      refNo: 'app.label.ref.no',
+      refNo: 'app.label.reference.no',
       inQty: 'app.label.in.qty',
       outQty: 'app.label.out.qty',
       balance: 'app.label.running.balance',
@@ -128,7 +128,7 @@ export class StockLedgerComponent {
     ],
     mobileSubHeader: {
       dateDisplay: 'app.label.date',
-      refNo: 'app.label.ref.no',
+      refNo: 'app.label.reference.no',
       inQty: 'app.label.in.qty',
       outQty: 'app.label.out.qty',
       balance: 'app.label.running.balance',

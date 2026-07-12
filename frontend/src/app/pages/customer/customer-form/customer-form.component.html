@@ -4,7 +4,7 @@
   [title]="
     (isEdit ? 'app.title.edit.customer' : 'app.title.add.customer') | translate
   "
-  [subtitle]="'app.title.customer.form.subtitle' | translate"
+  [subtitle]="'app.title.customer.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -30,9 +30,13 @@
           [placeholder]="'app.placeholder.customer.name' | translate"
         />
         @if (hasError('name', 'required')) {
-          <small class="p-error">{{ 'app.error.customer.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.customer.name' | translate }}
+          </small>
         } @else if (hasError('name', 'maxlength')) {
-          <small class="p-error">{{ 'app.error.customer.name.max' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.customer.name.max' | translate }}
+          </small>
         }
       </div>
 
@@ -48,11 +52,17 @@
           [placeholder]="'app.placeholder.phone' | translate"
         />
         @if (hasError('phone', 'required')) {
-          <small class="p-error">{{ 'app.error.phone' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.phone' | translate }}
+          </small>
         } @else if (hasError('phone', 'pattern')) {
-          <small class="p-error">{{ 'app.error.phone.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.phone.invalid' | translate }}
+          </small>
         } @else if (hasError('phone', 'duplicate')) {
-          <small class="p-error">{{ 'app.error.phone.duplicate' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.phone.duplicate' | translate }}
+          </small>
         }
       </div>
 
@@ -68,9 +78,13 @@
           [placeholder]="'app.placeholder.gstin' | translate"
         />
         @if (hasError('gstin', 'pattern')) {
-          <small class="p-error">{{ 'app.error.gstin.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.gstin.invalid' | translate }}
+          </small>
         } @else {
-          <small class="hint-text">{{ 'app.label.gstin.optional.hint' | translate }}</small>
+          <small class="hint-text">
+            {{ 'app.label.gstin.optional.hint' | translate }}
+          </small>
         }
       </div>
 
@@ -100,7 +114,9 @@
           [placeholder]="'app.placeholder.customer.type' | translate"
         />
         @if (hasError('customerType')) {
-          <small class="p-error">{{ 'app.error.customer.type' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.customer.type' | translate }}
+          </small>
         }
       </div>
 
@@ -118,9 +134,13 @@
             locale="en-IN"
           />
           @if (hasError('creditLimit', 'required')) {
-            <small class="p-error">{{ 'app.error.credit.limit' | translate }}</small>
+            <small class="p-error">
+              {{ 'app.error.credit.limit' | translate }}
+            </small>
           } @else if (hasError('creditLimit', 'min')) {
-            <small class="p-error">{{ 'app.error.credit.limit.min' | translate }}</small>
+            <small class="p-error">
+              {{ 'app.error.credit.limit.min' | translate }}
+            </small>
           }
         </div>
       }
@@ -136,7 +156,9 @@
           [placeholder]="'app.placeholder.status' | translate"
         />
         @if (hasError('status')) {
-          <small class="p-error">{{ 'app.error.status' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.status' | translate }}
+          </small>
         }
       </div>
 

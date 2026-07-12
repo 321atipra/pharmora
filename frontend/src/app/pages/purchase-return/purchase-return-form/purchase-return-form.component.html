@@ -3,11 +3,11 @@
 <app-breadcrumbs
   [title]="
     (isEdit
-      ? 'app.title.edit.purchase.return'
+      ? 'app.title.purchase.return'
       : 'app.title.add.purchase.return'
     ) | translate
   "
-  [subtitle]="'app.title.purchase.return.form.subtitle' | translate"
+  [subtitle]="'app.title.purchase.return.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -37,7 +37,9 @@
           [placeholder]="'app.placeholder.select.supplier' | translate"
         />
         @if (hasError(form, 'supplierId')) {
-          <small class="p-error">{{ 'app.error.supplier.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.supplier.required' | translate }}
+          </small>
         }
       </div>
 
@@ -53,7 +55,9 @@
           [placeholder]="'app.placeholder.grn.reference' | translate"
         />
         @if (hasError(form, 'grnReference')) {
-          <small class="p-error">{{ 'app.error.grn.reference' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.grn.reference' | translate }}
+          </small>
         }
       </div>
 
@@ -67,7 +71,9 @@
           [placeholder]="'app.placeholder.return.date' | translate"
         />
         @if (hasError(form, 'returnDate')) {
-          <small class="p-error">{{ 'app.error.return.date' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.return.date' | translate }}
+          </small>
         }
       </div>
 
@@ -82,7 +88,9 @@
           [placeholder]="'app.placeholder.reason.code' | translate"
         />
         @if (hasError(form, 'reasonCode')) {
-          <small class="p-error">{{ 'app.error.reason.code' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.reason.code' | translate }}
+          </small>
         }
       </div>
     </div>
@@ -121,7 +129,9 @@
             <span>
               {{ 'app.label.return.total' | translate }}
             </span>
-            <strong>&#8377; {{ total() | number: '1.2-2' }}</strong>
+            <strong>
+              &#8377; {{ total() | number: '1.2-2' }}
+            </strong>
           </div>
           @if (needsManager) {
             <small class="hint-text">

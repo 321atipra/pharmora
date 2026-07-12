@@ -118,7 +118,7 @@ export class DashboardComponent {
     hasAccordian: false,
     desktopColumns: {
       invoice: 'app.label.invoice',
-      customer: 'app.label.customer',
+      customer: 'app.title.customer',
       medicine: 'app.label.medicine',
       amount: 'app.label.amount',
       status: 'app.label.status',

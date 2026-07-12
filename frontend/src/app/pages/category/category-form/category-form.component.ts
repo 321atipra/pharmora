@@ -135,7 +135,7 @@ export class CategoryFormComponent implements OnInit {
     if (this.form.invalid) {
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.category'),
+        summary: this.translate.instant('app.label.category'),
         detail: this.translate.instant('app.error.invalid.form'),
       });
       return;
@@ -154,7 +154,7 @@ export class CategoryFormComponent implements OnInit {
       this.form.get('name')?.setErrors({ duplicate: true });
       this.messageService.add({
         severity: 'error',
-        summary: this.translate.instant('app.title.category'),
+        summary: this.translate.instant('app.label.category'),
         detail: this.translate.instant('app.error.category.name.duplicate'),
       });
       return;
@@ -168,7 +168,7 @@ export class CategoryFormComponent implements OnInit {
 
     this.messageService.add({
       severity: 'success',
-      summary: this.translate.instant('app.title.category'),
+      summary: this.translate.instant('app.label.category'),
       detail: this.translate.instant(
         this.isEdit ? 'app.label.category.updated' : 'app.label.category.saved',
       ),

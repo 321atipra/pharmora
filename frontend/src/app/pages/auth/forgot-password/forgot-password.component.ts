@@ -44,6 +44,13 @@ export class ForgotPasswordComponent {
     email: ['', [Validators.required, Validators.email]],
   });
 
+  hasError(field: string, error: string = 'required'): boolean {
+    const control = this.form.get(field);
+    return (
+      !!control && control.hasError(error) && (control.dirty || control.touched)
+    );
+  }
+
   submit(): void {
     this.submitted.set(true);
 

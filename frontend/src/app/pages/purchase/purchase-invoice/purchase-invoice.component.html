@@ -12,7 +12,7 @@
   <div class="grid formgrid align-items-end">
     <div class="col-12 md:col-6 field mb-0">
       <label for="poPicker">
-        {{ 'app.label.purchase.order' | translate }}
+        {{ 'app.title.purchase.order' | translate }}
       </label>
       <p-select
         inputId="poPicker"
@@ -44,7 +44,9 @@
             <span>
               {{ 'app.label.matched.lines' | translate }}
             </span>
-            <strong>{{ matchedCount() }}</strong>
+            <strong>
+              {{ matchedCount() }}
+            </strong>
           </div>
         </div>
       </div>
@@ -59,7 +61,9 @@
             <span>
               {{ 'app.label.mismatch.lines' | translate }}
             </span>
-            <strong>{{ mismatchCount() }}</strong>
+            <strong>
+              {{ mismatchCount() }}
+            </strong>
           </div>
         </div>
       </div>

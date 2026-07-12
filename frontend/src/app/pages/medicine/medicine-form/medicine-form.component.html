@@ -4,7 +4,7 @@
   [title]="
     (isEdit ? 'app.title.edit.medicine' : 'app.title.add.medicine') | translate
   "
-  [subtitle]="'app.title.medicine.form.subtitle' | translate"
+  [subtitle]="'app.title.medicine.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -30,7 +30,9 @@
           [placeholder]="'app.placeholder.generic.name' | translate"
         />
         @if (hasError('genericName')) {
-          <small class="p-error">{{ 'app.error.generic.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.generic.name' | translate }}
+          </small>
         }
       </div>
 
@@ -46,7 +48,9 @@
           [placeholder]="'app.placeholder.brand.name' | translate"
         />
         @if (hasError('brandName')) {
-          <small class="p-error">{{ 'app.error.brand.name' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.brand.name' | translate }}
+          </small>
         }
       </div>
 
@@ -62,7 +66,9 @@
           [placeholder]="'app.placeholder.manufacturer' | translate"
         />
         @if (hasError('manufacturer')) {
-          <small class="p-error">{{ 'app.error.manufacturer' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.manufacturer' | translate }}
+          </small>
         }
       </div>
 
@@ -78,7 +84,9 @@
           [placeholder]="'app.placeholder.category' | translate"
         />
         @if (hasError('category')) {
-          <small class="p-error">{{ 'app.error.category' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.category' | translate }}
+          </small>
         }
       </div>
 
@@ -106,7 +114,9 @@
           [placeholder]="'app.placeholder.schedule.type' | translate"
         />
         @if (hasError('scheduleType')) {
-          <small class="p-error">{{ 'app.error.schedule.type' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.schedule.type' | translate }}
+          </small>
         }
       </div>
 
@@ -118,7 +128,7 @@
           id="prescriptionRequired"
           formControlName="prescriptionRequired"
           [options]="prescriptionOptions"
-          [placeholder]="'app.placeholder.prescription.required' | translate"
+          [placeholder]="'app.placeholder.select' | translate"
         />
         <small class="hint-text">
           {{ 'app.label.prescription.hint' | translate }}
@@ -138,9 +148,13 @@
           [placeholder]="'app.placeholder.hsn.code' | translate"
         />
         @if (hasError('hsnCode', 'required')) {
-          <small class="p-error">{{ 'app.error.hsn.code' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.hsn.code' | translate }}
+          </small>
         } @else if (hasError('hsnCode', 'pattern')) {
-          <small class="p-error">{{ 'app.error.hsn.code.invalid' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.hsn.code.invalid' | translate }}
+          </small>
         }
       </div>
 
@@ -155,7 +169,9 @@
           [placeholder]="'app.placeholder.gst.slab' | translate"
         />
         @if (hasError('gstSlab')) {
-          <small class="p-error">{{ 'app.error.gst.slab' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.gst.slab' | translate }}
+          </small>
         }
       </div>
 
@@ -171,7 +187,9 @@
           [placeholder]="'app.placeholder.unit.of.measure' | translate"
         />
         @if (hasError('unitOfMeasure')) {
-          <small class="p-error">{{ 'app.error.unit.of.measure' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.unit.of.measure' | translate }}
+          </small>
         }
       </div>
 
@@ -186,7 +204,9 @@
           [placeholder]="'app.placeholder.pack.type' | translate"
         />
         @if (hasError('packType')) {
-          <small class="p-error">{{ 'app.error.pack.type' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.pack.type' | translate }}
+          </small>
         }
       </div>
 
@@ -224,7 +244,9 @@
           [min]="0"
         />
         @if (hasError('reorderLevel')) {
-          <small class="p-error">{{ 'app.error.reorder.level' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.reorder.level' | translate }}
+          </small>
         }
       </div>
 
@@ -253,9 +275,13 @@
           [placeholder]="'app.placeholder.barcode' | translate"
         />
         @if (hasError('barcode', 'required')) {
-          <small class="p-error">{{ 'app.error.barcode' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.barcode' | translate }}
+          </small>
         } @else if (hasError('barcode', 'duplicate')) {
-          <small class="p-error">{{ 'app.error.barcode.duplicate' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.barcode.duplicate' | translate }}
+          </small>
         }
       </div>
 
@@ -272,7 +298,9 @@
           locale="en-IN"
         />
         @if (hasError('mrp')) {
-          <small class="p-error">{{ 'app.error.mrp' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.mrp' | translate }}
+          </small>
         }
       </div>
 
@@ -287,7 +315,9 @@
           [placeholder]="'app.placeholder.status' | translate"
         />
         @if (hasError('status')) {
-          <small class="p-error">{{ 'app.error.status' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.status' | translate }}
+          </small>
         }
       </div>
     </div>

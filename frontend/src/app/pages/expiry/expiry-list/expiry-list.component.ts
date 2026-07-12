@@ -6,13 +6,13 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { FilterField } from '@/core/interface/common-filter-config';
 import {
   CommonTableConfig,
   TableAction,
@@ -39,12 +39,11 @@ type ExpiryRow = Batch & {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DecimalPipe,
-    FormsModule,
     TranslatePipe,
     ToastModule,
-    SelectModule,
     BreadcrumbsComponent,
     CommonTableComponent,
+    CommonFiltersComponent,
   ],
   templateUrl: './expiry-list.component.html',
   styleUrl: './expiry-list.component.scss',
@@ -58,12 +57,22 @@ export class ExpiryListComponent {
 
   readonly nearExpiryDays = NEAR_EXPIRY_DAYS;
 
-  selectedBucket: ExpiryBucket | null = null;
+  /** Filter model bound to the shared `app-common-filters` bar. */
+  filters: Record<string, unknown> = { selectedBucket: null };
 
   readonly bucketOptions: SelectOption<ExpiryBucket>[] = [
     { label: 'Near Expiry', value: BatchStatusEnum.NEAR_EXPIRY },
     { label: 'Expired', value: BatchStatusEnum.EXPIRED },
     { label: 'Blocked', value: BatchStatusEnum.BLOCKED },
+  ];
+
+  readonly FILTER_FIELDS: FilterField[] = [
+    {
+      key: 'selectedBucket',
+      label: 'app.label.expiry.status',
+      type: 'select',
+      options: this.bucketOptions,
+    },
   ];
 
   readonly rows = signal<ExpiryRow[]>(this.buildRows());
@@ -109,9 +118,8 @@ export class ExpiryListComponent {
 
   private buildRows(): ExpiryRow[] {
     const all = this.actionable();
-    const filtered = this.selectedBucket
-      ? all.filter((b) => b.status === this.selectedBucket)
-      : all;
+    const bucket = this.filters['selectedBucket'] as ExpiryBucket | null;
+    const filtered = bucket ? all.filter((b) => b.status === bucket) : all;
     return filtered.map((b) => this.toRow(b));
   }
 
@@ -168,7 +176,12 @@ export class ExpiryListComponent {
     this.rows.set(this.buildRows());
   }
 
-  onBucketChange(): void {
+  search(): void {
+    this.refresh();
+  }
+
+  reset(): void {
+    // the shared filter bar clears `filters` via two-way binding before this fires
     this.refresh();
   }
 

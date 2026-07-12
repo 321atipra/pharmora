@@ -59,6 +59,20 @@ export class ResetPasswordComponent {
     { validators: passwordMatch },
   );
 
+  hasError(field: string, error: string = 'required'): boolean {
+    const control = this.form.get(field);
+    return (
+      !!control && control.hasError(error) && (control.dirty || control.touched)
+    );
+  }
+
+  showMismatch(): boolean {
+    return (
+      this.form.hasError('passwordMismatch') &&
+      !this.form.get('confirmPassword')?.hasError('required')
+    );
+  }
+
   togglePassword(): void {
     this.showPassword.update((v) => !v);
   }

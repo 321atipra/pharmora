@@ -2,10 +2,10 @@
 
 <app-breadcrumbs
   [title]="
-    (isEdit ? 'app.title.edit.sales.return' : 'app.title.add.sales.return')
+    (isEdit ? 'app.title.sales.return' : 'app.title.add.sales.return')
       | translate
   "
-  [subtitle]="'app.title.sales.return.form.subtitle' | translate"
+  [subtitle]="'app.title.sales.return.process.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -36,7 +36,9 @@
           (changed)="onInvoiceChange($event)"
         />
         @if (hasError(form, 'invoiceId')) {
-          <small class="p-error">{{ 'app.error.invoice.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.invoice.required' | translate }}
+          </small>
         }
       </div>
 
@@ -50,7 +52,9 @@
           [placeholder]="'app.placeholder.return.date' | translate"
         />
         @if (hasError(form, 'returnDate')) {
-          <small class="p-error">{{ 'app.error.return.date' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.return.date' | translate }}
+          </small>
         }
       </div>
 
@@ -65,7 +69,9 @@
           [placeholder]="'app.placeholder.reason.code' | translate"
         />
         @if (hasError(form, 'reasonCode')) {
-          <small class="p-error">{{ 'app.error.reason.code' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.reason.code' | translate }}
+          </small>
         }
       </div>
 
@@ -80,7 +86,9 @@
           [placeholder]="'app.placeholder.refund.mode' | translate"
         />
         @if (hasError(form, 'refundMode')) {
-          <small class="p-error">{{ 'app.error.refund.mode' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.refund.mode' | translate }}
+          </small>
         }
       </div>
     </div>
@@ -109,13 +117,17 @@
             <span>
               {{ 'app.label.gst.reversal' | translate }}
             </span>
-            <strong>&#8377; {{ totals().gstReversal | number: '1.2-2' }}</strong>
+            <strong>
+              &#8377; {{ totals().gstReversal | number: '1.2-2' }}
+            </strong>
           </div>
           <div class="totals-row grand">
             <span>
               {{ 'app.label.refund.amount' | translate }}
             </span>
-            <strong>&#8377; {{ totals().refundAmount | number: '1.2-2' }}</strong>
+            <strong>
+              &#8377; {{ totals().refundAmount | number: '1.2-2' }}
+            </strong>
           </div>
           @if (needsApproval()) {
             <small class="hint-text">

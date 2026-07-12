@@ -68,6 +68,13 @@ export class LoginComponent {
       'English',
   );
 
+  hasError(field: string, error: string = 'required'): boolean {
+    const control = this.form.get(field);
+    return (
+      !!control && control.hasError(error) && (control.dirty || control.touched)
+    );
+  }
+
   togglePassword(): void {
     this.showPassword.update((v) => !v);
   }

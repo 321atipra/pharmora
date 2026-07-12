@@ -26,7 +26,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     </footer>
   `,
 })
-export class AppFooter {
+export class AppFooterComponent {
   year = new Date().getFullYear();
   isMobile = window.innerWidth < 768;
 

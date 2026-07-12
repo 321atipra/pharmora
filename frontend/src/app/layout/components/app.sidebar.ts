@@ -8,14 +8,14 @@ import {
 import { RouterModule } from '@angular/router';
 import { AvatarModule } from 'primeng/avatar';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AppMenu } from './app.menu';
+import { AppMenuComponent } from './app.menu';
 import { LayoutService } from '../service/layout.service';
 
 @Component({
   selector: '[app-sidebar]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterModule, AvatarModule, AppMenu, TranslatePipe],
+  imports: [RouterModule, AvatarModule, AppMenuComponent, TranslatePipe],
   template: `
     <div
       class="layout-sidebar"
@@ -76,7 +76,7 @@ import { LayoutService } from '../service/layout.service';
     </div>
   `,
 })
-export class AppSidebar {
+export class AppSidebarComponent {
   @ViewChild('menuContainer') menuContainer!: ElementRef;
   private timeout: ReturnType<typeof setTimeout> | null = null;
 

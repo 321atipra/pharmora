@@ -2,10 +2,10 @@
 
 <app-breadcrumbs
   [title]="
-    (isEdit ? 'app.title.edit.purchase.order' : 'app.title.add.purchase.order')
+    (isEdit ? 'app.title.purchase.order' : 'app.title.add.purchase.order')
       | translate
   "
-  [subtitle]="'app.title.purchase.order.form.subtitle' | translate"
+  [subtitle]="'app.title.purchase.order.create.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 />
@@ -35,7 +35,9 @@
           [placeholder]="'app.placeholder.select.supplier' | translate"
         />
         @if (hasError(form, 'supplierId')) {
-          <small class="p-error">{{ 'app.error.supplier.required' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.supplier.required' | translate }}
+          </small>
         }
       </div>
 
@@ -49,7 +51,9 @@
           [placeholder]="'app.placeholder.order.date' | translate"
         />
         @if (hasError(form, 'orderDate')) {
-          <small class="p-error">{{ 'app.error.order.date' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.order.date' | translate }}
+          </small>
         }
       </div>
 
@@ -63,7 +67,9 @@
           [placeholder]="'app.placeholder.expected.date' | translate"
         />
         @if (hasError(form, 'expectedDate')) {
-          <small class="p-error">{{ 'app.error.expected.date' | translate }}</small>
+          <small class="p-error">
+            {{ 'app.error.expected.date' | translate }}
+          </small>
         }
       </div>
 
@@ -116,19 +122,25 @@
             <span>
               {{ 'app.label.sub.total' | translate }}
             </span>
-            <strong>&#8377; {{ totals().subTotal | number: '1.2-2' }}</strong>
+            <strong>
+              &#8377; {{ totals().subTotal | number: '1.2-2' }}
+            </strong>
           </div>
           <div class="totals-row">
             <span>
               {{ 'app.label.gst.total' | translate }}
             </span>
-            <strong>&#8377; {{ totals().gstTotal | number: '1.2-2' }}</strong>
+            <strong>
+              &#8377; {{ totals().gstTotal | number: '1.2-2' }}
+            </strong>
           </div>
           <div class="totals-row grand">
             <span>
               {{ 'app.label.grand.total' | translate }}
             </span>
-            <strong>&#8377; {{ totals().grandTotal | number: '1.2-2' }}</strong>
+            <strong>
+              &#8377; {{ totals().grandTotal | number: '1.2-2' }}
+            </strong>
           </div>
           @if (approvalBand() === 'auto') {
             <small class="hint-text">

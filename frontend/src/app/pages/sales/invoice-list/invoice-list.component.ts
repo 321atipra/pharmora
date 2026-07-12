@@ -81,7 +81,7 @@ export class InvoiceListComponent {
     },
     {
       key: 'searchCustomer',
-      label: 'app.label.customer',
+      label: 'app.title.customer',
       type: 'text',
       placeholder: 'app.placeholder.customer.name',
     },
@@ -122,7 +122,7 @@ export class InvoiceListComponent {
     desktopColumns: {
       invoiceNumber: 'app.label.invoice',
       invoiceDateDisplay: 'app.label.date',
-      customerName: 'app.label.customer',
+      customerName: 'app.title.customer',
       itemCount: 'app.label.items',
       grandTotal: 'app.label.grand.total',
       paymentMode: 'app.label.payment.mode',

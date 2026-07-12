@@ -153,7 +153,7 @@
                 autocomplete="username"
               />
             </div>
-            @if (submitted() && form.get('userName')?.invalid) {
+            @if (submitted() && hasError('userName')) {
               <small class="auth-error">{{
                 'app.error.username.required' | translate
               }}</small>
@@ -185,7 +185,7 @@
                 role="button"
               ></i>
             </div>
-            @if (submitted() && form.get('password')?.invalid) {
+            @if (submitted() && hasError('password')) {
               <small class="auth-error">{{
                 'app.error.password.required' | translate
               }}</small>

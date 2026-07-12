@@ -195,7 +195,7 @@ export class AlertCenterComponent {
       ...n,
       received: this.datePipe.transform(n.createdAt, 'dd-MMM-yyyy, HH:mm'),
       state: n.acknowledged
-        ? this.translate.instant('app.label.acknowledged')
+        ? this.translate.instant('app.label.acknowledged.alerts')
         : n.read
           ? this.translate.instant('app.label.read')
           : this.translate.instant('app.label.unread'),
@@ -307,7 +307,7 @@ export class AlertCenterComponent {
     this.messageService.add({
       severity: 'success',
       summary: this.translate.instant('app.title.alert.center'),
-      detail: this.translate.instant('app.label.acknowledged.toast'),
+      detail: this.translate.instant('app.label.alert.acknowledged'),
     });
   }
 

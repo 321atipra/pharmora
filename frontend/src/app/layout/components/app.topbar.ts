@@ -13,7 +13,7 @@ import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LayoutService } from '../service/layout.service';
-import { AppBreadcrumb } from './app.breadcrumb';
+import { AppBreadcrumbComponent } from './app.breadcrumb';
 import { AppDialogService } from '../../core/service/app-dialog.service';
 import { AuthService } from '../../core/service/auth.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
@@ -31,7 +31,7 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
     DatePipe,
     NgClass,
     TranslatePipe,
-    AppBreadcrumb,
+    AppBreadcrumbComponent,
   ],
   styles: [
     `
@@ -192,7 +192,7 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
     </p-drawer>
   `,
 })
-export class AppTopbar {
+export class AppTopbarComponent {
   drawerVisible = false;
   mobile = false;
 

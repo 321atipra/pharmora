@@ -136,7 +136,7 @@ import { AuthService } from '../../core/service/auth.service';
     </p-drawer>
   `,
 })
-export class AppProfileSidebar {
+export class AppProfileSidebarComponent {
   readonly userName = 'Admin User';
 
   private readonly translate = inject(TranslateService);

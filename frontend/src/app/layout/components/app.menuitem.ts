@@ -7,10 +7,10 @@ import {
   HostBinding,
   inject,
   Input,
-  OnDestroy,
   OnInit,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import {
   animate,
@@ -20,7 +20,6 @@ import {
   transition,
   trigger,
 } from '@angular/animations';
-import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { NgClass } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
@@ -96,7 +95,7 @@ import type { MenuItem } from '../../core/interface/menu.interface';
     ]),
   ],
 })
-export class AppMenuitem implements OnInit, OnDestroy {
+export class AppMenuitemComponent implements OnInit {
   @Input() item!: MenuItem;
   @Input() index!: number;
   @Input() @HostBinding('class.layout-root-menuitem') root!: boolean;
@@ -109,8 +108,6 @@ export class AppMenuitem implements OnInit, OnDestroy {
 
   active = false;
   key = '';
-  menuSourceSubscription!: Subscription;
-  menuResetSubscription!: Subscription;
 
   isSlim = computed(() => this.layoutService.isSlim());
   isSlimPlus = computed(() => this.layoutService.isSlimPlus());
@@ -125,8 +122,9 @@ export class AppMenuitem implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
-    this.menuSourceSubscription = this.layoutService.menuSource$.subscribe(
-      (value) => {
+    this.layoutService.menuSource$
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => {
         Promise.resolve(null).then(() => {
           if (value.routeEvent) {
             this.active =
@@ -139,18 +137,18 @@ export class AppMenuitem implements OnInit, OnDestroy {
           }
           this.cdr.markForCheck();
         });
-      },
-    );
+      });
 
-    this.menuResetSubscription = this.layoutService.resetSource$.subscribe(
-      () => {
-        this.active = false;
-        this.cdr.markForCheck();
-      },
-    );
+    this.layoutService.resetSource$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.active = false;
+      this.cdr.markForCheck();
+    });
 
     this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd))
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => {
         if (this.isSlimPlus() || this.isSlim() || this.isHorizontal()) {
           this.active = false;
@@ -263,10 +261,5 @@ export class AppMenuitem implements OnInit, OnDestroy {
         this.layoutService.onMenuStateChange({ key: this.key });
       }
     }
-  }
-
-  ngOnDestroy() {
-    this.menuSourceSubscription?.unsubscribe();
-    this.menuResetSubscription?.unsubscribe();
   }
 }

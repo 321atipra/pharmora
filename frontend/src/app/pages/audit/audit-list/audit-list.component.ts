@@ -124,7 +124,7 @@ export class AuditListComponent {
   readonly entityOptions: SelectOption[] = [
     { label: this.translate.instant('app.label.medicine'), value: 'Medicine' },
     {
-      label: this.translate.instant('app.label.purchase.order'),
+      label: this.translate.instant('app.title.purchase.order'),
       value: 'Purchase Order',
     },
     {
@@ -137,7 +137,7 @@ export class AuditListComponent {
       value: 'Discount Rule',
     },
     {
-      label: this.translate.instant('app.label.stock.adjustment'),
+      label: this.translate.instant('app.title.stock.adjustment'),
       value: 'Stock Adjustment',
     },
   ];
