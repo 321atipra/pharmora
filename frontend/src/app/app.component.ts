@@ -13,6 +13,7 @@ export class AppComponent {
   constructor() {
     const translate = inject(TranslateService);
     translate.setFallbackLang('en');
-    translate.use('en');
+    // use the language chosen on the login screen (persisted), default English
+    translate.use(localStorage.getItem('app.lang') ?? 'en');
   }
 }

@@ -325,55 +325,40 @@ confirmDelete(id: number) {
 
 ### 4.5 Export Buttons
 
-Use the `icon-btn` native button pattern (matches real MEDICO web app). Set `background` and `border-color` inline per export type. The icon wrapper creates a white pocket with a rotated diamond chevron divider.
+Use the shared, config-driven **`<app-common-export>`** component (`ExportButton[]` from `core/interface/common-export-config.ts`). It renders the `.icon-btn` export row inside a `.export-card`. Place it **above the list table** (after the section header). Never hand-roll the `.icon-btn` buttons in a feature template (ARCH-06).
 
 ```html
-<!-- Excel -->
-<button type="button" class="icon-btn" style="background:#166534; border-color:#166534;" (click)="exportExcel()">
-  <span class="icon-btn__icon-wrapper">
-    <i class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon" style="color:#166534;"></i>
-  </span>
-  <span class="icon-btn__text">Excel</span>
-</button>
+<!-- default Excel / PDF / CSV -->
+<app-common-export (action)="onExport($event)" />
 
-<!-- PDF -->
-<button type="button" class="icon-btn" style="background:#b91c1c; border-color:#b91c1c;" (click)="exportPdf()">
-  <span class="icon-btn__icon-wrapper">
-    <i class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon" style="color:#b91c1c;"></i>
-  </span>
-  <span class="icon-btn__text">PDF</span>
-</button>
-
-<!-- CSV -->
-<button type="button" class="icon-btn" style="background:#2563eb; border-color:#2563eb;" (click)="exportCsv()">
-  <span class="icon-btn__icon-wrapper">
-    <i class="fa-solid fa-download icon-btn__icon-wrapper__icon" style="color:#2563eb;"></i>
-  </span>
-  <span class="icon-btn__text">CSV</span>
-</button>
+<!-- optional Add New button (left) + a custom button set -->
+<app-common-export
+  [addNewLabel]="'app.label.new.button'"
+  (addNew)="add()"
+  [buttons]="exportButtons"
+  (action)="onExport($event)" />
 ```
-
-**Color reference:** Excel `#166534` · PDF `#b91c1c` · CSV `#2563eb`
-
-For prototype (no backend), show a toast on click instead of downloading:
 ```typescript
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+// @Component imports: [CommonExportComponent]
+// only for a non-default set (e.g. Excel/PDF only):
+import { EXPORT_BUTTONS_EXCEL_PDF } from '@/core/constrains/export.constant';
+readonly exportButtons = EXPORT_BUTTONS_EXCEL_PDF;
 
-// @Component: imports: [ToastModule]
-// DO NOT add providers: [MessageService] — it is provided globally in app.config.ts
-// template: <p-toast />
-
-private readonly messageService = inject(MessageService);
-
-exportExcel(): void {
+// prototype: toast on click (real export wires to the backend later)
+onExport(action: string): void {
   this.messageService.add({
     severity: 'info',
-    summary: 'Excel Export',
-    detail: 'Export will be available once connected to the backend.'
+    summary: this.translate.instant('app.label.export'),
+    detail: this.translate.instant('app.label.backend.pending'),
   });
 }
 ```
+
+**Config** (`core/constrains/export.constant.ts`): `EXPORT_BUTTONS` (Excel/PDF/CSV, the input default) · `EXPORT_BUTTONS_EXCEL_PDF` · `ExportAction` ids. `ExportButton = { id, label, icon, color }`.
+**Inputs/outputs:** `[buttons]` (default `EXPORT_BUTTONS`) · `[addNewLabel]` i18n key (shows the left Add New button) · `[addNewIcon]` (default `pi pi-plus`) · `(action)` emits the clicked export id · `(addNew)` fires on Add New.
+**Color reference:** Excel `#166534` · PDF `#b91c1c` · CSV `#2563eb`.
+> `.export-card` + `.icon-btn` are global classes (`tailwind.css` `@layer components`); the component owns the markup — pages just pass config.
 
 ---
 
@@ -381,28 +366,32 @@ exportExcel(): void {
 
 Every list screen's filter section (the `.request-header accent` "Filters" bar + the `grid formgrid` field card + Reset/Search) is the shared **`<app-common-filters>`** component (config-driven; `FilterField[]` from `core/interface/common-filter-config.ts`). Never hand-roll it (ARCH-06).
 
+The filter bar is a **collapsible accordion**: the "Filters" header (a `<button>`) toggles the field grid open/closed (chevron + active-count badge). Export buttons are **not** part of this component — use `<app-common-export>` (see §4.5), placed above the table:
+
 ```html
 <app-common-filters
   [fields]="FILTER_FIELDS" [(value)]="filters"
   (search)="search()" (reset)="reset()">
-  <!-- export buttons stay page-owned — project them; the component renders
-       them in their own card BELOW the filter (not in the Filters header) -->
-  <button class="icon-btn" ...>…Excel…</button>
-  <button class="icon-btn" ...>…PDF…</button>
-  <button class="icon-btn" ...>…CSV…</button>
 </app-common-filters>
+
+<!-- section header, then export row + table -->
+<div class="request-header accent mb-3">…title…</div>
+<app-common-export (action)="onExport($event)" />
+<div class="card"><app-common-table … /></div>
 ```
 ```typescript
 filters: Record<string, unknown> = { searchName: '', selectedStatus: null };
 readonly FILTER_FIELDS: FilterField[] = [
   { key: 'searchName',     label: 'app.label.name',   type: 'text',   placeholder: 'app.placeholder.name' },
-  { key: 'selectedStatus', label: 'app.label.status', type: 'select', options: this.statusOptions },
-  // type: 'date' renders via app-wrap-datepicker; add `filter: true` for a searchable select
+  { key: 'selectedStatus', label: 'app.label.status', type: 'select', options: this.statusOptions, placeholder: 'app.placeholder.status' },
+  // type: 'date' renders via app-wrap-datepicker; type: 'select' renders via app-wrap-select
 ];
 ```
 - Declare option arrays **before** `FILTER_FIELDS` (class fields initialise in order, so `this.statusOptions` must exist first).
 - `search()` reads `this.filters['key']`; `reset()` just re-runs your refresh (the bar clears `filters` via two-way binding first).
-- Export buttons are **not** part of the component — project them; the component renders them in their own card **below** the filter (auto-hidden if none projected). Selects always get `showClear` + the `app.label.all` placeholder from the component.
+- `placeholder` is **required** on every field. `select` fields render via `app-wrap-select` (always filterable + `showClear`); the placeholder is the empty-state text (e.g. `app.placeholder.status` → "Select Status").
+- Export buttons are a separate `<app-common-export>` (see §4.5) placed above the table — **not** inside the filter component.
+- Optional inputs: `[startCollapsed]="true"` (start collapsed) · `[gap]` / `[collapsedGap]` (CSS length for the header→fields spacing when open/closed; defaults `0.5rem` / `1rem`).
 
 ---
 

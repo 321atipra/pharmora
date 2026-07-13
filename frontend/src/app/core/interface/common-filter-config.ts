@@ -13,8 +13,12 @@ export interface FilterField {
   /** i18n key for the field label (e.g. `app.label.category.name`). */
   label: string;
   type: FilterFieldType;
-  /** i18n key for the placeholder (text / date fields). */
-  placeholder?: string;
+  /**
+   * i18n key for the placeholder — **required** on every field. For `select`
+   * fields this is the empty-state text, e.g. `app.placeholder.status` →
+   * "Select Status".
+   */
+  placeholder: string;
   /** Options for `type: 'select'`. */
   options?: SelectOption<unknown>[];
   /** Enable the search box inside a `select`. */

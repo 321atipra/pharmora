@@ -13,6 +13,7 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { InventoryService } from '@/core/service/inventory.service';
 import { MedicineService } from '@/core/service/medicine.service';
@@ -38,6 +39,7 @@ type StockLedgerRow = StockLedgerEntry & { dateDisplay: string };
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './stock-ledger.component.html',
   styleUrl: './stock-ledger.component.scss',
@@ -74,6 +76,7 @@ export class StockLedgerComponent {
       key: 'selectedMedicine',
       label: 'app.label.medicine',
       type: 'select',
+      placeholder: 'app.placeholder.medicine',
       options: this.medicineOptions,
       filter: true,
       colClass: 'col-12 md:col-3',
@@ -82,6 +85,7 @@ export class StockLedgerComponent {
       key: 'selectedMovement',
       label: 'app.label.movement.type',
       type: 'select',
+      placeholder: 'app.placeholder.movement.type',
       options: this.movementOptions,
       colClass: 'col-12 md:col-3',
     },
@@ -180,15 +184,7 @@ export class StockLedgerComponent {
     this.entries.set(this.toRows(this.service.getLedger()));
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

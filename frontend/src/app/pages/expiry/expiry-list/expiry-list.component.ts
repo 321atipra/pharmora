@@ -12,6 +12,8 @@ import { ToastModule } from 'primeng/toast';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { ExportAction } from '@/core/constrains/export.constant';
 import { FilterField } from '@/core/interface/common-filter-config';
 import {
   CommonTableConfig,
@@ -44,6 +46,7 @@ type ExpiryRow = Batch & {
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './expiry-list.component.html',
   styleUrl: './expiry-list.component.scss',
@@ -66,11 +69,14 @@ export class ExpiryListComponent {
     { label: 'Blocked', value: BatchStatusEnum.BLOCKED },
   ];
 
+  readonly exportButtons = [ExportAction.EXCEL, ExportAction.PDF];
+
   readonly FILTER_FIELDS: FilterField[] = [
     {
       key: 'selectedBucket',
       label: 'app.label.expiry.status',
       type: 'select',
+      placeholder: 'app.placeholder.expiry.status',
       options: this.bucketOptions,
     },
   ];
@@ -289,11 +295,7 @@ export class ExpiryListComponent {
     });
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
+  onExport(): void {
     this.notify();
   }
 

@@ -5,62 +5,13 @@
   [subtitle]="'app.title.staff.subtitle' | translate"
 />
 
-<!-- Filter bar (shared component) — export buttons projected into the header -->
+<!-- Filter bar (shared, collapsible) -->
 <app-common-filters
   [fields]="FILTER_FIELDS"
   [(value)]="filters"
   (search)="search()"
   (reset)="reset()"
->
-  <button
-    type="button"
-    class="icon-btn"
-    style="background: #166534; border-color: #166534"
-    (click)="exportExcel()"
-  >
-    <span class="icon-btn__icon-wrapper">
-      <i
-        class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
-        style="color: #166534"
-      ></i>
-    </span>
-    <span class="icon-btn__text">
-      {{ 'app.label.excel' | translate }}
-    </span>
-  </button>
-  <button
-    type="button"
-    class="icon-btn"
-    style="background: #b91c1c; border-color: #b91c1c"
-    (click)="exportPdf()"
-  >
-    <span class="icon-btn__icon-wrapper">
-      <i
-        class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
-        style="color: #b91c1c"
-      ></i>
-    </span>
-    <span class="icon-btn__text">
-      {{ 'app.label.pdf' | translate }}
-    </span>
-  </button>
-  <button
-    type="button"
-    class="icon-btn"
-    style="background: #2563eb; border-color: #2563eb"
-    (click)="exportCsv()"
-  >
-    <span class="icon-btn__icon-wrapper">
-      <i
-        class="fa-solid fa-download icon-btn__icon-wrapper__icon"
-        style="color: #2563eb"
-      ></i>
-    </span>
-    <span class="icon-btn__text">
-      {{ 'app.label.csv' | translate }}
-    </span>
-  </button>
-</app-common-filters>
+></app-common-filters>
 
 <!-- Section header -->
 <div class="request-header accent mb-3">
@@ -74,6 +25,8 @@
     />
   </div>
 </div>
+
+<app-common-export (action)="onExport()" />
 
 <div class="card">
   <app-common-table

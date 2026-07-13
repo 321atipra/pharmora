@@ -45,4 +45,14 @@
     font-size: 13px;
     font-weight: 500;
   }
+
+  /* Page-owned export button row (right-aligned card below the filter bar) */
+  .export-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+  }
 }

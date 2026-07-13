@@ -2,18 +2,106 @@
   display: block;
 }
 
-/* Export buttons live in their own card below the filter (the page projects
-   the .icon-btn buttons via <ng-content>). Right-aligned, tighter than the
-   default card padding, and auto-hidden when the page projects nothing. */
-.export-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
+/* ── Accordion header — a native <button> styled like the .request-header ── */
+.filter-toggle {
+  /* reset native button chrome so it matches the .request-header div look
+     (the accent border-bottom / colour still win via higher specificity) */
+  appearance: none;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  color: inherit;
 
-  &:not(:has(*)) {
-    display: none;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+
+  cursor: pointer;
+  user-select: none;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 12px 26px rgba(13, 148, 136, 0.16);
+  }
+
+  /* teal-tinted icon tile (matches the stat-card icon aesthetic) */
+  .filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(20, 184, 166, 0.12);
+    color: var(--app-primary);
+    font-size: 1rem;
+  }
+
+  .filter-label {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* circular chevron button, pushed to the far right */
+  .filter-chevron {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--app-surface);
+    color: var(--app-primary-dark);
+    font-size: 0.78rem;
+    transition:
+      transform 0.28s ease,
+      background 0.2s ease;
+  }
+
+  &:hover .filter-chevron {
+    background: rgba(20, 184, 166, 0.18);
+  }
+
+  /* collapsed → chevron points right (▶); expanded → points down (▼) */
+  &.is-collapsed .filter-chevron {
+    transform: rotate(-90deg);
+  }
+}
+
+/* active-filter count badge, shown next to the label */
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 11px;
+  background: var(--app-primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(20, 184, 166, 0.4);
+}
+
+/* ── Collapsible body — animate grid rows 1fr↔0fr for a smooth slide ─────── */
+.filter-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.28s ease;
+
+  &.is-collapsed {
+    grid-template-rows: 0fr;
+  }
+
+  &__inner {
+    overflow: hidden;
+    min-height: 0;
   }
 }

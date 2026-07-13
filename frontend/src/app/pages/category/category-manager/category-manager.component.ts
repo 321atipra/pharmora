@@ -14,6 +14,7 @@ import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CategoryService } from '@/core/service/category.service';
 import { MedicineService } from '@/core/service/medicine.service';
 import { Category } from '@/core/interface/category.interface';
@@ -59,6 +60,7 @@ type MedicineRow = {
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './category-manager.component.html',
   styleUrl: './category-manager.component.scss',
@@ -89,6 +91,7 @@ export class CategoryManagerComponent {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
   ];
@@ -418,15 +421,7 @@ export class CategoryManagerComponent {
     });
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

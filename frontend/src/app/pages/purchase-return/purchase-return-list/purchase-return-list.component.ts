@@ -14,6 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import {
   CommonTableConfig,
   TableAction,
@@ -39,6 +40,7 @@ import { PurchaseReturnReason } from '@/core/constrains/purchase-return.constant
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './purchase-return-list.component.html',
   styleUrl: './purchase-return-list.component.scss',
@@ -85,6 +87,7 @@ export class PurchaseReturnListComponent {
       key: 'selectedSupplier',
       label: 'app.label.supplier',
       type: 'select',
+      placeholder: 'app.placeholder.supplier',
       options: this.supplierOptions,
       colClass: 'col-12 md:col-3',
     },
@@ -92,6 +95,7 @@ export class PurchaseReturnListComponent {
       key: 'selectedReason',
       label: 'app.label.reason.code',
       type: 'select',
+      placeholder: 'app.placeholder.reason.code',
       options: this.reasonOptions,
       colClass: 'col-12 md:col-3',
     },
@@ -99,6 +103,7 @@ export class PurchaseReturnListComponent {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
       colClass: 'col-12 md:col-3',
     },
@@ -261,15 +266,7 @@ export class PurchaseReturnListComponent {
     });
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

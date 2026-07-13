@@ -12,6 +12,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -34,6 +35,7 @@ import { SupplierPaymentTerm } from '@/core/constrains/supplier.constant';
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './supplier-list.component.html',
   styleUrl: './supplier-list.component.scss',
@@ -84,12 +86,14 @@ export class SupplierListComponent {
       key: 'selectedPaymentTerm',
       label: 'app.label.payment.term',
       type: 'select',
+      placeholder: 'app.placeholder.payment.term',
       options: this.paymentTermOptions,
     },
     {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
   ];
@@ -275,15 +279,7 @@ export class SupplierListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

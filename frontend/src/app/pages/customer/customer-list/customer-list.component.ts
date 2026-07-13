@@ -12,6 +12,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -34,6 +35,7 @@ import { CustomerTypeEnum } from '@/core/constrains/customer.constant';
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './customer-list.component.html',
   styleUrl: './customer-list.component.scss',
@@ -79,12 +81,14 @@ export class CustomerListComponent {
       key: 'selectedType',
       label: 'app.label.customer.type',
       type: 'select',
+      placeholder: 'app.placeholder.customer.type',
       options: this.typeOptions,
     },
     {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
   ];
@@ -249,15 +253,7 @@ export class CustomerListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

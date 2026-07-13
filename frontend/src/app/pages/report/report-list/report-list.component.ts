@@ -13,6 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ReportService } from '@/core/service/report.service';
@@ -33,6 +34,7 @@ type ReportRow = Report & { lastGeneratedDisplay: string };
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './report-list.component.html',
   styleUrl: './report-list.component.scss',
@@ -122,6 +124,7 @@ export class ReportListComponent {
       key: 'selectedCategory',
       label: 'app.label.category',
       type: 'select',
+      placeholder: 'app.placeholder.category',
       options: this.categoryOptions,
     },
   ];
@@ -168,15 +171,7 @@ export class ReportListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

@@ -94,6 +94,7 @@ export class LoginComponent {
 
   selectLang(code: string): void {
     this.translate.use(code);
+    localStorage.setItem('app.lang', code);
     this.currentLang.set(code);
     this.langOpen.set(false);
   }

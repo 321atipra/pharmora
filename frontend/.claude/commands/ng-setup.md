@@ -28,7 +28,7 @@ Examples:
 
 ## type: list
 
-Scaffold a list page with the shared `<app-common-filters>` filter bar (export buttons projected), a section header, and a data table.
+Scaffold a list page with the shared `<app-common-filters>` accordion filter bar, a section header, an `<app-common-export>` row (Excel/PDF/CSV + optional Add New), and an `<app-common-table>` data table.
 
 **`pages/{fileName}/{fileName}-list.component.ts`:**
 ```typescript
@@ -134,60 +134,43 @@ export class {featureName}ListComponent implements OnInit {
 ```html
 <p-toast />
 
-<!-- Filter bar (shared component, ARCH-06). Export buttons are projected —
-     the component renders them in their own card BELOW the filter. -->
+<!-- Filter bar (shared, collapsible accordion; ARCH-06). Config-driven — every
+     field needs a placeholder; selects render via app-wrap-select. -->
 <app-common-filters
   [fields]="FILTER_FIELDS"
   [(value)]="filters"
   (search)="search()"
   (reset)="reset()"
->
-  <button type="button" class="icon-btn" style="background:#166534;border-color:#166534;" (click)="exportExcel()">
-    <span class="icon-btn__icon-wrapper"><i class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon" style="color:#166534;"></i></span>
-    <span class="icon-btn__text">Excel</span>
-  </button>
-  <button type="button" class="icon-btn" style="background:#b91c1c;border-color:#b91c1c;" (click)="exportPdf()">
-    <span class="icon-btn__icon-wrapper"><i class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon" style="color:#b91c1c;"></i></span>
-    <span class="icon-btn__text">PDF</span>
-  </button>
-</app-common-filters>
+></app-common-filters>
 
 <!-- Section header -->
 <div class="request-header accent mb-3">
-  <i class="pi pi-list"></i> {featureName}
-  <div class="request-action">
-    <p-button label="Add New" icon="pi pi-plus" (onClick)="navigateToCreate()" />
-  </div>
+  <i class="pi pi-list"></i>
+  {{ 'app.title.{feature}' | translate }}
 </div>
 
-<!-- Data table -->
+<!-- Export row above the table (shared; ARCH-06). Add New sits on the left. -->
+<app-common-export
+  [addNewLabel]="'app.label.new.button'"
+  (addNew)="navigateToCreate()"
+  (action)="onExport($event)"
+/>
+
+<!-- Data table (shared, config-driven; ARCH-06 — never a raw <p-table>) -->
 <div class="card">
-  <p-table [value]="items" class="secondary-table" [scrollable]="true" scrollHeight="450px">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>#</th>
-        <th>Name</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-item let-i="rowIndex">
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>{{ item.name }}</td>
-        <td><p-tag [value]="item.status" /></td>
-        <td>
-          <p-button icon="pi pi-pencil" severity="info"   [rounded]="true" [text]="true" (onClick)="navigateToEdit(item.id)" />
-          <p-button icon="pi pi-trash"  severity="danger" [rounded]="true" [text]="true" (onClick)="confirmDelete(item.id)" />
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr><td colspan="4" class="text-center p-4">No records found.</td></tr>
-    </ng-template>
-  </p-table>
+  <app-common-table
+    [data]="items()"
+    [totalRecords]="items().length"
+    [config]="LIST_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
 </div>
 ```
+
+> TS bits this HTML needs (see CLAUDE.md §4.3 / §4.5 / §4.6):
+> `items = signal<T[]>([])`; `readonly LIST_CONFIG: CommonTableConfig = { … desktopColumns, tagColumns, actions: [EDIT, DELETE] }`;
+> `handleAction(e)` routes `e.action` (`ActionConstant.EDIT`/`.DELETE`); `onExport(action)`; `filters` + `FILTER_FIELDS`.
+> Imports: `CommonFiltersComponent`, `CommonExportComponent`, `CommonTableComponent`.
 
 **`pages/{fileName}/{fileName}-list.component.scss`:** (empty — use utility classes)
 

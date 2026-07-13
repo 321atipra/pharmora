@@ -279,7 +279,7 @@ When an `.html` file exceeds 1000 lines:
 **Requires review.** When a feature template hand-rolls the filter section — a `request-header accent` "Filters" bar and/or a `grid formgrid` field card with Reset/Search — replace it with the shared component (CLAUDE.md §4.6):
 
 1. In the `.ts`: add a `filters: Record<string, unknown>` model (keys = the old filter vars, `''` for text / `null` for select+date), a `readonly FILTER_FIELDS: FilterField[]` (one entry per control: `text` / `select` with `options` / `date`), and rewrite the filter logic + `search()`/`reset()` to read `this.filters['key']`. Declare option arrays **above** `FILTER_FIELDS`.
-2. In the `.html`: replace the whole filter block with `<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()">`, and **project** the page's export `.icon-btn` buttons between the tags (they render in their own card below the filter).
+2. In the `.html`: replace the whole filter block with `<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()"></app-common-filters>`. Export buttons are a **separate** `<app-common-export [buttons] (action)="onExport($event)">` placed above the table (NOT projected into the filter) — see CLAUDE.md §4.5.
 3. Imports: add `CommonFiltersComponent` + `FilterField`; drop `FormsModule`/`InputTextModule`/`SelectModule`/datepicker imports that are now unreferenced.
 
 Present the diff, then apply on confirmation.

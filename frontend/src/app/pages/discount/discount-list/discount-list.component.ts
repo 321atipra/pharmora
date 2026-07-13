@@ -14,6 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -49,6 +50,7 @@ type DiscountRuleRow = DiscountRule & {
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './discount-list.component.html',
   styleUrl: './discount-list.component.scss',
@@ -108,18 +110,21 @@ export class DiscountListComponent {
       key: 'selectedScope',
       label: 'app.label.scope',
       type: 'select',
+      placeholder: 'app.placeholder.scope',
       options: this.scopeOptions,
     },
     {
       key: 'selectedType',
       label: 'app.label.discount.type',
       type: 'select',
+      placeholder: 'app.placeholder.discount.type',
       options: this.typeOptions,
     },
     {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
   ];
@@ -343,15 +348,7 @@ export class DiscountListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

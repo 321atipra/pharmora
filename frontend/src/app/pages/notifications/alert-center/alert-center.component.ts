@@ -13,6 +13,8 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { ExportAction } from '@/core/constrains/export.constant';
 import {
   CommonTableConfig,
   TableAction,
@@ -51,6 +53,7 @@ type AlertRow = AppNotification & {
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './alert-center.component.html',
   styleUrl: './alert-center.component.scss',
@@ -127,23 +130,28 @@ export class AlertCenterComponent {
     { label: this.translate.instant('app.label.read'), value: ReadStatus.READ },
   ];
 
+  readonly exportButtons = [ExportAction.EXCEL, ExportAction.PDF];
+
   readonly FILTER_FIELDS: FilterField[] = [
     {
       key: 'selectedCategory',
       label: 'app.label.category',
       type: 'select',
+      placeholder: 'app.placeholder.category',
       options: this.categoryOptions,
     },
     {
       key: 'selectedSeverity',
       label: 'app.label.severity',
       type: 'select',
+      placeholder: 'app.placeholder.severity',
       options: this.severityOptions,
     },
     {
       key: 'selectedRead',
       label: 'app.label.read.status',
       type: 'select',
+      placeholder: 'app.placeholder.read.status',
       options: this.readOptions,
     },
     {
@@ -340,11 +348,7 @@ export class AlertCenterComponent {
     });
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
+  onExport(): void {
     this.notify();
   }
 

@@ -14,6 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import {
   CommonTableConfig,
   TableAction,
@@ -37,6 +38,7 @@ import { PurchaseOrderStatus } from '@/core/constrains/purchase.constant';
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './purchase-list.component.html',
   styleUrl: './purchase-list.component.scss',
@@ -80,12 +82,14 @@ export class PurchaseListComponent {
       key: 'selectedSupplier',
       label: 'app.label.supplier',
       type: 'select',
+      placeholder: 'app.placeholder.supplier',
       options: this.supplierOptions,
     },
     {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
     {
@@ -287,15 +291,7 @@ export class PurchaseListComponent {
     return row.status === StatusConstant.DRAFT;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

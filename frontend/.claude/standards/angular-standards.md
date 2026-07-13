@@ -26,14 +26,14 @@ CRITICAL = fix immediately | HIGH = fix before feature complete | MEDIUM = same 
 | Read-only data table / list | `<app-common-table>` | Raw `<table>` or raw `<p-table>` in feature templates |
 | **Editable** line-item grid (row-edit, editable cells, per-row delete) | `<app-common-edit-table>` (config mode) | Raw `<p-table editMode="row">` / `<table class="line-table">`; an editable table is NEVER `<app-common-table>` |
 | **Hierarchical / master-detail** data (parent rows that reveal children) | `<app-common-table>` with `hasAccordian: true` + `[rowExpansionTemplate]` (see `category-manager` — parent rows expand to a child `<app-common-table>`) | Raw `<p-treeTable>` / `<p-table>` in a feature template |
-| List **filter bar** (Filters header + field grid + Reset/Search) | `<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()">` — config-driven; `FilterField[]` from `core/interface/common-filter-config.ts`. Project the page's export buttons via `<ng-content>` (put the `.icon-btn` `<button>`s between the tags) — the component renders them in their own card below the filter. | Hand-rolled `request-header accent` + `grid formgrid` filter card |
+| List **filter bar** (collapsible Filters header + field grid + Reset/Search) | `<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()">` — config-driven; `FilterField[]` from `core/interface/common-filter-config.ts`. Accordion header; `select` fields use `app-wrap-select`; every field needs a `placeholder`. | Hand-rolled `request-header accent` + `grid formgrid` filter card |
 | Confirm / delete / action dialog | `AppDialogService.open(ConfirmDialogComponent, ...)` | Raw `<p-dialog>` |
 | Select / dropdown in a form | `app-wrap-select` with `formControlName` | Raw `<p-select>` in forms |
 | Multi-select in a form | `app-wrap-multi-select` with `formControlName` | Raw `<p-multiSelect>` in forms |
 | Date picker in a form | `app-wrap-datepicker` with `formControlName` | Raw `<p-datePicker>` in forms |
 | Dashboard stat cards | `.common-card.{color}` with `.icon.{color}` | Custom card markup |
 | Section / page header | `.request-header.accent` | Custom header div |
-| Export buttons | `.icon-btn` native button pattern | `p-button excel-outline` style |
+| **Export buttons** (Excel/PDF/CSV row above a list table, optional Add New) | `<app-common-export [buttons]="…" (action)="onExport($event)">` — config-driven; `ExportButton[]` from `core/interface/common-export-config.ts` (defaults `EXPORT_BUTTONS` from `core/constrains/export.constant.ts`) | Hand-rolled `.icon-btn` `<button>`s in a feature template; `p-button excel-outline` style |
 | Page breadcrumb | `app-breadcrumbs` component (see NAV rules) | Raw breadcrumb markup |
 | Loading overlay | `app-custom-loader` (singleton — placed once in app root) | Per-page spinners |
 | Status badge colors | `getStatusColorClass(status)` from `core/shared/utils/status-color.util.ts` | Inline color logic |

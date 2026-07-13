@@ -12,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { BatchService } from '@/core/service/batch.service';
@@ -33,6 +34,7 @@ type BatchRow = Batch & { mfgDateDisplay: string; expiryDateDisplay: string };
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './batch-list.component.html',
   styleUrl: './batch-list.component.scss',
@@ -106,6 +108,7 @@ export class BatchListComponent {
       key: 'selectedMedicine',
       label: 'app.label.medicine',
       type: 'select',
+      placeholder: 'app.placeholder.medicine',
       options: this.medicineOptions,
       filter: true,
     },
@@ -113,6 +116,7 @@ export class BatchListComponent {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
     {
@@ -208,15 +212,7 @@ export class BatchListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

@@ -14,6 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import {
   CommonTableConfig,
   TableAction,
@@ -39,6 +40,7 @@ import { SalesReturnReasonConstant } from '@/core/constrains/sales-return.consta
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './sales-return-list.component.html',
   styleUrl: './sales-return-list.component.scss',
@@ -94,12 +96,14 @@ export class SalesReturnListComponent {
       key: 'selectedReason',
       label: 'app.label.reason.code',
       type: 'select',
+      placeholder: 'app.placeholder.reason.code',
       options: this.reasonOptions,
     },
     {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
   ];
@@ -257,15 +261,7 @@ export class SalesReturnListComponent {
     });
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

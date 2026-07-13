@@ -4,14 +4,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -22,18 +23,21 @@ import { Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { MedicineScheduleType } from '@/core/constrains/medicine.constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 @Component({
   selector: 'app-medicine-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgClass,
     TranslatePipe,
     ToastModule,
-    ButtonModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './medicine-list.component.html',
   styleUrl: './medicine-list.component.scss',
@@ -44,6 +48,18 @@ export class MedicineListComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   // ── Filter state ──────────────────────────────────
   /** Filter model bound to the shared `app-common-filters` bar. */
@@ -140,18 +156,21 @@ export class MedicineListComponent {
       key: 'selectedCategory',
       label: 'app.label.category',
       type: 'select',
+      placeholder: 'app.placeholder.category',
       options: this.categoryOptions,
     },
     {
       key: 'selectedSchedule',
       label: 'app.label.schedule.type',
       type: 'select',
+      placeholder: 'app.placeholder.schedule.type',
       options: this.scheduleOptions,
     },
     {
       key: 'selectedStatus',
       label: 'app.label.status',
       type: 'select',
+      placeholder: 'app.placeholder.status',
       options: this.statusOptions,
     },
   ];
@@ -287,15 +306,11 @@ export class MedicineListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addMedicine();
+      return;
+    }
     this.notify();
   }
 

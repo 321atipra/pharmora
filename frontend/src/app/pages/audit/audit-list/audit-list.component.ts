@@ -15,6 +15,7 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { AuditService } from '@/core/service/audit.service';
@@ -40,6 +41,7 @@ type AuditRow = AuditLog & { timestampDisplay: string };
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
+    CommonExportComponent,
     ActionSeverityPipe,
   ],
   templateUrl: './audit-list.component.html',
@@ -153,18 +155,21 @@ export class AuditListComponent {
       key: 'selectedRole',
       label: 'app.label.role',
       type: 'select',
+      placeholder: 'app.placeholder.role',
       options: this.roleOptions,
     },
     {
       key: 'selectedAction',
       label: 'app.label.action',
       type: 'select',
+      placeholder: 'app.placeholder.action',
       options: this.actionOptions,
     },
     {
       key: 'selectedEntity',
       label: 'app.label.entity',
       type: 'select',
+      placeholder: 'app.placeholder.entity',
       options: this.entityOptions,
     },
     {
@@ -274,15 +279,7 @@ export class AuditListComponent {
     return row.id;
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(): void {
     this.notify();
   }
 

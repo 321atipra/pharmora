@@ -1,0 +1,60 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  signal,
+} from '@angular/core';
+import { NgClass } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ExportButton } from '@/core/interface/common-export-config';
+import {
+  DEFAULT_EXPORT_IDS,
+  EXPORT_BUTTON_MAP,
+} from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
+
+/**
+ * Shared, config-driven export-button row — the `.icon-btn` buttons placed
+ * above a list table. Pass `[buttons]` as an array of ids (e.g.
+ * `[ExportAction.EXCEL, ExportAction.PDF, ExportAction.NEW]`); each id is
+ * resolved to its label/icon/colour from `EXPORT_BUTTON_MAP`. Handle
+ * `(action)`, which emits the clicked button's id. Defaults to Excel/PDF/CSV.
+ */
+@Component({
+  selector: 'app-common-export',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgClass, TranslatePipe],
+  templateUrl: './common-export.component.html',
+  styleUrl: './common-export.component.scss',
+})
+export class CommonExportComponent {
+  /** Button ids to show, in order (e.g. `['EXCEL', 'PDF', 'CSV', 'NEW']`). */
+  @Input() set buttons(ids: string[]) {
+    this.renderButtons.set(this.resolve(ids));
+  }
+
+  /** Resolved buttons rendered by the template. */
+  readonly renderButtons = signal<ExportButton[]>(
+    this.resolve(DEFAULT_EXPORT_IDS),
+  );
+
+  /** Emits the clicked button's `id` (e.g. 'EXCEL', 'NEW'). */
+  @Output() action = new EventEmitter<string>();
+
+  private readonly layoutService = inject(LayoutService);
+
+  /** True below the desktop breakpoint (991px) — used for responsive styling. */
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  private resolve(ids: string[]): ExportButton[] {
+    return (ids ?? [])
+      .map((id) => EXPORT_BUTTON_MAP[id])
+      .filter((b): b is ExportButton => !!b);
+  }
+}

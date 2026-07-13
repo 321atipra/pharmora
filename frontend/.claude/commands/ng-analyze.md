@@ -223,7 +223,8 @@ Scan each template for hand-rolled UI that should use MEDICO shared patterns:
 | `<p-multiSelect` directly in form | `app-wrap-multi-select` | ARCH-06 |
 | `<p-datePicker` directly in form | `app-wrap-datepicker` | ARCH-06 |
 | Custom breadcrumb markup | `app-breadcrumbs` | ARCH-06 |
-| Hand-rolled **filter bar** — a `request-header accent` "Filters" bar and/or a `grid formgrid` field card with Reset/Search buttons, in a feature template | `<app-common-filters [fields] [(value)] (search) (reset)>` (config mode; export buttons projected — see CLAUDE.md §4.6) | ARCH-06 |
+| Hand-rolled **filter bar** — a `request-header accent` "Filters" bar and/or a `grid formgrid` field card with Reset/Search buttons, in a feature template | `<app-common-filters [fields] [(value)] (search) (reset)>` (config mode; accordion — see CLAUDE.md §4.6) | ARCH-06 |
+| Hand-rolled **export buttons** — raw `.icon-btn` `<button>`s (Excel/PDF/CSV) in a feature template | `<app-common-export [buttons] (action)>` (config mode — see CLAUDE.md §4.5) | ARCH-06 |
 
 Report each hit as: `[HIGH] path:LINE — ARCH-06: raw <x> used; should use <y>`
 

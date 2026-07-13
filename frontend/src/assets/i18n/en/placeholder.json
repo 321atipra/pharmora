@@ -236,7 +236,15 @@
       "select.status": "Select status",
       "select.staff": "Select staff",
       "select.project": "Select project",
-      "enter.remarks": "Enter remarks"
+      "enter.remarks": "Enter remarks",
+      "action": "Select Action",
+      "entity": "Select Entity",
+      "expiry.status": "Select Expiry Status",
+      "medicine": "Select Medicine",
+      "movement.type": "Select Movement Type",
+      "read.status": "Select Read Status",
+      "severity": "Select Severity",
+      "supplier": "Select Supplier"
     }
   }
 }

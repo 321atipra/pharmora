@@ -1,0 +1,24 @@
+@if (renderButtons().length) {
+   <div class="w-full flex justify-content-end gap-2 mb-2 border-round-xl"
+            [ngClass]="!isMobile ? 'bg-white' : ''">
+    @for (btn of renderButtons(); track btn.id) {
+      <button
+        type="button"
+        class="icon-btn"
+        [style.background]="btn.color"
+        [style.border-color]="btn.color"
+        (click)="action.emit(btn.id)"
+      >
+        <span class="icon-btn__icon-wrapper">
+          <i
+            [class]="btn.icon + ' icon-btn__icon-wrapper__icon'"
+            [style.color]="btn.color"
+          ></i>
+        </span>
+        <span class="icon-btn__text">
+          {{ btn.label | translate }}
+        </span>
+      </button>
+    }
+  </div>
+}
