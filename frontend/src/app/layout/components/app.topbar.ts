@@ -56,7 +56,7 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
   ],
   template: `
     <div
-      class="layout-topbar topbar-fixed mb-2"
+      class="layout-topbar topbar-fixed"
       [ngClass]="{ 'bg-color mb-0': mobile }"
     >
       <div class="topbar-start">

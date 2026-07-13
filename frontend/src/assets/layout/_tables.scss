@@ -64,4 +64,19 @@
       border-bottom-right-radius: 0.5rem;
     }
   }
+
+  /* Hide the scrollbar on the scrollable body (scrolling still works) */
+  .p-datatable-table-container,
+  .p-datatable-wrapper,
+  .p-datatable-scrollable-body,
+  .p-scroller {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Edge / IE */
+
+    &::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none; /* Chrome / Safari */
+    }
+  }
 }

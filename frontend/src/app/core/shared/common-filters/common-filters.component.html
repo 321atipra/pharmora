@@ -26,7 +26,7 @@
 <!-- Collapsible field grid (grid-rows transition = smooth accordion slide) -->
 <div class="filter-collapse" [class.is-collapsed]="!expanded()">
   <div class="filter-collapse__inner">
-    <div class="card mb-3">
+    <div class="card mb-2">
       <div class="grid formgrid align-items-end">
         @for (f of fields; track f.key) {
           <div class="field mb-2" [ngClass]="f.colClass || 'col-12 md:col-4'">

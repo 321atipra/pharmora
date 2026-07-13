@@ -72,7 +72,7 @@ export class CommonFiltersComponent {
   /** Gap below the Filters header when expanded (CSS length; e.g. '0.5rem'). */
   @Input() gap = '0.5rem';
   /** Gap below the Filters header when collapsed (spacing to the next section). */
-  @Input() collapsedGap = '1rem';
+  @Input() collapsedGap = '0.5rem';
 
   @Output() search = new EventEmitter<Record<string, unknown>>();
   @Output() reset = new EventEmitter<void>();
