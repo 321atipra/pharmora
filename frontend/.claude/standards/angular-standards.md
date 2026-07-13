@@ -31,9 +31,9 @@ CRITICAL = fix immediately | HIGH = fix before feature complete | MEDIUM = same 
 | Select / dropdown in a form | `app-wrap-select` with `formControlName` | Raw `<p-select>` in forms |
 | Multi-select in a form | `app-wrap-multi-select` with `formControlName` | Raw `<p-multiSelect>` in forms |
 | Date picker in a form | `app-wrap-datepicker` with `formControlName` | Raw `<p-datePicker>` in forms |
-| Dashboard stat cards | `.common-card.{color}` with `.icon.{color}` | Custom card markup |
+| Summary / KPI stat-card row | `<app-common-stats [stats]="stats()">` — config-driven; `StatCard[]` from `core/interface/common-stat-config.ts` (see CLAUDE.md §4.1) | Hand-rolled `.common-card`/`.icon` grid in a feature template |
 | Section / page header | `.request-header.accent` | Custom header div |
-| **Export buttons** (Excel/PDF/CSV row above a list table, optional Add New) | `<app-common-export [buttons]="…" (action)="onExport($event)">` — config-driven; `ExportButton[]` from `core/interface/common-export-config.ts` (defaults `EXPORT_BUTTONS` from `core/constrains/export.constant.ts`) | Hand-rolled `.icon-btn` `<button>`s in a feature template; `p-button excel-outline` style |
+| **Export buttons** (Excel/PDF/CSV/New row above a list table) | `<app-common-export [buttons]="ids" [title]="titleKey" [count]="rows().length" (action)="onExport($event)">` — config-driven; `[buttons]` is an `ExportAction[]` id array resolved via `EXPORT_BUTTON_MAP` (`core/constrains/export.constant.ts`); optional `[title]`/`[count]` render the titled header above the table (see CLAUDE.md §4.5) | Hand-rolled `.icon-btn` `<button>`s in a feature template; `p-button excel-outline` style |
 | Page breadcrumb | `app-breadcrumbs` component (see NAV rules) | Raw breadcrumb markup |
 | Loading overlay | `app-custom-loader` (singleton — placed once in app root) | Per-page spinners |
 | Status badge colors | `getStatusColorClass(status)` from `core/shared/utils/status-color.util.ts` | Inline color logic |

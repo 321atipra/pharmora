@@ -342,26 +342,28 @@ confirmDelete(id: number) {
 
 Use the shared, config-driven **`<app-common-export>`** component (`ExportButton[]` from `core/interface/common-export-config.ts`). It renders the `.icon-btn` export row inside a `.export-card`. Place it **above the list table** (after the section header). Never hand-roll the `.icon-btn` buttons in a feature template (ARCH-06).
 
+`[buttons]` takes an **array of ids** (`ExportAction`), each resolved to its label/icon/colour from `EXPORT_BUTTON_MAP`. Optionally pass `[title]` (an i18n key) + `[count]` to render a `"<Title> · <count>"` header on the LEFT of the bar — this fills the empty top-left above the table and gives every list its titled header. `NEW` (Add New) is just another id in the array.
+
 ```html
 <!-- default Excel / PDF / CSV -->
-<app-common-export (action)="onExport($event)" />
+<app-common-export [buttons]="buttons" (action)="onExport($event)" />
 
-<!-- optional Add New button (left) + a custom button set -->
+<!-- with the titled header + Add New (medicine-list reference) -->
 <app-common-export
-  [addNewLabel]="'app.label.new.button'"
-  (addNew)="add()"
-  [buttons]="exportButtons"
+  [buttons]="buttons"
+  [title]="'app.title.medicine.catalog'"
+  [count]="medicines().length"
   (action)="onExport($event)" />
 ```
 ```typescript
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { ExportAction } from '@/core/constrains/export.constant';
 // @Component imports: [CommonExportComponent]
-// only for a non-default set (e.g. Excel/PDF only):
-import { EXPORT_BUTTONS_EXCEL_PDF } from '@/core/constrains/export.constant';
-readonly exportButtons = EXPORT_BUTTONS_EXCEL_PDF;
+readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV, ExportAction.NEW];
 
-// prototype: toast on click (real export wires to the backend later)
+// (action) emits the clicked id — route NEW to your create page, others to a toast
 onExport(action: string): void {
+  if (action === ExportAction.NEW) { this.addMedicine(); return; }
   this.messageService.add({
     severity: 'info',
     summary: this.translate.instant('app.label.export'),
@@ -370,10 +372,10 @@ onExport(action: string): void {
 }
 ```
 
-**Config** (`core/constrains/export.constant.ts`): `EXPORT_BUTTONS` (Excel/PDF/CSV, the input default) · `EXPORT_BUTTONS_EXCEL_PDF` · `ExportAction` ids. `ExportButton = { id, label, icon, color }`.
-**Inputs/outputs:** `[buttons]` (default `EXPORT_BUTTONS`) · `[addNewLabel]` i18n key (shows the left Add New button) · `[addNewIcon]` (default `pi pi-plus`) · `(action)` emits the clicked export id · `(addNew)` fires on Add New.
-**Color reference:** Excel `#166534` · PDF `#b91c1c` · CSV `#2563eb`.
-> `.export-card` + `.icon-btn` are global classes (`tailwind.css` `@layer components`); the component owns the markup — pages just pass config.
+**Config** (`core/constrains/export.constant.ts`): `ExportAction` ids (`EXCEL`/`PDF`/`CSV`/`NEW`) · `EXPORT_COLORS` (change a colour once here, applies everywhere) · `EXPORT_BUTTON_MAP` (id → `ExportButton`) · `DEFAULT_EXPORT_IDS`. `ExportButton = { id, label, icon, color }`.
+**Inputs/outputs:** `[buttons]` id array (default `DEFAULT_EXPORT_IDS`) · `[title]` i18n key + `[count]` render the optional left header · `(action)` emits the clicked id (including `NEW`).
+**Color reference:** Excel `#166534` · PDF `#b91c1c` · CSV `#14b8a6` · New `#166534` (from `EXPORT_COLORS`).
+> `.icon-btn` is a global class (`tailwind.css` `@layer components`); the component owns the markup — pages just pass config.
 
 ---
 
