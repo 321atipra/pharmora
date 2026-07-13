@@ -26,7 +26,11 @@
   </div>
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.category.manager'"
+  [count]="categoryRows().length"
+  (action)="onExport()"
+/>
 
 <div class="card category-tree-table">
   <app-common-table

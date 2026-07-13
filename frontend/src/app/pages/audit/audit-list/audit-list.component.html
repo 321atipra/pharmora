@@ -11,7 +11,11 @@
   {{ "app.title.audit.trail" | translate }}
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.audit'"
+  [count]="logs().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table [data]="logs()" [totalRecords]="logs().length" [config]="AUDIT_TABLE_CONFIG"

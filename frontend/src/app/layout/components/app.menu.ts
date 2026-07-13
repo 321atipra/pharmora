@@ -50,6 +50,18 @@ export class AppMenuComponent implements OnInit {
                 label: sub.subMenuName,
                 icon: sub.icon,
                 routerLink: [sub.routerLink],
+                // The root link ('/') is a subset of every route, so with the
+                // default 'subset' matching it would stay highlighted on every
+                // page. Match it exactly so it only lights up on the dashboard.
+                routerLinkActiveOptions:
+                  sub.routerLink === '/'
+                    ? {
+                        paths: 'exact' as const,
+                        queryParams: 'ignored' as const,
+                        matrixParams: 'ignored' as const,
+                        fragment: 'ignored' as const,
+                      }
+                    : undefined,
               })),
           }));
         this.cdr.markForCheck();

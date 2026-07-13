@@ -91,7 +91,11 @@
   {{ 'app.title.batch.register' | translate }}
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.batch.management'"
+  [count]="batches().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

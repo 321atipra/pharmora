@@ -1,0 +1,25 @@
+@if (cards().length) {
+  <div class="grid mb-2">
+    @for (s of cards(); track s.label) {
+      <div [class]="colClass">
+        <div class="common-card {{ s.variant }}">
+          <div class="icon {{ s.variant }}">
+            <i [class]="s.icon"></i>
+          </div>
+          <div class="info">
+            <div class="info-text">
+              <span>{{ s.label | translate }}</span>
+              <strong>
+                @if (s.currency) {
+                  &#8377; {{ s.value | number: '1.2-2' }}
+                } @else {
+                  {{ s.value }}
+                }
+              </strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

@@ -91,7 +91,11 @@
   {{ 'app.title.ledger.movements' | translate }}
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.stock.ledger'"
+  [count]="entries().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

@@ -19,7 +19,11 @@
   {{ 'app.title.report.catalog' | translate }}
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.report'"
+  [count]="reports().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

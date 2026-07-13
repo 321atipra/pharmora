@@ -19,7 +19,11 @@
   {{ 'app.title.settings.groups' | translate }}
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.settings'"
+  [count]="groups().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

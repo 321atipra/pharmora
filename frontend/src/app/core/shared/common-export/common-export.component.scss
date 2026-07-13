@@ -1,3 +1,29 @@
 :host {
   display: block;
 }
+
+/* Left-aligned "<Title> · <count>" header (optional, opt-in via [title]) */
+.export-header {
+  padding-left: 0.25rem;
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+    line-height: 1.2;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--app-primary);
+  }
+}

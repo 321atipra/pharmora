@@ -22,6 +22,10 @@ import { LayoutService } from '@/layout/service/layout.service';
  * `[ExportAction.EXCEL, ExportAction.PDF, ExportAction.NEW]`); each id is
  * resolved to its label/icon/colour from `EXPORT_BUTTON_MAP`. Handle
  * `(action)`, which emits the clicked button's id. Defaults to Excel/PDF/CSV.
+ *
+ * Optionally pass `[title]` (an i18n key) and `[count]` to render a compact
+ * "<Title> · <count>" header on the left of the bar (fills the empty top-left
+ * above the table); omit both to keep buttons flush-right as before.
  */
 @Component({
   selector: 'app-common-export',
@@ -41,6 +45,12 @@ export class CommonExportComponent {
   readonly renderButtons = signal<ExportButton[]>(
     this.resolve(DEFAULT_EXPORT_IDS),
   );
+
+  /** Optional left-aligned header title (i18n key) shown above the table. */
+  @Input() title?: string;
+
+  /** Optional record count rendered as a pill beside the title. */
+  @Input() count?: number | null;
 
   /** Emits the clicked button's `id` (e.g. 'EXCEL', 'NEW'). */
   @Output() action = new EventEmitter<string>();

@@ -96,7 +96,12 @@
   {{ 'app.title.expiry.register' | translate }}
 </div>
 
-<app-common-export [buttons]="exportButtons" (action)="onExport()" />
+<app-common-export
+  [buttons]="exportButtons"
+  [title]="'app.title.expiry.management'"
+  [count]="rows().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

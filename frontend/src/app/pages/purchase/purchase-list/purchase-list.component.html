@@ -40,7 +40,11 @@
   </div>
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.purchase.order'"
+  [count]="tableRows().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

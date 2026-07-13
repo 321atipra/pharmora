@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -25,6 +26,8 @@ import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { MedicineScheduleType } from '@/core/constrains/medicine.constant';
 import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
+import { StatCard } from '@/core/interface/common-stat-config';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 
 @Component({
   selector: 'app-medicine-list',
@@ -35,6 +38,7 @@ import { LayoutService } from '@/layout/service/layout.service';
     TranslatePipe,
     ToastModule,
     BreadcrumbsComponent,
+    CommonStatsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
@@ -175,17 +179,63 @@ export class MedicineListComponent {
     },
   ];
 
+  /** Filtered rows shown in the table. */
   readonly medicines = signal<Medicine[]>(this.service.getAll());
+
+  /** Full catalog — drives the summary cards (stable, not affected by filters). */
+  private readonly allRows = signal<Medicine[]>(this.service.getAll());
+
+  /** Table loading flag — surfaces the shared table's loading overlay. */
+  readonly loading = signal(false);
+
+  /** Summary KPI cards for the shared `app-common-stats` bar. */
+  readonly stats = computed<StatCard[]>(() => {
+    const rows = this.allRows();
+    return [
+      {
+        label: 'app.label.total.medicines',
+        value: rows.length,
+        icon: 'pi pi-box',
+        variant: 'primary',
+      },
+      {
+        label: 'app.label.active',
+        value: rows.filter((m) => m.status === StatusConstant.ACTIVE).length,
+        icon: 'pi pi-check-circle',
+        variant: 'success',
+      },
+      {
+        label: 'app.label.prescription.required',
+        value: rows.filter((m) => m.prescriptionRequired === 'Yes').length,
+        icon: 'pi pi-file-edit',
+        variant: 'accent',
+      },
+      {
+        label: 'app.label.otc',
+        value: rows.filter((m) => m.scheduleType === 'OTC').length,
+        icon: 'pi pi-shopping-cart',
+        variant: 'info',
+      },
+    ];
+  });
 
   private buildCategoryOptions(): SelectOption[] {
     const names = Array.from(
       new Set(this.service.getAll().map((m) => m.category)),
-    ).sort();
+    ).sort((a, b) => a.localeCompare(b));
     return names.map((name) => ({ label: name, value: name }));
   }
 
   private refresh(): void {
-    this.medicines.set(this.applyFilters(this.service.getAll()));
+    // Brief loading pass so the shared table's loading state surfaces (and the
+    // screen behaves like it will once wired to a real backend).
+    this.loading.set(true);
+    const all = this.service.getAll();
+    this.allRows.set(all);
+    setTimeout(() => {
+      this.medicines.set(this.applyFilters(all));
+      this.loading.set(false);
+    }, 300);
   }
 
   private applyFilters(rows: Medicine[]): Medicine[] {

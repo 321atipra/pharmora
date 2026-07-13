@@ -11,7 +11,12 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterModule,
+} from '@angular/router';
 import {
   animate,
   AnimationEvent,
@@ -173,17 +178,42 @@ export class AppMenuitemComponent implements OnInit {
 
   updateActiveStateFromRoute() {
     if (!this.item.routerLink) return;
+    // Honour a per-item match option (e.g. the root '/' link uses exact
+    // matching) so the custom active-state stays in sync with routerLinkActive.
     const activeRoute = this.router.isActive(
       this.router.createUrlTree(this.item.routerLink),
-      {
+      this.resolveMatchOptions(),
+    );
+    if (activeRoute)
+      this.layoutService.onMenuStateChange({ key: this.key, routeEvent: true });
+  }
+
+  /** Resolve the item's match option to a full `IsActiveMatchOptions` object. */
+  private resolveMatchOptions(): IsActiveMatchOptions {
+    const opts = this.item.routerLinkActiveOptions;
+    if (opts && 'exact' in opts) {
+      return opts.exact
+        ? {
+            paths: 'exact',
+            queryParams: 'exact',
+            matrixParams: 'exact',
+            fragment: 'exact',
+          }
+        : {
+            paths: 'subset',
+            queryParams: 'subset',
+            matrixParams: 'ignored',
+            fragment: 'ignored',
+          };
+    }
+    return (
+      opts ?? {
         paths: 'subset',
         queryParams: 'ignored',
         matrixParams: 'ignored',
         fragment: 'ignored',
-      },
+      }
     );
-    if (activeRoute)
-      this.layoutService.onMenuStateChange({ key: this.key, routeEvent: true });
   }
 
   onSubmenuAnimated(event: AnimationEvent) {

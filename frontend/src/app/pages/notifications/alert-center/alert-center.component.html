@@ -100,7 +100,12 @@
   </div>
 </div>
 
-<app-common-export [buttons]="exportButtons" (action)="onExport()" />
+<app-common-export
+  [buttons]="exportButtons"
+  [title]="'app.title.alert.center'"
+  [count]="alerts().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

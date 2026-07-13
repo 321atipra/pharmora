@@ -33,7 +33,11 @@
   </div>
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.label.supplier'"
+  [count]="suppliers().length"
+  (action)="onExport()"
+/>
 
 <div class="card">
   <app-common-table

@@ -104,7 +104,11 @@
   </div>
 </div>
 
-<app-common-export (action)="onExport()" />
+<app-common-export
+  [title]="'app.title.discount'"
+  [count]="rules().length"
+  (action)="onExport()"
+/>
 
 <div class="card mb-3">
   <app-common-table

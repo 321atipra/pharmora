@@ -182,21 +182,36 @@ Always use CSS custom properties in component SCSS (never raw hex):
 
 ## 4. MEDICO Custom CSS Classes (must use these)
 
-### 4.1 Stat Card (Dashboard)
+### 4.1 Stat Cards (Summary KPI row)
+
+A list/dashboard screen's summary KPI cards are the shared, config-driven **`<app-common-stats>`** component (`StatCard[]` from `core/interface/common-stat-config.ts`). Pass a `StatCard[]` — do **not** hand-roll the `.common-card` grid in a feature template (ARCH-06). The component owns the grid, responsive columns, `₹`/number formatting, and the `.common-card`/`.icon` theming below.
+
+```html
+<!-- top of the list screen, above the filter bar -->
+<app-common-stats [stats]="stats()" />
+```
+```typescript
+readonly stats = computed<StatCard[]>(() => {
+  const rows = this.allRows();               // compute over the full dataset, not the filtered view
+  return [
+    { label: 'app.label.total.medicines', value: rows.length, icon: 'pi pi-box', variant: 'primary' },
+    { label: 'app.label.active', value: rows.filter(m => m.status === 'Active').length, icon: 'pi pi-check-circle', variant: 'success' },
+    { label: 'app.label.prescription.required', value: rows.filter(m => m.prescriptionRequired === 'Yes').length, icon: 'pi pi-file-edit', variant: 'accent' },
+    { label: 'app.label.otc', value: rows.filter(m => m.scheduleType === 'OTC').length, icon: 'pi pi-shopping-cart', variant: 'info' },
+  ];
+});
+```
+- `StatCard`: `{ label (i18n key), value (number|string), icon, variant, currency? }`. Set `currency: true` to render `₹` + 2-decimal formatting.
+- **Color variants:** `primary` `secondary` `info` `danger` `success` `accent` `premium` (map to `.common-card`/`.icon` in `_commons.scss` + number colour in `_theme.scss`).
+- Default layout is 4-up on desktop (`col-12 sm:col-6 md:col-3`); override with `[colClass]`.
+
+The card anatomy the component renders (reference only — feature code must not reproduce it):
 ```html
 <div class="common-card primary">
-  <div class="icon primary">
-    <i class="pi pi-users"></i>
-  </div>
-  <div class="info">
-    <div class="info-text">
-      <span>Total Staff</span>
-      <strong>{{ count }}</strong>
-    </div>
-  </div>
+  <div class="icon primary"><i class="pi pi-users"></i></div>
+  <div class="info"><div class="info-text"><span>Total Staff</span><strong>{{ count }}</strong></div></div>
 </div>
 ```
-**Color variants:** `primary` `secondary` `info` `danger` `success` `accent` `premium`
 
 | Property | Value |
 |----------|-------|
