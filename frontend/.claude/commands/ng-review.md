@@ -79,17 +79,10 @@ For each failure: show exact `file:line` and a one-line fix instruction.
 - [ ] No hardcoded English strings in HTML or TS — all via `| translate` `(I18N-01)`
 
 ### Formatting
-Run Prettier check on changed `.ts`/`.scss`/`.json` files. **HTML is excluded from Prettier** — checked separately via HTML-01.
+**Formatting is IDE-driven — there is nothing to run here.** Files are formatted on save by VSCode's built-in Language Features formatters (per-language config in `.vscode/settings.json`). **Prettier is not used** and there is **no `prettier --check`** step — do not run one, and FORMAT-01 is not part of this review.
 
-```bash
-npx prettier --check "<changed-ts-scss-json-glob>"
-```
-- [ ] All `.ts` files pass `prettier --check` `(FORMAT-01)`
-- [ ] All `.scss` files pass `prettier --check` `(FORMAT-01)`
-- [ ] All `.json` files pass `prettier --check` `(FORMAT-01)`
 - [ ] All changed `.html` files — block elements use multi-line format (run HTML-01 grep) `(HTML-01)`
 
-If FORMAT-01 fails: run `npx prettier --write "<file>"` to auto-fix, then re-check.
 If HTML-01 fails: manually reformat the flagged element — show diff, confirm with user.
 
 ### Architecture & CSS

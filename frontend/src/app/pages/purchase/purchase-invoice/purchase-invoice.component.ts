@@ -5,19 +5,21 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 import { PurchaseService } from '@/core/service/purchase.service';
 import { MatchRow } from '@/core/interface/purchase.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
@@ -27,14 +29,15 @@ import { SelectOption } from '@/core/interface/select-option.interface';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgClass,
     FormsModule,
     TranslatePipe,
     ToastModule,
-    ButtonModule,
     SelectModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonStatsComponent,
+    CommonExportComponent,
   ],
   templateUrl: './purchase-invoice.component.html',
   styleUrl: './purchase-invoice.component.scss',
@@ -44,6 +47,14 @@ export class PurchaseInvoiceComponent {
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
   private readonly location = inject(Location);
+  private readonly layoutService = inject(LayoutService);
+
+  /** Export-bar actions for the match list card. */
+  readonly buttons = [ExportAction.POST_PAYABLE];
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   readonly poOptions: SelectOption<number>[] = this.service
     .getMatchablePOs()
@@ -123,6 +134,12 @@ export class PurchaseInvoiceComponent {
 
   onPoChange(id: number | null): void {
     this.selectedPoId.set(id);
+  }
+
+  onExport(action: string): void {
+    if (action === ExportAction.POST_PAYABLE) {
+      this.postPayable();
+    }
   }
 
   postPayable(): void {

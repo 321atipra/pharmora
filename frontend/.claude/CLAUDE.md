@@ -227,22 +227,21 @@ The card anatomy the component renders (reference only — feature code must not
 
 ---
 
-### 4.2 Section Header
+### 4.2 Section Header (form / detail pages only)
 
-**Always place `.request-header` OUTSIDE and BEFORE the `.card` div — never inside it.**
+**List pages do NOT use `.request-header`** — the list standard is the rounded-card wrapper (§4.5): the page title lives in the export bar's `[title]`/`[count]`, and page action buttons are `ExportAction` ids in `[buttons]`. Flag any `.request-header` on a list page (CSS-05).
+
+On **form / detail** pages `.request-header accent` is still the standard section header. There, **always place it OUTSIDE and BEFORE the `.card` div — never inside it.**
 The `.card` has `padding: 2rem` on all sides; putting the header inside indents it and merges two shadows incorrectly.
 
 ```html
-<!-- ✅ correct — header is a sibling BEFORE the card -->
+<!-- ✅ correct (form/detail page) — header is a sibling BEFORE the card -->
 <div class="request-header accent mb-3">
-  <i class="pi pi-list"></i>
+  <i class="pi pi-plus-circle"></i>
   Section Title
-  <div class="request-action">
-    <p-button label="Add New" icon="pi pi-plus" />
-  </div>
 </div>
 <div class="card mb-3">
-  <!-- table or content here -->
+  <!-- form content here -->
 </div>
 
 <!-- ❌ violation — header nested inside card -->
@@ -338,30 +337,41 @@ confirmDelete(id: number) {
 
 ---
 
-### 4.5 Export Buttons
+### 4.5 Export / Action Bar + the List-Page Card
 
-Use the shared, config-driven **`<app-common-export>`** component (`ExportButton[]` from `core/interface/common-export-config.ts`). It renders the `.icon-btn` export row inside a `.export-card`. Place it **above the list table** (after the section header). Never hand-roll the `.icon-btn` buttons in a feature template (ARCH-06).
+Use the shared, config-driven **`<app-common-export>`** component (`ExportButton[]` from `core/interface/common-export-config.ts`). It renders the `.icon-btn` button row. Never hand-roll the `.icon-btn` buttons in a feature template (ARCH-06).
 
-`[buttons]` takes an **array of ids** (`ExportAction`), each resolved to its label/icon/colour from `EXPORT_BUTTON_MAP`. Optionally pass `[title]` (an i18n key) + `[count]` to render a `"<Title> · <count>"` header on the LEFT of the bar — this fills the empty top-left above the table and gives every list its titled header. `NEW` (Add New) is just another id in the array.
+**List-page layout (CSS-05):** the export bar and the table sit together inside ONE rounded-card wrapper — no `.request-header`, no `<div class="card">`:
 
 ```html
-<!-- default Excel / PDF / CSV -->
-<app-common-export [buttons]="buttons" (action)="onExport($event)" />
-
-<!-- with the titled header + Add New (medicine-list reference) -->
-<app-common-export
-  [buttons]="buttons"
-  [title]="'app.title.medicine.catalog'"
-  [count]="medicines().length"
-  (action)="onExport($event)" />
+<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+  <app-common-export
+    [buttons]="buttons"
+    (action)="onExport($event)"
+    [title]="'app.title.medicine.catalog'"
+    [count]="medicines().length"
+  />
+  <app-common-table [data]="medicines()" [totalRecords]="medicines().length"
+    [config]="LIST_CONFIG" (actionClick)="handleAction($event)"></app-common-table>
+</div>
 ```
+
+`[buttons]` takes an **array of ids** (`ExportAction`), each resolved to its label/icon/colour from `EXPORT_BUTTON_MAP`. Optionally pass `[title]` (an i18n key) + `[count]` to render a `"<Title> · <count>"` header on the LEFT of the bar — this replaces the old section header and gives every list its titled header.
+
+**Page-level actions live in this bar too** — not in a header `<p-button>` row. `NEW` (Add New) is just another id; workflow actions have their own ids (`LEDGER`, `GRN`, `THREE_WAY_MATCH`, `NEW_PO`, `MARK_ALL_READ` — see supplier-list, purchase-list, alert-center). Need a new page action? Add an id + entry to `export.constant.ts` (label i18n key, `fa-solid` icon, colour: green `#166534` for create-type, muted slate `#64748b` for secondary) and route it in `onExport`.
+
 ```typescript
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { ExportAction } from '@/core/constrains/export.constant';
-// @Component imports: [CommonExportComponent]
+import { LayoutService } from '@/layout/service/layout.service';
+import { NgClass } from '@angular/common';
+// @Component imports: [CommonExportComponent, NgClass]
+private readonly layoutService = inject(LayoutService);
+get isMobile(): boolean { return this.layoutService.isMobile(); }
+
 readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV, ExportAction.NEW];
 
-// (action) emits the clicked id — route NEW to your create page, others to a toast
+// (action) emits the clicked id — route page actions, toast for real exports
 onExport(action: string): void {
   if (action === ExportAction.NEW) { this.addMedicine(); return; }
   this.messageService.add({
@@ -372,9 +382,9 @@ onExport(action: string): void {
 }
 ```
 
-**Config** (`core/constrains/export.constant.ts`): `ExportAction` ids (`EXCEL`/`PDF`/`CSV`/`NEW`) · `EXPORT_COLORS` (change a colour once here, applies everywhere) · `EXPORT_BUTTON_MAP` (id → `ExportButton`) · `DEFAULT_EXPORT_IDS`. `ExportButton = { id, label, icon, color }`.
-**Inputs/outputs:** `[buttons]` id array (default `DEFAULT_EXPORT_IDS`) · `[title]` i18n key + `[count]` render the optional left header · `(action)` emits the clicked id (including `NEW`).
-**Color reference:** Excel `#166534` · PDF `#b91c1c` · CSV `#14b8a6` · New `#166534` (from `EXPORT_COLORS`).
+**Config** (`core/constrains/export.constant.ts`): `ExportAction` ids (`EXCEL`/`PDF`/`CSV`/`NEW`/`LEDGER`/`NEW_PO`/`GRN`/`THREE_WAY_MATCH`/`MARK_ALL_READ`) · `EXPORT_COLORS` (change a colour once here, applies everywhere) · `EXPORT_BUTTON_MAP` (id → `ExportButton`) · `DEFAULT_EXPORT_IDS` (Excel/PDF/CSV). `ExportButton = { id, label, icon, color }`.
+**Inputs/outputs:** `[buttons]` id array (default `DEFAULT_EXPORT_IDS`) · `[title]` i18n key + `[count]` render the optional left header · `(action)` emits the clicked id (including page-action ids).
+**Color reference:** Excel `#166534` · PDF `#b91c1c` · CSV `#14b8a6` · New/New PO `#166534` · secondary actions `#64748b` (from `EXPORT_COLORS`).
 > `.icon-btn` is a global class (`tailwind.css` `@layer components`); the component owns the markup — pages just pass config.
 
 ---
@@ -383,7 +393,7 @@ onExport(action: string): void {
 
 Every list screen's filter section (the `.request-header accent` "Filters" bar + the `grid formgrid` field card + Reset/Search) is the shared **`<app-common-filters>`** component (config-driven; `FilterField[]` from `core/interface/common-filter-config.ts`). Never hand-roll it (ARCH-06).
 
-The filter bar is a **collapsible accordion**: the "Filters" header (a `<button>`) toggles the field grid open/closed (chevron + active-count badge). Export buttons are **not** part of this component — use `<app-common-export>` (see §4.5), placed above the table:
+The filter bar is a **collapsible accordion**: the "Filters" header (a `<button>`) toggles the field grid open/closed (chevron + active-count badge). Export buttons are **not** part of this component — they live in the rounded list card below it (see §4.5):
 
 ```html
 <app-common-filters
@@ -391,10 +401,12 @@ The filter bar is a **collapsible accordion**: the "Filters" header (a `<button>
   (search)="search()" (reset)="reset()">
 </app-common-filters>
 
-<!-- section header, then export row + table -->
-<div class="request-header accent mb-3">…title…</div>
-<app-common-export (action)="onExport($event)" />
-<div class="card"><app-common-table … /></div>
+<!-- rounded list card: export/action bar + table (no section header — CSS-05) -->
+<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+  <app-common-export [buttons]="buttons" (action)="onExport($event)"
+    [title]="'app.title.…'" [count]="rows().length" />
+  <app-common-table … />
+</div>
 ```
 ```typescript
 filters: Record<string, unknown> = { searchName: '', selectedStatus: null };
@@ -407,7 +419,7 @@ readonly FILTER_FIELDS: FilterField[] = [
 - Declare option arrays **before** `FILTER_FIELDS` (class fields initialise in order, so `this.statusOptions` must exist first).
 - `search()` reads `this.filters['key']`; `reset()` just re-runs your refresh (the bar clears `filters` via two-way binding first).
 - `placeholder` is **required** on every field. `select` fields render via `app-wrap-select` (always filterable + `showClear`); the placeholder is the empty-state text (e.g. `app.placeholder.status` → "Select Status").
-- Export buttons are a separate `<app-common-export>` (see §4.5) placed above the table — **not** inside the filter component.
+- Export buttons are a separate `<app-common-export>` (see §4.5) inside the rounded list card — **not** inside the filter component.
 - Optional inputs: `[startCollapsed]="true"` (start collapsed) · `[gap]` / `[collapsedGap]` (CSS length for the header→fields spacing when open/closed; defaults `0.5rem` / `1rem`).
 
 ---
@@ -474,29 +486,25 @@ TopBar (64px, fixed, white)
         └── Your page component
 ```
 
-### Typical Page Template
+### Typical List Page Template
 ```html
-<!-- Filter row -->
-<div class="grid mb-3">
-  <div class="col-12 md:col-4 field">
-    <label>Filter</label>
-    <p-select ... class="w-full" />
-  </div>
-</div>
+<p-toast />
 
-<!-- Section header + actions -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-list"></i> Page Title
-  <div class="request-action">
-    <p-button label="Add" icon="pi pi-plus" (onClick)="openForm()" />
-  </div>
-</div>
+<app-breadcrumbs [title]="'app.title.…' | translate" [subtitle]="'app.title.….subtitle' | translate" />
 
-<!-- Data table -->
-<div class="card">
-  <p-table [value]="items" class="secondary-table" [scrollable]="true">
-    ...
-  </p-table>
+<!-- Optional KPI cards (shared, config-driven — §4.1) -->
+<app-common-stats [stats]="stats()" />
+
+<!-- Filter bar (shared, collapsible — §4.6) -->
+<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters"
+  (search)="search()" (reset)="reset()"></app-common-filters>
+
+<!-- Rounded list card: export/action bar + table (no section header — §4.5) -->
+<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+  <app-common-export [buttons]="buttons" (action)="onExport($event)"
+    [title]="'app.title.…'" [count]="rows().length" />
+  <app-common-table [data]="rows()" [totalRecords]="rows().length"
+    [config]="LIST_CONFIG" (actionClick)="handleAction($event)"></app-common-table>
 </div>
 ```
 
@@ -655,14 +663,11 @@ import { AccordionModule } from 'primeng/accordion';
 
 ---
 
-## 14. Auto-Formatter (Prettier)
+## 14. Formatting (IDE-driven — no Prettier)
 
-A `PostToolUse` hook in `.claude/settings.json` runs Prettier automatically after every Write or Edit on `.html`, `.ts`, `.scss`, and `.json` files. No manual action needed.
+**Formatting is IDE-driven — there is nothing to run.** Every file is formatted on save by VSCode's built-in **Language Features** formatters (configured per-language in `.vscode/settings.json`): HTML → `vscode.html-language-features`, SCSS/CSS → `vscode.css-language-features`, JSON/JSONC → `vscode.json-language-features`, TS/JS → `vscode.typescript-language-features`.
 
-**Prettier version:** 3.8.4 (in `devDependencies`)
-**Config:** No `.prettierrc` — Prettier uses defaults. Angular HTML attributes are broken onto separate lines (one per line). Add `.prettierrc` to the project root to customise `printWidth`, `singleQuote`, `htmlWhitespaceSensitivity`, etc.
-
-To review or disable the hook: open `/hooks` in Claude Code.
+**Prettier is not used.** There is no `prettier --check`/`--write` step and no PostToolUse formatting hook — do not run Prettier or re-introduce such a hook. HTML format-on-save is disabled and `html.format.preserveNewLines: true` keeps the multi-line element layout (HTML-01) intact; write template markup in that multi-line form directly.
 
 ---
 

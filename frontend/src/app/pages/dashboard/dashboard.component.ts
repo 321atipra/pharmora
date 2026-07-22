@@ -4,20 +4,21 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { DatePickerModule } from 'primeng/datepicker';
 import { ChartModule } from 'primeng/chart';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { StatCard } from '@/core/interface/common-stat-config';
+import { FilterField } from '@/core/interface/common-filter-config';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 import {
   RecentSale,
   NearExpiryItem,
@@ -28,16 +29,15 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
+    NgClass,
     TranslatePipe,
     ToastModule,
-    ButtonModule,
-    SelectModule,
-    DatePickerModule,
     ChartModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonStatsComponent,
+    CommonFiltersComponent,
+    CommonExportComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -45,12 +45,23 @@ import {
 export class DashboardComponent {
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
 
-  // ── Filter row state ──────────────────────────────
-  fromDate: Date | null = null;
-  toDate: Date | null = null;
-  selectedBranch: string | null = null;
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  /** Page-level export actions. */
+  readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV];
+
+  // ── Filter state (shared `app-common-filters` bar) ─
+  filters: Record<string, unknown> = {
+    selectedBranch: null,
+    fromDate: null,
+    toDate: null,
+  };
+
   readonly branchOptions = [
     { label: this.translate.instant('app.label.all.branches'), value: 'all' },
     { label: this.translate.instant('app.label.main.store'), value: 'main' },
@@ -58,6 +69,28 @@ export class DashboardComponent {
     {
       label: this.translate.instant('app.label.highway.outlet'),
       value: 'highway',
+    },
+  ];
+
+  readonly FILTER_FIELDS: FilterField[] = [
+    {
+      key: 'selectedBranch',
+      label: 'app.label.branch',
+      type: 'select',
+      placeholder: 'app.label.all',
+      options: this.branchOptions,
+    },
+    {
+      key: 'fromDate',
+      label: 'app.label.from.date',
+      type: 'date',
+      placeholder: 'app.placeholder.from.date',
+    },
+    {
+      key: 'toDate',
+      label: 'app.label.to.date',
+      type: 'date',
+      placeholder: 'app.placeholder.to.date',
     },
   ];
 
@@ -324,21 +357,11 @@ export class DashboardComponent {
   }
 
   reset(): void {
-    this.fromDate = null;
-    this.toDate = null;
-    this.selectedBranch = null;
+    // the shared filter bar clears `filters` via two-way binding before this fires
     this.notify();
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
-    this.notify();
-  }
-
-  exportCsv(): void {
+  onExport(_action: string): void {
     this.notify();
   }
 

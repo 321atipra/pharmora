@@ -6,20 +6,5 @@
       "Bash(awk -F: '{print $1}')",
       "Bash(grep -rn \"</label$\\\\|</span$\\\\|</div$\\\\|</td$\\\\|</th$\\\\|</li$\\\\|</h[1-6]$\\\\|</p$\" src/app --include=\"*.html\")"
     ]
-  },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"var d='';process.stdin.on('data',function(c){d+=c});process.stdin.on('end',function(){var o=JSON.parse(d);var f=(o.tool_input&&o.tool_input.file_path)||'';if(f&&(/[.](ts|scss|json)$/).test(f)){require('child_process').execSync('npx prettier --write '+JSON.stringify(f),{stdio:'inherit',cwd:'d:/workspace/ptsi/deployment/local/frontend/ptsi-hrms'})}})\" 2>/dev/null || true",
-            "shell": "bash",
-            "statusMessage": "Formatting with Prettier..."
-          }
-        ]
-      }
-    ]
   }
 }

@@ -235,10 +235,28 @@ Any feature template (`src/app/pages/**`) containing `class="common-card"` (typi
 [HIGH] src/app/pages/batch/batch-list/batch-list.component.html:9 — ARCH-06: hand-rolled .common-card grid in feature; use <app-common-stats [stats]="stats()"> (config mode, CLAUDE.md §4.1)
 ```
 
-### Step 8b — Section header placement (CSS-05)
-Scan every `.html` file for `.request-header` that is the first child of a `.card` div. This is a layout violation — the header must sit OUTSIDE and before the card.
+### Step 8b — List-page layout (CSS-05)
 
-Detection: look for the pattern `<div class="card ...">` immediately followed (after whitespace) by `<div class="request-header`.
+**List pages** (feature templates containing `<app-common-table>` at the top level, i.e. not only inside an `<ng-template>`) must use the rounded-card layout — export bar + table inside ONE wrapper, no section header:
+
+```html
+<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [title]="…" [count]="…" />
+  <app-common-table … />
+</div>
+```
+
+Flag on a list page:
+1. Any `.request-header` — the section header was removed from the list standard; its title lives in the export bar's `[title]`/`[count]`, its action `<p-button>`s become `ExportAction` ids in `[buttons]` routed by `onExport(action)` (see CLAUDE.md §4.5).
+2. `<div class="card">` wrapping `<app-common-table>` — replace with the `[ngClass]` rounded wrapper above (TS needs `NgClass` + a `LayoutService`-backed `get isMobile()`).
+3. An `<app-common-export>` that is NOT inside the rounded wrapper.
+
+```
+[HIGH] src/app/pages/staff/staff-list/staff-list.component.html:17 — CSS-05: .request-header on a list page; fold title/actions into <app-common-export> and use the rounded-card wrapper (CLAUDE.md §4.5)
+[HIGH] src/app/pages/staff/staff-list/staff-list.component.html:42 — CSS-05: <div class="card"> around app-common-table; use the [ngClass] border-round-xl wrapper
+```
+
+**Form / detail pages** still use `.request-header accent` — there, scan for `.request-header` that is the first child of a `.card` div (the header must sit OUTSIDE and before the card):
 
 ```
 [HIGH] src/app/pages/reports/reports-mis.html:42 — CSS-05: .request-header is inside .card; move it before the card div (header must be a sibling, not a child)
@@ -316,27 +334,13 @@ Detection: look for routes at the same nesting depth where route A's `path` is a
 
 ---
 
-## Step 11 — Prettier Formatting (FORMAT-01)
+## Step 11 — Formatting (FORMAT-01)
 
-Run Prettier in check mode on `.ts`, `.scss`, and `.json` files only. **HTML is excluded** — HTML formatting is governed by HTML-01 (multi-line element rule), not Prettier.
+**Formatting is IDE-driven — there is nothing to run here.** Every file is formatted on save by VSCode's built-in **Language Features** formatters (configured per-language in `.vscode/settings.json`): HTML → `vscode.html-language-features`, SCSS/CSS → `vscode.css-language-features`, JSON/JSONC → `vscode.json-language-features`, TS/JS → `vscode.typescript-language-features`. **Prettier is not used** and there is **no `prettier --check`** step.
 
-```bash
-npx prettier --check "<scope-glob>"
-```
+Because the built-in formatters have no CLI, FORMAT-01 is **not audited by this command** — do not emit FORMAT-01 findings. The only formatting-related rule that IS audited is **HTML-01** (multi-line elements) in Step 12 below.
 
-For example:
-- Full audit: `npx prettier --check "src/**/*.{ts,scss,json}"`
-- Feature folder: `npx prettier --check "src/app/pages/leave-management/**/*.{ts,scss,json}"`
-- Single file: `npx prettier --check "src/app/pages/leave-management/leave-list.component.ts"`
-
-Any file Prettier reports as needing reformatting → flag as **[LOW] FORMAT-01**.
-
-```
-[LOW] src/app/pages/leave-management/leave-list.component.ts — FORMAT-01: file needs Prettier formatting (run ng-fix to auto-fix)
-```
-
-> **Note:** The PostToolUse hook auto-formats `.ts`/`.scss`/`.json` whenever Claude writes or edits them.
-> HTML files are intentionally excluded from Prettier — use HTML-01 to audit HTML element formatting.
+> **Note:** There is no PostToolUse Prettier hook — it has been removed. Do not re-introduce a Prettier check/format step. HTML layout (open tag / content / close tag on separate lines) is preserved by `html.format.preserveNewLines: true` and audited via HTML-01.
 
 ---
 

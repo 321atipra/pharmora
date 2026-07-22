@@ -40,8 +40,8 @@ Accepted forms:
 10. `TMPL-02` — Move method calls from bindings to component properties
 11. `FORM-03` — Add `markAllAsTouched()` guard to submit handlers
 12. `FORM-09` — Add `class="w-full"` to all form controls missing it (append, never replace)
-13. `FORMAT-01` — Run Prettier on all `.html`, `.ts`, `.scss`, `.json` files in scope
-13. `ARCH-01` — File too large (requires extraction — do last or prompt for guidance)
+13. `FORMAT-01` — **Not a finding.** Formatting is IDE-driven (VSCode format-on-save per `.vscode/settings.json`); Prettier is not used — never run `prettier --write`
+14. `ARCH-01` — File too large (requires extraction — do last or prompt for guidance)
 
 ---
 
@@ -167,29 +167,11 @@ onSubmit(): void {
 
 ---
 
-## FORMAT-01 — Prettier Auto-Format
+## FORMAT-01 — Formatting (IDE-driven, nothing to run)
 
-Run Prettier on `.ts`, `.scss`, and `.json` files only. **HTML is excluded** — HTML formatting is governed by the multi-line element rule (HTML-01), not Prettier.
+**Formatting is IDE-driven — there is nothing to run and nothing to fix here.** Every file is formatted on save by VSCode's built-in **Language Features** formatters (configured per-language in `.vscode/settings.json`): HTML → `vscode.html-language-features`, SCSS/CSS → `vscode.css-language-features`, JSON/JSONC → `vscode.json-language-features`, TS/JS → `vscode.typescript-language-features`. **Prettier is not used** — never run `npx prettier --write`, and do not re-introduce a Prettier hook or check step. FORMAT-01 is not audited by `/ng-analyze`, so there are no FORMAT-01 findings to fix.
 
-**Single file:**
-```bash
-npx prettier --write "src/app/pages/leave-management/leave-list.component.ts"
-```
-
-**Feature folder:**
-```bash
-npx prettier --write "src/app/pages/leave-management/**/*.{ts,scss,json}"
-```
-
-**Full src:**
-```bash
-npx prettier --write "src/**/*.{ts,scss,json}"
-```
-
-This is always safe to auto-apply — Prettier only changes whitespace/formatting, never logic.
-
-> **Note:** The PostToolUse hook already runs Prettier automatically on `.ts`/`.scss`/`.json` files
-> Claude writes or edits. HTML files are intentionally excluded to preserve the multi-line element standard.
+HTML element structure is governed by the multi-line element rule (HTML-01) below.
 
 ---
 
@@ -221,7 +203,7 @@ Every block element must have its opening tag, content, and closing tag on separ
 
 **Exceptions:** Self-closing elements (`<input />`, `<img />`, `<br />`) stay single-line.
 
-> HTML files are **excluded from Prettier** so this formatting is never auto-reverted.
+> HTML format-on-save is disabled in `.vscode/settings.json` so this multi-line formatting is never auto-reverted.
 
 ---
 
@@ -279,8 +261,26 @@ When an `.html` file exceeds 1000 lines:
 **Requires review.** When a feature template hand-rolls the filter section — a `request-header accent` "Filters" bar and/or a `grid formgrid` field card with Reset/Search — replace it with the shared component (CLAUDE.md §4.6):
 
 1. In the `.ts`: add a `filters: Record<string, unknown>` model (keys = the old filter vars, `''` for text / `null` for select+date), a `readonly FILTER_FIELDS: FilterField[]` (one entry per control: `text` / `select` with `options` / `date`), and rewrite the filter logic + `search()`/`reset()` to read `this.filters['key']`. Declare option arrays **above** `FILTER_FIELDS`.
-2. In the `.html`: replace the whole filter block with `<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()"></app-common-filters>`. Export buttons are a **separate** `<app-common-export [buttons] (action)="onExport($event)">` placed above the table (NOT projected into the filter) — see CLAUDE.md §4.5.
+2. In the `.html`: replace the whole filter block with `<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()"></app-common-filters>`. Export buttons are a **separate** `<app-common-export [buttons] (action)="onExport($event)">` inside the list card wrapper (NOT projected into the filter) — see CLAUDE.md §4.5.
 3. Imports: add `CommonFiltersComponent` + `FilterField`; drop `FormsModule`/`InputTextModule`/`SelectModule`/datepicker imports that are now unreferenced.
+
+Present the diff, then apply on confirmation.
+
+---
+
+## CSS-05 — List-page layout → rounded-card wrapper
+
+**Requires review.** When a **list page** still uses the old layout — a `.request-header accent` section header (optionally with action `<p-button>`s) + a bare `<app-common-export>` + `<div class="card">` around `<app-common-table>` — convert it to the rounded-card standard (reference: `supplier-list`, `category-manager`):
+
+1. In the `.html`: DELETE the `.request-header` block; replace the export + `<div class="card">` region with ONE wrapper:
+   ```html
+   <div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+     <app-common-export [buttons]="buttons" (action)="onExport($event)" [title]="'app.title.…'" [count]="rows().length" />
+     <app-common-table … />
+   </div>
+   ```
+2. Header action buttons fold into the export bar: each `<p-button>` becomes an `ExportAction` id in the `buttons` array (`NEW` for Add-New; `LEDGER`/`GRN`/`THREE_WAY_MATCH`/`NEW_PO`/`MARK_ALL_READ` for workflow actions — add a new id to `core/constrains/export.constant.ts` if none fits), routed in `onExport(action: string)` with the toast fallback for real exports.
+3. In the `.ts`: add `NgClass` (import + `imports[]`), `LayoutService` + `get isMobile()`, the `buttons` array, and the `onExport(action)` routing. Import `ExportAction`.
 
 Present the diff, then apply on confirmation.
 
@@ -526,7 +526,6 @@ Steps: rename key in `label.json` (and `hi/label.json`), update all references.
 - I18N-06 (rename `medico-hrms.*` keys → `app.<type>.*` format; fix camelCase segments)
 - I18N-05 (move keys to the correct type file when key prefix doesn't match filename)
 - ARCH-06 **stat cards only** (hand-rolled `.common-card` grid → `<app-common-stats [stats]="stats()">`; a faithful 1:1 refactor — see the ARCH-06 stat-cards section above)
-- FORMAT-01 (Prettier formatting — run `npx prettier --write` on each flagged file)
 
 **Requires manual review — report but do NOT auto-change:**
 - NAV-05 (hand-rolled breadcrumb — show diff, confirm before replacing)

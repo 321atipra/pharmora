@@ -28,7 +28,7 @@ Examples:
 
 ## type: list
 
-Scaffold a list page with the shared `<app-common-filters>` accordion filter bar, a section header, an `<app-common-export>` row (Excel/PDF/CSV + optional Add New), and an `<app-common-table>` data table.
+Scaffold a list page with the shared `<app-common-filters>` accordion filter bar and the rounded-card wrapper containing the `<app-common-export>` action bar (Excel/PDF/CSV/New) + `<app-common-table>` data table. No `.request-header` on list pages — the title lives in the export bar's `[title]`/`[count]`, and page actions are `ExportAction` ids.
 
 **`pages/{fileName}/{fileName}-list.component.ts`:**
 ```typescript
@@ -45,7 +45,11 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { FilterField } from '@/core/interface/common-filter-config';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 import { {featureName}Service } from '@/core/service/{fileName}.service';
 import { {featureName} } from '@/core/interface/{fileName}.interface';
 
@@ -53,7 +57,7 @@ import { {featureName} } from '@/core/interface/{fileName}.interface';
   selector: 'app-{fileName}-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, ReactiveFormsModule, TableModule, ButtonModule, TagModule, ToastModule, TranslateModule, CommonFiltersComponent],
+  imports: [NgClass, ReactiveFormsModule, TableModule, ButtonModule, TagModule, ToastModule, TranslateModule, CommonFiltersComponent, CommonExportComponent, CommonTableComponent],
   templateUrl: './{fileName}-list.component.html',
   styleUrl: './{fileName}-list.component.scss'
 })
@@ -62,6 +66,14 @@ export class {featureName}ListComponent implements OnInit {
   private readonly router        = inject(Router);
   private readonly dialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  /** Export/action bar ids — page actions (NEW etc.) are just more ids here. */
+  readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV, ExportAction.NEW];
 
   items: {featureName}[] = [];
 
@@ -118,12 +130,12 @@ export class {featureName}ListComponent implements OnInit {
     );
   }
 
-  exportExcel(): void {
-    this.messageService.add({ severity: 'info', summary: 'Excel Export', detail: 'Export will be available once connected to the backend.' });
-  }
-
-  exportPdf(): void {
-    this.messageService.add({ severity: 'info', summary: 'PDF Export', detail: 'Export will be available once connected to the backend.' });
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.navigateToCreate();
+      return;
+    }
+    this.messageService.add({ severity: 'info', summary: 'Export', detail: 'Export will be available once connected to the backend.' });
   }
 
   trackById(_: number, item: { id: number }): number { return item.id; }
@@ -143,24 +155,20 @@ export class {featureName}ListComponent implements OnInit {
   (reset)="reset()"
 ></app-common-filters>
 
-<!-- Section header -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-list"></i>
-  {{ 'app.title.{feature}' | translate }}
-</div>
+<!-- List card: export/action bar + table in ONE rounded wrapper (CSS-05).
+     No .request-header on list pages — title/count live in the export bar. -->
+<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+  <app-common-export
+    [buttons]="buttons"
+    (action)="onExport($event)"
+    [title]="'app.title.{feature}'"
+    [count]="items.length"
+  />
 
-<!-- Export row above the table (shared; ARCH-06). Add New sits on the left. -->
-<app-common-export
-  [addNewLabel]="'app.label.new.button'"
-  (addNew)="navigateToCreate()"
-  (action)="onExport($event)"
-/>
-
-<!-- Data table (shared, config-driven; ARCH-06 — never a raw <p-table>) -->
-<div class="card">
+  <!-- Data table (shared, config-driven; ARCH-06 — never a raw <p-table>) -->
   <app-common-table
-    [data]="items()"
-    [totalRecords]="items().length"
+    [data]="items"
+    [totalRecords]="items.length"
     [config]="LIST_CONFIG"
     (actionClick)="handleAction($event)"
   ></app-common-table>
@@ -168,9 +176,10 @@ export class {featureName}ListComponent implements OnInit {
 ```
 
 > TS bits this HTML needs (see CLAUDE.md §4.3 / §4.5 / §4.6):
-> `items = signal<T[]>([])`; `readonly LIST_CONFIG: CommonTableConfig = { … desktopColumns, tagColumns, actions: [EDIT, DELETE] }`;
-> `handleAction(e)` routes `e.action` (`ActionConstant.EDIT`/`.DELETE`); `onExport(action)`; `filters` + `FILTER_FIELDS`.
-> Imports: `CommonFiltersComponent`, `CommonExportComponent`, `CommonTableComponent`.
+> `items`; `readonly LIST_CONFIG: CommonTableConfig = { … desktopColumns, tagColumns, actions: [EDIT, DELETE] }`;
+> `handleAction(e)` routes `e.action` (`ActionConstant.EDIT`/`.DELETE`); `buttons` (`ExportAction[]` ids) + `onExport(action)` routing `NEW` → create page; `get isMobile()` via `LayoutService`; `filters` + `FILTER_FIELDS`.
+> Imports: `NgClass`, `CommonFiltersComponent`, `CommonExportComponent`, `CommonTableComponent`.
+> Page-level actions beyond Add-New (Ledger, GRN, …) are more `ExportAction` ids — extend `core/constrains/export.constant.ts` if a needed id doesn't exist.
 
 **`pages/{fileName}/{fileName}-list.component.scss`:** (empty — use utility classes)
 

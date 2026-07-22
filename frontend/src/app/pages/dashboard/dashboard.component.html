@@ -5,133 +5,27 @@
   [subtitle]="'app.label.subtitle' | translate"
 />
 
-<!-- Filter + export row -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-sliders-h"></i>
-  {{ "app.label.date.range" | translate }}
-  <div class="request-action flex align-items-center gap-2 flex-wrap">
-    <button
-      type="button"
-      class="icon-btn"
-      style="background: #166534; border-color: #166534"
-      (click)="exportExcel()"
-    >
-      <span class="icon-btn__icon-wrapper">
-        <i
-          class="fa-solid fa-file-excel icon-btn__icon-wrapper__icon"
-          style="color: #166534"
-        ></i>
-      </span>
-      <span class="icon-btn__text">
-        {{ "app.label.excel" | translate }}
-      </span>
-    </button>
-    <button
-      type="button"
-      class="icon-btn"
-      style="background: #b91c1c; border-color: #b91c1c"
-      (click)="exportPdf()"
-    >
-      <span class="icon-btn__icon-wrapper">
-        <i
-          class="fa-solid fa-file-pdf icon-btn__icon-wrapper__icon"
-          style="color: #b91c1c"
-        ></i>
-      </span>
-      <span class="icon-btn__text">
-        {{ "app.label.pdf" | translate }}
-      </span>
-    </button>
-    <button
-      type="button"
-      class="icon-btn"
-      style="background: #2563eb; border-color: #2563eb"
-      (click)="exportCsv()"
-    >
-      <span class="icon-btn__icon-wrapper">
-        <i
-          class="fa-solid fa-download icon-btn__icon-wrapper__icon"
-          style="color: #2563eb"
-        ></i>
-      </span>
-      <span class="icon-btn__text">
-        {{ "app.label.csv" | translate }}
-      </span>
-    </button>
-  </div>
-</div>
+<!-- Filter bar (shared, collapsible) -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+></app-common-filters>
 
-<div class="card mb-4">
-  <div class="grid formgrid align-items-end">
-    <div class="col-12 md:col-3 field mb-0">
-      <label for="branch">
-        {{ "app.label.branch" | translate }}
-      </label>
-      <p-select
-        inputId="branch"
-        [options]="branchOptions"
-        [(ngModel)]="selectedBranch"
-        optionLabel="label"
-        optionValue="value"
-        [showClear]="true"
-        class="w-full"
-        [placeholder]="'app.label.all' | translate"
-      />
-    </div>
-    <div class="col-12 md:col-3 field mb-0">
-      <label for="fromDate">
-        {{ "app.label.from.date" | translate }}
-      </label>
-      <p-datepicker
-        inputId="fromDate"
-        [(ngModel)]="fromDate"
-        dateFormat="dd/mm/yy"
-        [showIcon]="true"
-        styleClass="w-full"
-        class="w-full"
-      />
-    </div>
-    <div class="col-12 md:col-3 field mb-0">
-      <label for="toDate">
-        {{ "app.label.to.date" | translate }}
-      </label>
-      <p-datepicker
-        inputId="toDate"
-        [(ngModel)]="toDate"
-        dateFormat="dd/mm/yy"
-        [showIcon]="true"
-        styleClass="w-full"
-        class="w-full"
-      />
-    </div>
-    <div class="col-12 md:col-3 field mb-0 flex gap-2 align-items-end">
-      <p-button
-        [label]="'app.label.reset' | translate"
-        icon="pi pi-refresh"
-        severity="secondary"
-        [outlined]="true"
-        (onClick)="reset()"
-      />
-      <p-button
-        [label]="'app.label.search' | translate"
-        icon="pi pi-search"
-        (onClick)="search()"
-      />
-    </div>
-  </div>
-</div>
+<!-- Page-level export bar -->
+<app-common-export [buttons]="buttons" (action)="onExport($event)" />
 
 <!-- Summary KPI cards (shared, config-driven) -->
 <app-common-stats [stats]="stats()" [colClass]="'col-12 md:col-6 lg:col-3'" />
 
 <!-- Charts -->
-<div class="grid mb-4">
+<div class="grid mb-2">
   <div class="col-12 lg:col-7">
-    <div class="request-header accent mb-3">
-      <i class="pi pi-chart-line"></i>
-      {{ "app.title.sales.trend" | translate }}
-    </div>
-    <div class="card">
+    <div
+      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+    >
+      <app-common-export [buttons]="[]" [title]="'app.title.sales.trend'" />
       <p-chart
         type="line"
         [data]="salesTrendData"
@@ -141,11 +35,10 @@
     </div>
   </div>
   <div class="col-12 lg:col-5">
-    <div class="request-header accent mb-3">
-      <i class="pi pi-chart-pie"></i>
-      {{ "app.title.category.sales" | translate }}
-    </div>
-    <div class="card">
+    <div
+      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+    >
+      <app-common-export [buttons]="[]" [title]="'app.title.category.sales'" />
       <p-chart
         type="doughnut"
         [data]="categorySalesData"
@@ -159,11 +52,14 @@
 <!-- Tables -->
 <div class="grid">
   <div class="col-12 lg:col-7">
-    <div class="request-header accent mb-3">
-      <i class="pi pi-shopping-cart"></i>
-      {{ "app.title.recent.sales" | translate }}
-    </div>
-    <div class="card">
+    <div
+      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+    >
+      <app-common-export
+        [buttons]="[]"
+        [title]="'app.title.recent.sales'"
+        [count]="recentSales().length"
+      />
       <app-common-table
         [data]="recentSales()"
         [totalRecords]="recentSales().length"
@@ -173,11 +69,14 @@
   </div>
 
   <div class="col-12 lg:col-5">
-    <div class="request-header accent mb-3">
-      <i class="pi pi-hourglass"></i>
-      {{ "app.label.near.expiry" | translate }}
-    </div>
-    <div class="card">
+    <div
+      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+    >
+      <app-common-export
+        [buttons]="[]"
+        [title]="'app.label.near.expiry'"
+        [count]="nearExpiry().length"
+      />
       <app-common-table
         [data]="nearExpiry()"
         [totalRecords]="nearExpiry().length"

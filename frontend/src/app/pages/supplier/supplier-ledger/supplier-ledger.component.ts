@@ -6,20 +6,22 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { DatePipe, Location } from '@angular/common';
+import { DatePipe, Location, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 import { SupplierService } from '@/core/service/supplier.service';
 import {
   Supplier,
@@ -35,14 +37,15 @@ type LedgerRow = SupplierLedgerEntry & { dateDisplay: string };
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgClass,
     FormsModule,
     TranslatePipe,
     ToastModule,
-    ButtonModule,
     SelectModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonStatsComponent,
+    CommonExportComponent,
   ],
   templateUrl: './supplier-ledger.component.html',
   styleUrl: './supplier-ledger.component.scss',
@@ -53,6 +56,14 @@ export class SupplierLedgerComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  /** Export-bar actions for the ledger list card. */
+  readonly buttons = [ExportAction.EXCEL, ExportAction.PDF];
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   readonly LEDGER_TABLE_CONFIG: CommonTableConfig = {
     tableId: 'supplier-ledger-table',
@@ -154,11 +165,7 @@ export class SupplierLedgerComponent implements OnInit {
     }
   }
 
-  exportExcel(): void {
-    this.notify();
-  }
-
-  exportPdf(): void {
+  onExport(_action: string): void {
     this.notify();
   }
 

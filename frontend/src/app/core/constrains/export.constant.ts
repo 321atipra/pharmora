@@ -11,6 +11,7 @@ export const ExportAction = {
   GRN: 'GRN',
   THREE_WAY_MATCH: 'THREE_WAY_MATCH',
   MARK_ALL_READ: 'MARK_ALL_READ',
+  POST_PAYABLE: 'POST_PAYABLE',
 } as const;
 
 /**
@@ -27,6 +28,7 @@ export const EXPORT_COLORS = {
   GRN: '#64748b', // muted slate (secondary action)
   THREE_WAY_MATCH: '#64748b',
   MARK_ALL_READ: '#64748b',
+  POST_PAYABLE: '#166534', // commit/create-type action (same green as NEW)
 } as const;
 
 /** Default export set — Excel / PDF / CSV (matches the real MEDICO web app). */
@@ -84,6 +86,12 @@ export const EXPORT_BUTTONS: ExportButton[] = [
     label: 'app.label.mark.all.read',
     icon: 'fa-solid fa-circle-check',
     color: EXPORT_COLORS.MARK_ALL_READ,
+  },
+  {
+    id: ExportAction.POST_PAYABLE,
+    label: 'app.label.post.payable',
+    icon: 'fa-solid fa-wallet',
+    color: EXPORT_COLORS.POST_PAYABLE,
   },
 ];
 

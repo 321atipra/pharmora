@@ -56,7 +56,8 @@ Accepted forms:
 
 - [ ] `ARCH-01` Template ≤ 1000 lines
 - [ ] `ARCH-06` No hand-rolled UI that duplicates MEDICO shared patterns — see table in `angular-standards.md`
-- [ ] `ARCH-06` Filter section uses `<app-common-filters [fields] [(value)] (search) (reset)>` — not a hand-rolled `request-header accent` "Filters" + `grid formgrid` card; export buttons are projected into it (CLAUDE.md §4.6)
+- [ ] `ARCH-06` Filter section uses `<app-common-filters [fields] [(value)] (search) (reset)>` — not a hand-rolled `request-header accent` "Filters" + `grid formgrid` card; export buttons are a **separate** `<app-common-export>`, not projected into the filter (CLAUDE.md §4.6)
+- [ ] `CSS-05` List page uses the rounded-card layout: `<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">` wrapping `<app-common-export>` + `<app-common-table>`; NO `.request-header` and NO `<div class="card">` on list pages — page actions are `ExportAction` ids in `[buttons]` routed via `onExport(action)` (CLAUDE.md §4.5)
 - [ ] `ARCH-06` Data tables in feature templates use `<app-common-table>` / `<app-common-edit-table>` (config-driven) — raw `<p-table>` only inside the shared table wrappers
 - [ ] `TMPL-01` Every `@for` has `track`, every `*ngFor` has `trackBy:`
 - [ ] `TMPL-02` No method calls in template bindings (`{{ fn() }}` or `[prop]="fn()"`)
@@ -143,21 +144,9 @@ Accepted forms:
 
 ## Formatting Checklist
 
-### FORMAT-01 — Prettier (TS / SCSS / JSON only)
+### FORMAT-01 — IDE-driven (nothing to run)
 
-HTML is excluded from Prettier — see HTML-01 above for HTML formatting.
-
-```bash
-npx prettier --check "<file>.ts"
-npx prettier --check "<file>.scss"
-npx prettier --check "<file>.json"
-```
-
-- [ ] `FORMAT-01` `.ts` file passes `prettier --check`
-- [ ] `FORMAT-01` `.scss` file passes `prettier --check`
-- [ ] `FORMAT-01` `.json` file passes `prettier --check`
-
-If any file fails: run `npx prettier --write "<file>"` to fix, or use `/ng-fix` with the path.
+**Formatting is IDE-driven — there is nothing to run here.** Every file is formatted on save by VSCode's built-in **Language Features** formatters (configured per-language in `.vscode/settings.json`): HTML → `vscode.html-language-features`, SCSS/CSS → `vscode.css-language-features`, JSON/JSONC → `vscode.json-language-features`, TS/JS → `vscode.typescript-language-features`. **Prettier is not used** and there is **no `prettier --check`** step — FORMAT-01 is not validated. HTML element structure is validated via HTML-01 above.
 
 > **Note:** The PostToolUse hook auto-formats `.ts`/`.scss`/`.json` on every Claude edit.
 
