@@ -8,7 +8,7 @@
 <!-- Section header -->
 <div class="request-header accent mb-3">
   <i class="pi pi-th-large"></i>
-  {{ 'app.title.permission.matrix' | translate }}
+  {{ "app.title.permission.matrix" | translate }}
   <div class="request-action">
     <p-button
       [label]="'app.label.save' | translate"
@@ -28,10 +28,10 @@
     <ng-template pTemplate="header">
       <tr>
         <th>
-          {{ 'app.label.module' | translate }}
+          {{ "app.label.module" | translate }}
         </th>
         <th>
-          {{ 'app.label.screen.action' | translate }}
+          {{ "app.label.screen.action" | translate }}
         </th>
         @for (role of roles; track trackByCode($index, role)) {
           <th class="text-center role-col">
@@ -58,7 +58,7 @@
     <ng-template pTemplate="emptymessage">
       <tr>
         <td [attr.colspan]="roles.length + 2" class="text-center py-4">
-          {{ 'app.label.not.found' | translate }}
+          {{ "app.label.not.found" | translate }}
         </td>
       </tr>
     </ng-template>

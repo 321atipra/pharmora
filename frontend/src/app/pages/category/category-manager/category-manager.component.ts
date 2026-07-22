@@ -28,6 +28,9 @@ import {
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { CategoryScheduleType } from '@/core/constrains/category.constant';
 import { ActionConstant } from '@/core/constrains/action-constant';
+import { NgClass } from '@angular/common';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 /** A category enriched with the display fields + row actions the table renders. */
 type CategoryRow = Category & {
@@ -61,6 +64,7 @@ type MedicineRow = {
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './category-manager.component.html',
   styleUrl: './category-manager.component.scss',
@@ -72,7 +76,14 @@ export class CategoryManagerComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
 
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
   readonly statusOptions: SelectOption[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },
@@ -421,7 +432,15 @@ export class CategoryManagerComponent {
     });
   }
 
-  onExport(): void {
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addCategory();
+      return;
+    }
     this.notify();
   }
 

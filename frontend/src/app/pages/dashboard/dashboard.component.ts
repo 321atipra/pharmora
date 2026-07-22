@@ -15,9 +15,10 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { ChartModule } from 'primeng/chart';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
+import { StatCard } from '@/core/interface/common-stat-config';
 import {
-  StatCard,
   RecentSale,
   NearExpiryItem,
 } from '@/core/interface/dashboard.interface';
@@ -36,6 +37,7 @@ import {
     ChartModule,
     BreadcrumbsComponent,
     CommonTableComponent,
+    CommonStatsComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -64,49 +66,49 @@ export class DashboardComponent {
     {
       variant: 'primary',
       icon: 'fa-solid fa-cash-register',
-      labelKey: 'app.label.todays.sales',
+      label: 'app.label.todays.sales',
       value: '₹ 84,250',
     },
     {
       variant: 'success',
       icon: 'fa-solid fa-indian-rupee-sign',
-      labelKey: 'app.label.collections',
+      label: 'app.label.collections',
       value: '₹ 76,900',
     },
     {
       variant: 'danger',
       icon: 'fa-solid fa-triangle-exclamation',
-      labelKey: 'app.label.low.stock',
+      label: 'app.label.low.stock',
       value: '23',
     },
     {
       variant: 'secondary',
       icon: 'fa-solid fa-hourglass-half',
-      labelKey: 'app.label.near.expiry',
+      label: 'app.label.near.expiry',
       value: '11',
     },
     {
       variant: 'accent',
       icon: 'fa-solid fa-clipboard-check',
-      labelKey: 'app.label.pending.approvals',
+      label: 'app.label.pending.approvals',
       value: '6',
     },
     {
       variant: 'info',
       icon: 'fa-solid fa-hand-holding-dollar',
-      labelKey: 'app.label.outstanding.dues',
+      label: 'app.label.outstanding.dues',
       value: '₹ 1.2L',
     },
     {
       variant: 'premium',
       icon: 'fa-solid fa-pills',
-      labelKey: 'app.label.total.medicines',
+      label: 'app.label.total.medicines',
       value: '4,812',
     },
     {
       variant: 'primary',
       icon: 'fa-solid fa-truck-medical',
-      labelKey: 'app.label.suppliers',
+      label: 'app.label.suppliers',
       value: '58',
     },
   ]);

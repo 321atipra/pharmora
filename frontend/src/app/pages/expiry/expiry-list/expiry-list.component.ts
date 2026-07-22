@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -13,6 +13,8 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { StatCard } from '@/core/interface/common-stat-config';
 import { ExportAction } from '@/core/constrains/export.constant';
 import { FilterField } from '@/core/interface/common-filter-config';
 import {
@@ -25,6 +27,7 @@ import { BatchService, NEAR_EXPIRY_DAYS } from '@/core/service/batch.service';
 import { Batch, BatchStatus } from '@/core/interface/batch.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { BatchStatusEnum } from '@/core/constrains/batch.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 type ExpiryBucket = 'Near Expiry' | 'Expired' | 'Blocked';
 
@@ -40,13 +43,14 @@ type ExpiryRow = Batch & {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DecimalPipe,
     TranslatePipe,
     ToastModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    CommonStatsComponent,
+    NgClass,
   ],
   templateUrl: './expiry-list.component.html',
   styleUrl: './expiry-list.component.scss',
@@ -56,7 +60,12 @@ export class ExpiryListComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   readonly nearExpiryDays = NEAR_EXPIRY_DAYS;
 
@@ -217,6 +226,35 @@ export class ExpiryListComponent {
       this.service.getAll().filter((b) => b.status === BatchStatusEnum.EXPIRED)
         .length,
   );
+
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.near.expiry.value',
+      value: this.nearExpiryValue(),
+      icon: 'pi pi-clock',
+      variant: 'accent',
+      currency: true,
+    },
+    {
+      label: 'app.label.expired.value',
+      value: this.expiredValue(),
+      icon: 'pi pi-ban',
+      variant: 'danger',
+      currency: true,
+    },
+    {
+      label: 'app.label.near.expiry.count',
+      value: this.nearExpiryCount(),
+      icon: 'pi pi-clock',
+      variant: 'accent',
+    },
+    {
+      label: 'app.label.expired.count',
+      value: this.expiredCount(),
+      icon: 'pi pi-times-circle',
+      variant: 'premium',
+    },
+  ]);
 
   // ── Actions ───────────────────────────────────────────
   confirmBlock(row: Batch): void {

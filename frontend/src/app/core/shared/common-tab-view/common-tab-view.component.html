@@ -1,15 +1,15 @@
 @if (isMobile) {
 <div>
     <div class="page-wrapper" [class.dimmed]="isPopoverOpen">
-        <div class="common-card mb-2 shadow-2" [ngClass]="activeTab?.background">
-            <div class="icon bg-white" [ngClass]="activeTab?.color">
-                <i [ngClass]="activeTab?.icon"></i>
+        <div class="common-card mb-2 shadow-2" [ngClass]="activeTab.background">
+            <div class="icon bg-white" [ngClass]="activeTab.color">
+                <i [ngClass]="activeTab.icon"></i>
             </div>
             <div class="info">
                 <div class="info-text">
-                    <strong>{{ activeTab?.title }}</strong>
+                    <strong>{{ activeTab.title }}</strong>
                     <span>
-                      {{ activeTab?.subTitle }}
+                      {{ activeTab.subTitle }}
                     </span>
                 </div>
                 <p-button icon="pi pi-ellipsis-v" [rounded]="true" [text]="true" class="more-btn"
@@ -21,7 +21,7 @@
     @if (isPopoverOpen) {
     <div class="overlay" (click)="closePopover()"></div>
     }
-    @if (!activeTab?.noTable) {
+    @if (!activeTab.noTable) {
     <app-common-table [data]="data" [totalRecords]="totalRecords" [config]="tableConfig" [lazyLoadEvent]="lazyLoadEvent"
         (lazyLoad)="fetchData($event)" [commentHistory]="commentHistory" [rowExpansionTemplate]="rowExpansionTemplate"
         (actionClick)="handleAction($event)">

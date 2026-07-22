@@ -5,77 +5,8 @@
   [subtitle]="'app.title.stock.ledger.subtitle' | translate"
 />
 
-<!-- Summary cards -->
-<div class="grid mb-1">
-  <div class="col-12 md:col-3">
-    <div class="common-card primary">
-      <div class="icon primary">
-        <i class="pi pi-wallet"></i>
-      </div>
-      <div class="info">
-        <div class="info-text">
-          <span>
-            {{ 'app.label.total.stock.value' | translate }}
-          </span>
-          <strong>
-            &#8377; {{ totalStockValue | number: '1.2-2' }}
-          </strong>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-12 md:col-3">
-    <div class="common-card info">
-      <div class="icon info">
-        <i class="pi pi-box"></i>
-      </div>
-      <div class="info">
-        <div class="info-text">
-          <span>
-            {{ 'app.label.total.skus' | translate }}
-          </span>
-          <strong>
-            {{ totalSkus }}
-          </strong>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-12 md:col-3">
-    <div class="common-card orange">
-      <div class="icon orange">
-        <i class="pi pi-exclamation-triangle"></i>
-      </div>
-      <div class="info">
-        <div class="info-text">
-          <span>
-            {{ 'app.label.low.stock' | translate }}
-          </span>
-          <strong>
-            {{ lowStockCount }}
-          </strong>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-12 md:col-3">
-    <div class="common-card danger">
-      <div class="icon danger">
-        <i class="pi pi-times-circle"></i>
-      </div>
-      <div class="info">
-        <div class="info-text">
-          <span>
-            {{ 'app.label.out.of.stock.count' | translate }}
-          </span>
-          <strong>
-            {{ outOfStockCount }}
-          </strong>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- Summary KPI cards (shared, config-driven) -->
+<app-common-stats [stats]="stats()" />
 
 <!-- Filter bar (shared, collapsible) -->
 <app-common-filters
@@ -85,19 +16,15 @@
   (reset)="reset()"
 ></app-common-filters>
 
-<!-- Ledger table -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-book"></i>
-  {{ 'app.title.ledger.movements' | translate }}
-</div>
+<div
+  [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+>
+  <app-common-export
+    (action)="onExport()"
+    [title]="'app.title.stock.ledger'"
+    [count]="entries().length"
+  />
 
-<app-common-export
-  [title]="'app.title.stock.ledger'"
-  [count]="entries().length"
-  (action)="onExport()"
-/>
-
-<div class="card">
   <app-common-table
     [data]="entries()"
     [totalRecords]="entries().length"

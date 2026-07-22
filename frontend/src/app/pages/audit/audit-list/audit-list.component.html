@@ -1,85 +1,101 @@
 <p-toast />
 
-<app-breadcrumbs [title]="'app.title.audit' | translate" [subtitle]="'app.title.audit.subtitle' | translate" />
-
-<!-- Filter bar (shared, collapsible) -->
-<app-common-filters [fields]="FILTER_FIELDS" [(value)]="filters" (search)="search()" (reset)="reset()"></app-common-filters>
-
-<!-- Section header -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-history"></i>
-  {{ "app.title.audit.trail" | translate }}
-</div>
-
-<app-common-export
-  [title]="'app.title.audit'"
-  [count]="logs().length"
-  (action)="onExport()"
+<app-breadcrumbs
+  [title]="'app.title.audit' | translate"
+  [subtitle]="'app.title.audit.subtitle' | translate"
 />
 
-<div class="card">
-  <app-common-table [data]="logs()" [totalRecords]="logs().length" [config]="AUDIT_TABLE_CONFIG"
-    (actionClick)="handleAction($event)"></app-common-table>
+<!-- Filter bar (shared, collapsible) -->
+<app-common-filters
+  [fields]="FILTER_FIELDS"
+  [(value)]="filters"
+  (search)="search()"
+  (reset)="reset()"
+></app-common-filters>
+
+<div
+  [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+>
+  <app-common-export
+    (action)="onExport()"
+    [title]="'app.title.audit'"
+    [count]="logs().length"
+  />
+
+  <app-common-table
+    [data]="logs()"
+    [totalRecords]="logs().length"
+    [config]="AUDIT_TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
 </div>
 
 <!-- Change details dialog -->
-<p-dialog [header]="'app.title.change.details' | translate" [visible]="detailsVisible()"
-  (visibleChange)="detailsVisible.set($event)" [modal]="true" [dismissableMask]="true" [draggable]="false"
-  [style]="{ width: '720px' }" styleClass="audit-details-dialog">
+<p-dialog
+  [header]="'app.title.change.details' | translate"
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [style]="{ width: '720px' }"
+  styleClass="audit-details-dialog"
+>
   @if (selectedLog(); as log) {
-  <div class="grid">
-    <div class="col-12 md:col-6 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.timestamp" | translate }}
-      </span>
-      <div class="detail-value">
-        {{ log.timestamp | date: "medium" }}
+    <div class="grid">
+      <div class="col-12 md:col-6 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.timestamp" | translate }}
+        </span>
+        <div class="detail-value">
+          {{ log.timestamp | date: "medium" }}
+        </div>
+      </div>
+      <div class="col-12 md:col-6 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.user" | translate }}
+        </span>
+        <div class="detail-value">{{ log.userName }} ({{ log.userId }})</div>
+      </div>
+      <div class="col-12 md:col-4 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.action" | translate }}
+        </span>
+        <div class="detail-value">
+          <p-tag
+            [value]="log.action"
+            [severity]="log.action | actionSeverity"
+          />
+        </div>
+      </div>
+      <div class="col-12 md:col-4 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.entity" | translate }}
+        </span>
+        <div class="detail-value">
+          {{ log.entity }}
+        </div>
+      </div>
+      <div class="col-12 md:col-4 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.record.id" | translate }}
+        </span>
+        <div class="detail-value">
+          {{ log.recordId }}
+        </div>
+      </div>
+      <div class="col-12 md:col-6 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.before.value" | translate }}
+        </span>
+        <pre class="value-box before">{{ log.beforeValue || "—" }}</pre>
+      </div>
+      <div class="col-12 md:col-6 field mb-2">
+        <span class="detail-label">
+          {{ "app.label.after.value" | translate }}
+        </span>
+        <pre class="value-box after">{{ log.afterValue || "—" }}</pre>
       </div>
     </div>
-    <div class="col-12 md:col-6 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.user" | translate }}
-      </span>
-      <div class="detail-value">
-        {{ log.userName }} ({{ log.userId }})
-      </div>
-    </div>
-    <div class="col-12 md:col-4 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.action" | translate }}
-      </span>
-      <div class="detail-value">
-        <p-tag [value]="log.action" [severity]="log.action | actionSeverity" />
-      </div>
-    </div>
-    <div class="col-12 md:col-4 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.entity" | translate }}
-      </span>
-      <div class="detail-value">
-        {{ log.entity }}
-      </div>
-    </div>
-    <div class="col-12 md:col-4 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.record.id" | translate }}
-      </span>
-      <div class="detail-value">
-        {{ log.recordId }}
-      </div>
-    </div>
-    <div class="col-12 md:col-6 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.before.value" | translate }}
-      </span>
-      <pre class="value-box before">{{ log.beforeValue || "—" }}</pre>
-    </div>
-    <div class="col-12 md:col-6 field mb-2">
-      <span class="detail-label">
-        {{ "app.label.after.value" | translate }}
-      </span>
-      <pre class="value-box after">{{ log.afterValue || "—" }}</pre>
-    </div>
-  </div>
   }
 </p-dialog>

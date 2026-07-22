@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -24,6 +24,8 @@ import { Staff } from '@/core/interface/staff.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StaffRole } from '@/core/constrains/staff.constant';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 /** Staff row plus a preformatted joining-date string for display. */
 type StaffRow = Staff & { joiningDateDisplay: string };
@@ -40,6 +42,7 @@ type StaffRow = Staff & { joiningDateDisplay: string };
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './staff-list.component.html',
   styleUrl: './staff-list.component.scss',
@@ -50,7 +53,19 @@ export class StaffListComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
 
   // ── Filter state ──────────────────────────────────
   /** Filter model bound to the shared `app-common-filters` bar. */
@@ -256,7 +271,11 @@ export class StaffListComponent {
     }
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addStaff();
+      return;
+    }
     this.notify();
   }
 

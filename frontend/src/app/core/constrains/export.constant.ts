@@ -6,6 +6,11 @@ export const ExportAction = {
   PDF: 'PDF',
   CSV: 'CSV',
   NEW: 'NEW',
+  LEDGER: 'LEDGER',
+  NEW_PO: 'NEW_PO',
+  GRN: 'GRN',
+  THREE_WAY_MATCH: 'THREE_WAY_MATCH',
+  MARK_ALL_READ: 'MARK_ALL_READ',
 } as const;
 
 /**
@@ -17,6 +22,11 @@ export const EXPORT_COLORS = {
   PDF: '#b91c1c',
   CSV: '#14b8a6', // login/brand teal (--app-primary)
   NEW: '#166534',
+  LEDGER: '#64748b', // muted slate (--app-text-muted)
+  NEW_PO: '#166534', // same green as NEW
+  GRN: '#64748b', // muted slate (secondary action)
+  THREE_WAY_MATCH: '#64748b',
+  MARK_ALL_READ: '#64748b',
 } as const;
 
 /** Default export set — Excel / PDF / CSV (matches the real MEDICO web app). */
@@ -44,6 +54,36 @@ export const EXPORT_BUTTONS: ExportButton[] = [
     label: 'app.label.new.button',
     icon: 'fa-solid fa-plus',
     color: EXPORT_COLORS.NEW,
+  },
+  {
+    id: ExportAction.LEDGER,
+    label: 'app.label.ledger',
+    icon: 'fa-solid fa-book',
+    color: EXPORT_COLORS.LEDGER,
+  },
+  {
+    id: ExportAction.GRN,
+    label: 'app.label.goods.receipt',
+    icon: 'fa-solid fa-box',
+    color: EXPORT_COLORS.GRN,
+  },
+  {
+    id: ExportAction.THREE_WAY_MATCH,
+    label: 'app.label.three.way.match',
+    icon: 'fa-solid fa-square-check',
+    color: EXPORT_COLORS.THREE_WAY_MATCH,
+  },
+  {
+    id: ExportAction.NEW_PO,
+    label: 'app.label.new.po',
+    icon: 'fa-solid fa-plus',
+    color: EXPORT_COLORS.NEW_PO,
+  },
+  {
+    id: ExportAction.MARK_ALL_READ,
+    label: 'app.label.mark.all.read',
+    icon: 'fa-solid fa-circle-check',
+    color: EXPORT_COLORS.MARK_ALL_READ,
   },
 ];
 

@@ -18,12 +18,14 @@
 
 <!-- Plain full-width card (spans the container edge-to-edge, so it lines up
      with the filter above — no grid/col negative-margin overflow). -->
-<div [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'">
+<div
+  [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+>
   <app-common-export
     [buttons]="buttons"
+    (action)="onExport($event)"
     [title]="'app.title.medicine.catalog'"
     [count]="medicines().length"
-    (action)="onExport($event)"
   />
   <app-common-table
     [data]="medicines()"

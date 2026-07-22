@@ -1,10 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -14,6 +15,8 @@ import { CommonTableComponent } from '@/core/shared/common-table/common-table.co
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { StatCard } from '@/core/interface/common-stat-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { InventoryService } from '@/core/service/inventory.service';
 import { MedicineService } from '@/core/service/medicine.service';
@@ -23,6 +26,7 @@ import {
 } from '@/core/interface/inventory.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StockMovementType } from '@/core/constrains/inventory.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 /** Ledger entry plus a preformatted movement-date string for display. */
 type StockLedgerRow = StockLedgerEntry & { dateDisplay: string };
@@ -32,7 +36,6 @@ type StockLedgerRow = StockLedgerEntry & { dateDisplay: string };
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DecimalPipe,
     TranslatePipe,
     ToastModule,
     ButtonModule,
@@ -40,6 +43,8 @@ type StockLedgerRow = StockLedgerEntry & { dateDisplay: string };
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    CommonStatsComponent,
+    NgClass,
   ],
   templateUrl: './stock-ledger.component.html',
   styleUrl: './stock-ledger.component.scss',
@@ -49,7 +54,12 @@ export class StockLedgerComponent {
   private readonly medicineService = inject(MedicineService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   readonly medicineOptions: SelectOption<number>[] = this.medicineService
     .getAll()
@@ -155,6 +165,34 @@ export class StockLedgerComponent {
   readonly totalSkus = this.service.totalSkus();
   readonly lowStockCount = this.service.lowStockCount();
   readonly outOfStockCount = this.service.outOfStockCount();
+
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.total.stock.value',
+      value: this.totalStockValue,
+      icon: 'pi pi-wallet',
+      variant: 'primary',
+      currency: true,
+    },
+    {
+      label: 'app.label.total.skus',
+      value: this.totalSkus,
+      icon: 'pi pi-box',
+      variant: 'info',
+    },
+    {
+      label: 'app.label.low.stock',
+      value: this.lowStockCount,
+      icon: 'pi pi-exclamation-triangle',
+      variant: 'accent',
+    },
+    {
+      label: 'app.label.out.of.stock.count',
+      value: this.outOfStockCount,
+      icon: 'pi pi-times-circle',
+      variant: 'danger',
+    },
+  ]);
 
   private applyFilters(rows: StockLedgerRow[]): StockLedgerRow[] {
     const selectedMedicine = this.filters['selectedMedicine'] as number | null;

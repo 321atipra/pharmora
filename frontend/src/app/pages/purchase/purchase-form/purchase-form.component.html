@@ -14,7 +14,7 @@
   <!-- Header -->
   <div class="request-header accent mb-3">
     <i class="pi pi-file-edit"></i>
-    {{ 'app.title.purchase.order.details' | translate }}
+    {{ "app.title.purchase.order.details" | translate }}
     @if (status()) {
       <div class="request-action">
         <p-tag [value]="status()!" severity="info" />
@@ -26,7 +26,7 @@
     <div class="grid formgrid">
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="supplierId">
-          {{ 'app.label.supplier' | translate }}
+          {{ "app.label.supplier" | translate }}
         </label>
         <app-wrap-select
           id="supplierId"
@@ -34,48 +34,48 @@
           [options]="supplierOptions"
           [placeholder]="'app.placeholder.select.supplier' | translate"
         />
-        @if (hasError(form, 'supplierId')) {
+        @if (hasError(form, "supplierId")) {
           <small class="p-error">
-            {{ 'app.error.supplier.required' | translate }}
+            {{ "app.error.supplier.required" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="orderDate">
-          {{ 'app.label.order.date' | translate }}
+          {{ "app.label.order.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="orderDate"
           formControlName="orderDate"
           [placeholder]="'app.placeholder.order.date' | translate"
         />
-        @if (hasError(form, 'orderDate')) {
+        @if (hasError(form, "orderDate")) {
           <small class="p-error">
-            {{ 'app.error.order.date' | translate }}
+            {{ "app.error.order.date" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="expectedDate">
-          {{ 'app.label.expected.date' | translate }}
+          {{ "app.label.expected.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="expectedDate"
           formControlName="expectedDate"
           [placeholder]="'app.placeholder.expected.date' | translate"
         />
-        @if (hasError(form, 'expectedDate')) {
+        @if (hasError(form, "expectedDate")) {
           <small class="p-error">
-            {{ 'app.error.expected.date' | translate }}
+            {{ "app.error.expected.date" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 field">
         <label for="remarks">
-          {{ 'app.label.remarks' | translate }}
+          {{ "app.label.remarks" | translate }}
         </label>
         <textarea
           pTextarea
@@ -92,7 +92,7 @@
   <!-- Line items -->
   <div class="request-header accent mb-3">
     <i class="pi pi-list"></i>
-    {{ 'app.title.line.items' | translate }}
+    {{ "app.title.line.items" | translate }}
     <div class="request-action">
       <p-button
         type="button"
@@ -120,39 +120,35 @@
         <div class="totals-box">
           <div class="totals-row">
             <span>
-              {{ 'app.label.sub.total' | translate }}
+              {{ "app.label.sub.total" | translate }}
             </span>
-            <strong>
-              &#8377; {{ totals().subTotal | number: '1.2-2' }}
-            </strong>
+            <strong> &#8377; {{ totals().subTotal | number: "1.2-2" }} </strong>
           </div>
           <div class="totals-row">
             <span>
-              {{ 'app.label.gst.total' | translate }}
+              {{ "app.label.gst.total" | translate }}
             </span>
-            <strong>
-              &#8377; {{ totals().gstTotal | number: '1.2-2' }}
-            </strong>
+            <strong> &#8377; {{ totals().gstTotal | number: "1.2-2" }} </strong>
           </div>
           <div class="totals-row grand">
             <span>
-              {{ 'app.label.grand.total' | translate }}
+              {{ "app.label.grand.total" | translate }}
             </span>
             <strong>
-              &#8377; {{ totals().grandTotal | number: '1.2-2' }}
+              &#8377; {{ totals().grandTotal | number: "1.2-2" }}
             </strong>
           </div>
-          @if (approvalBand() === 'auto') {
+          @if (approvalBand() === "auto") {
             <small class="hint-text">
-              {{ 'app.label.band.auto' | translate }}
+              {{ "app.label.band.auto" | translate }}
             </small>
-          } @else if (approvalBand() === 'manager') {
+          } @else if (approvalBand() === "manager") {
             <small class="hint-text">
-              {{ 'app.label.band.manager' | translate }}
+              {{ "app.label.band.manager" | translate }}
             </small>
           } @else {
             <small class="hint-text">
-              {{ 'app.label.band.owner' | translate }}
+              {{ "app.label.band.owner" | translate }}
             </small>
           }
         </div>

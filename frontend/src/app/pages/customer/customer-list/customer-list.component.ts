@@ -23,6 +23,9 @@ import { Customer } from '@/core/interface/customer.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { CustomerTypeEnum } from '@/core/constrains/customer.constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-customer-list',
@@ -36,6 +39,7 @@ import { CustomerTypeEnum } from '@/core/constrains/customer.constant';
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './customer-list.component.html',
   styleUrl: './customer-list.component.scss',
@@ -46,6 +50,18 @@ export class CustomerListComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
 
   readonly typeOptions: SelectOption[] = [
     { label: 'Walk-in', value: CustomerTypeEnum.WALK_IN },
@@ -253,7 +269,11 @@ export class CustomerListComponent {
     return row.id;
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addCustomer();
+      return;
+    }
     this.notify();
   }
 

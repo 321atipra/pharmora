@@ -12,7 +12,7 @@
   <div class="grid formgrid align-items-end">
     <div class="col-12 md:col-6 field mb-0">
       <label for="supplierPicker">
-        {{ 'app.label.supplier' | translate }}
+        {{ "app.label.supplier" | translate }}
       </label>
       <p-select
         inputId="supplierPicker"
@@ -32,65 +32,13 @@
 </div>
 
 @if (supplier()) {
-  <!-- Summary cards -->
-  <div class="grid mb-1">
-    <div class="col-12 md:col-4">
-      <div class="common-card danger">
-        <div class="icon danger">
-          <i class="pi pi-wallet"></i>
-        </div>
-        <div class="info">
-          <div class="info-text">
-            <span>
-              {{ 'app.label.outstanding.balance' | translate }}
-            </span>
-            <strong>
-              &#8377; {{ outstanding() | number: '1.2-2' }}
-            </strong>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 md:col-4">
-      <div class="common-card primary">
-        <div class="icon primary">
-          <i class="pi pi-arrow-down-left"></i>
-        </div>
-        <div class="info">
-          <div class="info-text">
-            <span>
-              {{ 'app.label.total.debit' | translate }}
-            </span>
-            <strong>
-              &#8377; {{ totalDebit() | number: '1.2-2' }}
-            </strong>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 md:col-4">
-      <div class="common-card info">
-        <div class="icon info">
-          <i class="pi pi-arrow-up-right"></i>
-        </div>
-        <div class="info">
-          <div class="info-text">
-            <span>
-              {{ 'app.label.total.credit' | translate }}
-            </span>
-            <strong>
-              &#8377; {{ totalCredit() | number: '1.2-2' }}
-            </strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Summary KPI cards (shared, config-driven) -->
+  <app-common-stats [stats]="stats()" [colClass]="'col-12 md:col-4'" />
 
   <!-- Ledger table -->
   <div class="request-header accent mb-3">
     <i class="pi pi-book"></i>
-    {{ 'app.title.ledger.entries' | translate }}
+    {{ "app.title.ledger.entries" | translate }}
     <div class="request-action flex align-items-center gap-2 flex-wrap">
       <button
         type="button"
@@ -105,7 +53,7 @@
           ></i>
         </span>
         <span class="icon-btn__text">
-          {{ 'app.label.excel' | translate }}
+          {{ "app.label.excel" | translate }}
         </span>
       </button>
       <button
@@ -121,7 +69,7 @@
           ></i>
         </span>
         <span class="icon-btn__text">
-          {{ 'app.label.pdf' | translate }}
+          {{ "app.label.pdf" | translate }}
         </span>
       </button>
     </div>
@@ -141,7 +89,7 @@
       style="font-size: 2rem; color: var(--app-text-muted)"
     ></i>
     <p class="mt-2" style="color: var(--app-text-muted)">
-      {{ 'app.label.select.supplier.hint' | translate }}
+      {{ "app.label.select.supplier.hint" | translate }}
     </p>
   </div>
 }

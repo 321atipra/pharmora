@@ -11,7 +11,7 @@
 
 <div class="request-header accent mb-3">
   <i class="pi pi-truck"></i>
-  {{ 'app.title.supplier.details' | translate }}
+  {{ "app.title.supplier.details" | translate }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -20,7 +20,7 @@
       <!-- Identity -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="name">
-          {{ 'app.label.supplier.name' | translate }}
+          {{ "app.label.supplier.name" | translate }}
         </label>
         <input
           pInputText
@@ -29,20 +29,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.supplier.name' | translate"
         />
-        @if (hasError('name', 'required')) {
+        @if (hasError("name", "required")) {
           <small class="p-error">
-            {{ 'app.error.supplier.name' | translate }}
+            {{ "app.error.supplier.name" | translate }}
           </small>
-        } @else if (hasError('name', 'maxlength')) {
+        } @else if (hasError("name", "maxlength")) {
           <small class="p-error">
-            {{ 'app.error.supplier.name.max' | translate }}
+            {{ "app.error.supplier.name.max" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="gstin">
-          {{ 'app.label.gstin' | translate }}
+          {{ "app.label.gstin" | translate }}
         </label>
         <input
           pInputText
@@ -51,24 +51,24 @@
           class="w-full"
           [placeholder]="'app.placeholder.gstin' | translate"
         />
-        @if (hasError('gstin', 'pattern')) {
+        @if (hasError("gstin", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.gstin.invalid' | translate }}
+            {{ "app.error.gstin.invalid" | translate }}
           </small>
-        } @else if (hasError('gstin', 'duplicate')) {
+        } @else if (hasError("gstin", "duplicate")) {
           <small class="p-error">
-            {{ 'app.error.gstin.duplicate' | translate }}
+            {{ "app.error.gstin.duplicate" | translate }}
           </small>
         } @else {
           <small class="hint-text">
-            {{ 'app.label.gstin.hint' | translate }}
+            {{ "app.label.gstin.hint" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="drugLicenseNo">
-          {{ 'app.label.drug.license.no' | translate }}
+          {{ "app.label.drug.license.no" | translate }}
         </label>
         <input
           pInputText
@@ -77,17 +77,17 @@
           class="w-full"
           [placeholder]="'app.placeholder.drug.license.no' | translate"
         />
-        @if (hasError('drugLicenseNo', 'required')) {
+        @if (hasError("drugLicenseNo", "required")) {
           <small class="p-error">
-            {{ 'app.error.drug.license.no' | translate }}
+            {{ "app.error.drug.license.no" | translate }}
           </small>
-        } @else if (hasError('drugLicenseNo', 'maxlength')) {
+        } @else if (hasError("drugLicenseNo", "maxlength")) {
           <small class="p-error">
-            {{ 'app.error.drug.license.max' | translate }}
+            {{ "app.error.drug.license.max" | translate }}
           </small>
-        } @else if (hasError('drugLicenseNo', 'duplicate')) {
+        } @else if (hasError("drugLicenseNo", "duplicate")) {
           <small class="p-error">
-            {{ 'app.error.drug.license.duplicate' | translate }}
+            {{ "app.error.drug.license.duplicate" | translate }}
           </small>
         }
       </div>
@@ -95,7 +95,7 @@
       <!-- Contact -->
       <div class="col-12 md:col-4 field">
         <label for="contactPerson">
-          {{ 'app.label.contact.person' | translate }}
+          {{ "app.label.contact.person" | translate }}
         </label>
         <input
           pInputText
@@ -108,7 +108,7 @@
 
       <div class="col-12 md:col-4 field">
         <label for="phone">
-          {{ 'app.label.phone' | translate }}
+          {{ "app.label.phone" | translate }}
         </label>
         <input
           pInputText
@@ -117,16 +117,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.phone' | translate"
         />
-        @if (hasError('phone', 'pattern')) {
+        @if (hasError("phone", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.phone.invalid' | translate }}
+            {{ "app.error.phone.invalid" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="email">
-          {{ 'app.label.email' | translate }}
+          {{ "app.label.email" | translate }}
         </label>
         <input
           pInputText
@@ -135,16 +135,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.email' | translate"
         />
-        @if (hasError('email', 'email')) {
+        @if (hasError("email", "email")) {
           <small class="p-error">
-            {{ 'app.error.email.invalid' | translate }}
+            {{ "app.error.email.invalid" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 field">
         <label for="address">
-          {{ 'app.label.address' | translate }}
+          {{ "app.label.address" | translate }}
         </label>
         <textarea
           pTextarea
@@ -159,7 +159,7 @@
       <!-- Commercial -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="paymentTerm">
-          {{ 'app.label.payment.term' | translate }}
+          {{ "app.label.payment.term" | translate }}
         </label>
         <app-wrap-select
           id="paymentTerm"
@@ -167,16 +167,16 @@
           [options]="paymentTermOptions"
           [placeholder]="'app.placeholder.payment.term' | translate"
         />
-        @if (hasError('paymentTerm')) {
+        @if (hasError("paymentTerm")) {
           <small class="p-error">
-            {{ 'app.error.payment.term' | translate }}
+            {{ "app.error.payment.term" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="outstandingBalance">
-          {{ 'app.label.outstanding.balance' | translate }}
+          {{ "app.label.outstanding.balance" | translate }}
         </label>
         <p-inputNumber
           inputId="outstandingBalance"
@@ -187,27 +187,27 @@
           locale="en-IN"
         />
         <small class="hint-text">
-          {{ 'app.label.computed.readonly' | translate }}
+          {{ "app.label.computed.readonly" | translate }}
         </small>
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="rating">
-          {{ 'app.label.rating' | translate }}
+          {{ "app.label.rating" | translate }}
         </label>
         <div>
           <p-rating formControlName="rating" [stars]="5" />
         </div>
-        @if (hasError('rating')) {
+        @if (hasError("rating")) {
           <small class="p-error">
-            {{ 'app.error.rating' | translate }}
+            {{ "app.error.rating" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="status">
-          {{ 'app.label.status' | translate }}
+          {{ "app.label.status" | translate }}
         </label>
         <app-wrap-select
           id="status"
@@ -215,9 +215,9 @@
           [options]="statusOptions"
           [placeholder]="'app.placeholder.status' | translate"
         />
-        @if (hasError('status')) {
+        @if (hasError("status")) {
           <small class="p-error">
-            {{ 'app.error.status' | translate }}
+            {{ "app.error.status" | translate }}
           </small>
         }
       </div>

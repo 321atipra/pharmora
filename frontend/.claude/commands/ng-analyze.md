@@ -225,8 +225,15 @@ Scan each template for hand-rolled UI that should use MEDICO shared patterns:
 | Custom breadcrumb markup | `app-breadcrumbs` | ARCH-06 |
 | Hand-rolled **filter bar** — a `request-header accent` "Filters" bar and/or a `grid formgrid` field card with Reset/Search buttons, in a feature template | `<app-common-filters [fields] [(value)] (search) (reset)>` (config mode; accordion — see CLAUDE.md §4.6) | ARCH-06 |
 | Hand-rolled **export buttons** — raw `.icon-btn` `<button>`s (Excel/PDF/CSV) in a feature template | `<app-common-export [buttons] (action)>` (config mode — see CLAUDE.md §4.5) | ARCH-06 |
+| Hand-rolled **summary / KPI cards** — a `grid` of `.common-card` / `.icon` tiles in a feature template | `<app-common-stats [stats]="stats()">` (config mode; `StatCard[]` — see CLAUDE.md §4.1) | ARCH-06 |
 
 Report each hit as: `[HIGH] path:LINE — ARCH-06: raw <x> used; should use <y>`
+
+**ARCH-06 — hand-rolled stat cards detection:**
+Any feature template (`src/app/pages/**`) containing `class="common-card"` (typically a `<div class="grid ...">` wrapping one or more `.common-card` tiles) is a violation — the summary/KPI row must be the shared `<app-common-stats>` component. Only scan `src/app/pages/**`; `.common-card` / `.icon` legitimately live inside `core/shared/**` (e.g. `common-stats.component.html`, `common-tab-view.component.html`) — do NOT flag any file under `core/shared/`.
+```
+[HIGH] src/app/pages/batch/batch-list/batch-list.component.html:9 — ARCH-06: hand-rolled .common-card grid in feature; use <app-common-stats [stats]="stats()"> (config mode, CLAUDE.md §4.1)
+```
 
 ### Step 8b — Section header placement (CSS-05)
 Scan every `.html` file for `.request-header` that is the first child of a `.card` div. This is a layout violation — the header must sit OUTSIDE and before the card.

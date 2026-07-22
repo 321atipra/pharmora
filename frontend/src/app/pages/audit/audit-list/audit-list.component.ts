@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -22,6 +22,7 @@ import { AuditService } from '@/core/service/audit.service';
 import { AuditLog } from '@/core/interface/audit.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { AuditActionType } from '@/core/constrains/audit.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 import { ActionSeverityPipe } from './action-severity.pipe';
 
 /** Audit row plus the preformatted timestamp the config-mode table renders. */
@@ -43,6 +44,7 @@ type AuditRow = AuditLog & { timestampDisplay: string };
     CommonFiltersComponent,
     CommonExportComponent,
     ActionSeverityPipe,
+    NgClass,
   ],
   templateUrl: './audit-list.component.html',
   styleUrl: './audit-list.component.scss',
@@ -51,7 +53,12 @@ export class AuditListComponent {
   private readonly service = inject(AuditService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   /** Precompute the display date — config mode has no date formatter. */
   private toRows(logs: AuditLog[]): AuditRow[] {

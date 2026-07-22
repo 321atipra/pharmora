@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -28,6 +28,8 @@ import { PurchaseReturn } from '@/core/interface/purchase-return.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { PurchaseReturnReason } from '@/core/constrains/purchase-return.constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 @Component({
   selector: 'app-purchase-return-list',
@@ -41,6 +43,7 @@ import { PurchaseReturnReason } from '@/core/constrains/purchase-return.constant
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './purchase-return-list.component.html',
   styleUrl: './purchase-return-list.component.scss',
@@ -51,6 +54,18 @@ export class PurchaseReturnListComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
 
   /** Filter model bound to the shared `app-common-filters` bar. */
   filters: Record<string, unknown> = {
@@ -266,7 +281,11 @@ export class PurchaseReturnListComponent {
     });
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addReturn();
+      return;
+    }
     this.notify();
   }
 

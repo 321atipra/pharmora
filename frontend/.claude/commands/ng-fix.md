@@ -286,6 +286,24 @@ Present the diff, then apply on confirmation.
 
 ---
 
+## ARCH-06 — Summary / KPI cards → `<app-common-stats>`
+
+**Auto-fix safe (mechanical refactor — no behaviour change).** When a feature template hand-rolls a `grid` of `.common-card` tiles, replace the whole block with the shared component (CLAUDE.md §4.1). This is a faithful 1:1 conversion — same cards, same order, same values.
+
+1. In the `.html`: locate the `<div class="grid ...">` block wrapping the `.common-card` tiles. Each tile has a variant class (`common-card X` / `icon X`), an `<i class="pi ...">`, a `<span>{{ 'app.label.KEY' | translate }}</span>` label, and a `<strong>` value (a signal call, or `&#8377; {{ value() | number:'1.2-2' }}` for money). Replace the ENTIRE block with:
+   ```html
+   <!-- Summary KPI cards (shared, config-driven) -->
+   <app-common-stats [stats]="stats()" />
+   ```
+2. In the `.ts`: add a `readonly stats = computed<StatCard[]>(() => [ ... ])` reproducing each tile in order — `{ label: '<the i18n key>', value: this.<theSignal>(), icon: '<pi pi-...>', variant: '<variant>' }`. For money tiles pass the RAW numeric signal (no `| number` pipe) and add `currency: true`. Keep the existing count/value signals (they may be referenced elsewhere) — `stats` just reads them.
+3. **Variant mapping** — `StatVariant` allows ONLY `primary | secondary | info | danger | success | accent | premium`. Map any non-standard tile colour: `orange`→`accent`, `indigo`→`accent`, `purple`→`premium`, `teal`→`primary`, `warning`→`danger`.
+4. **Layout:** the component defaults to 4-up (`col-12 sm:col-6 md:col-3`). If the old grid used a different width (e.g. `md:col-6` for 2-up, `md:col-4` for 3-up), pass `[colClass]="'col-12 md:col-6'"`.
+5. Imports: add `CommonStatsComponent` (`@/core/shared/common-stats/common-stats.component`) + `StatCard` (`@/core/interface/common-stat-config`) and put `CommonStatsComponent` in the `@Component` `imports:` array. Ensure `computed` is imported from `@angular/core`. Drop a now-unused `DecimalPipe` import if the money tiles were its only consumer.
+
+Present the diff, then apply.
+
+---
+
 ## NAV — Breadcrumb Fixes
 
 ### NAV-02 — Add `data.breadcrumb` to route
@@ -507,6 +525,7 @@ Steps: rename key in `label.json` (and `hi/label.json`), update all references.
 - NAV-06 (flat sibling list+detail routes → component-less parent + children)
 - I18N-06 (rename `medico-hrms.*` keys → `app.<type>.*` format; fix camelCase segments)
 - I18N-05 (move keys to the correct type file when key prefix doesn't match filename)
+- ARCH-06 **stat cards only** (hand-rolled `.common-card` grid → `<app-common-stats [stats]="stats()">`; a faithful 1:1 refactor — see the ARCH-06 stat-cards section above)
 - FORMAT-01 (Prettier formatting — run `npx prettier --write` on each flagged file)
 
 **Requires manual review — report but do NOT auto-change:**
@@ -514,7 +533,7 @@ Steps: rename key in `label.json` (and `hi/label.json`), update all references.
 - I18N-07 (duplicate key values — requires choosing the canonical key and updating all references)
 - ARCH-01 (file too large — needs architectural decisions)
 - ARCH-05 (HttpClient → signals — needs full service rewrite)
-- ARCH-06 (hand-rolled UI → shared component — needs correct inputs/outputs wired)
+- ARCH-06 (hand-rolled UI → shared component — needs correct inputs/outputs wired; **except** the stat-cards sub-case above, which is auto-safe)
 - TS-03 (`:any` — needs correct interface definition first)
 - TMPL-02 (method-call bindings — needs property refactor)
 - TMPL-09 (`<label>` missing `for` — add `for="<controlId>"` matching input `id`; for lists use `[for]="'prefix-' + i"`)

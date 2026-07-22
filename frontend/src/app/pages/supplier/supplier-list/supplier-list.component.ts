@@ -16,6 +16,7 @@ import { CommonExportComponent } from '@/core/shared/common-export/common-export
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
+import { ExportAction } from '@/core/constrains/export.constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { SupplierService } from '@/core/service/supplier.service';
@@ -23,6 +24,8 @@ import { Supplier } from '@/core/interface/supplier.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { SupplierPaymentTerm } from '@/core/constrains/supplier.constant';
+import { LayoutService } from '@/layout/service/layout.service';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-supplier-list',
@@ -36,6 +39,7 @@ import { SupplierPaymentTerm } from '@/core/constrains/supplier.constant';
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './supplier-list.component.html',
   styleUrl: './supplier-list.component.scss',
@@ -46,6 +50,19 @@ export class SupplierListComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.LEDGER,
+    ExportAction.NEW,
+  ];
 
   readonly paymentTermOptions: SelectOption[] = [
     { label: 'Advance', value: SupplierPaymentTerm.ADVANCE },
@@ -279,7 +296,15 @@ export class SupplierListComponent {
     return row.id;
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addSupplier();
+      return;
+    }
+    if (action === ExportAction.LEDGER) {
+      this.openLedger();
+      return;
+    }
     this.notify();
   }
 

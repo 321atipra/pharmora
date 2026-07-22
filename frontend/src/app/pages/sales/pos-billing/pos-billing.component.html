@@ -17,7 +17,7 @@
       <!-- Customer bar -->
       <div class="request-header accent mb-3">
         <i class="pi pi-user"></i>
-        {{ 'app.title.customer' | translate }}
+        {{ "app.title.customer" | translate }}
         @if (viewMode() && status()) {
           <div class="request-action">
             <p-tag [value]="invoiceNumber()" severity="info" />
@@ -29,7 +29,7 @@
         <div class="grid formgrid align-items-end">
           <div class="col-12 md:col-4 field mb-2">
             <label for="customerPhone">
-              {{ 'app.label.phone' | translate }}
+              {{ "app.label.phone" | translate }}
             </label>
             <div class="flex gap-2">
               <input
@@ -51,7 +51,7 @@
           </div>
           <div class="col-12 md:col-5 field mb-2">
             <label class="required-field" for="customerName">
-              {{ 'app.label.customer.name' | translate }}
+              {{ "app.label.customer.name" | translate }}
             </label>
             <input
               pInputText
@@ -60,15 +60,15 @@
               class="w-full"
               [placeholder]="'app.placeholder.customer.name' | translate"
             />
-            @if (hasError(form, 'customerName')) {
+            @if (hasError(form, "customerName")) {
               <small class="p-error">
-                {{ 'app.error.customer.name' | translate }}
+                {{ "app.error.customer.name" | translate }}
               </small>
             }
           </div>
           <div class="col-12 md:col-3 field mb-2">
             <label for="customerPaymentMode">
-              {{ 'app.label.payment.mode' | translate }}
+              {{ "app.label.payment.mode" | translate }}
             </label>
             <app-wrap-select
               id="customerPaymentMode"
@@ -86,7 +86,7 @@
           <div class="grid formgrid align-items-end">
             <div class="col-12 md:col-5 field mb-0">
               <label for="medicineId">
-                {{ 'app.label.medicine' | translate }}
+                {{ "app.label.medicine" | translate }}
               </label>
               <app-wrap-select
                 id="medicineId"
@@ -97,7 +97,7 @@
             </div>
             <div class="col-12 md:col-4 field mb-0">
               <label for="barcode">
-                {{ 'app.label.barcode' | translate }}
+                {{ "app.label.barcode" | translate }}
               </label>
               <input
                 id="barcode"
@@ -123,7 +123,7 @@
       <!-- Cart lines -->
       <div class="request-header accent mb-3">
         <i class="pi pi-shopping-cart"></i>
-        {{ 'app.title.bill.items' | translate }}
+        {{ "app.title.bill.items" | translate }}
       </div>
 
       <div class="card mb-3">
@@ -140,13 +140,13 @@
       @if (scheduled()) {
         <div class="request-header danger mb-3">
           <i class="pi pi-file-check"></i>
-          {{ 'app.title.prescription' | translate }}
+          {{ "app.title.prescription" | translate }}
         </div>
         <div class="card mb-3" formGroupName="prescription">
           <div class="grid formgrid">
             <div class="col-12 md:col-6 field mb-0">
               <label class="required-field" for="doctorName">
-                {{ 'app.label.doctor.name' | translate }}
+                {{ "app.label.doctor.name" | translate }}
               </label>
               <input
                 pInputText
@@ -155,15 +155,15 @@
                 class="w-full"
                 [placeholder]="'app.placeholder.doctor.name' | translate"
               />
-              @if (hasError(prescription, 'doctorName')) {
+              @if (hasError(prescription, "doctorName")) {
                 <small class="p-error">
-                  {{ 'app.error.doctor.name' | translate }}
+                  {{ "app.error.doctor.name" | translate }}
                 </small>
               }
             </div>
             <div class="col-12 md:col-6 field mb-0">
               <label class="required-field" for="prescriptionNo">
-                {{ 'app.label.prescription.no' | translate }}
+                {{ "app.label.prescription.no" | translate }}
               </label>
               <input
                 pInputText
@@ -172,15 +172,15 @@
                 class="w-full"
                 [placeholder]="'app.placeholder.prescription.no' | translate"
               />
-              @if (hasError(prescription, 'prescriptionNo')) {
+              @if (hasError(prescription, "prescriptionNo")) {
                 <small class="p-error">
-                  {{ 'app.error.prescription.no' | translate }}
+                  {{ "app.error.prescription.no" | translate }}
                 </small>
               }
             </div>
           </div>
           <small class="hint-text mt-2 block">
-            {{ 'app.label.prescription.compliance' | translate }}
+            {{ "app.label.prescription.compliance" | translate }}
           </small>
         </div>
       }
@@ -190,29 +190,27 @@
     <div class="col-12 lg:col-4">
       <div class="request-header accent mb-3">
         <i class="pi pi-calculator"></i>
-        {{ 'app.title.bill.summary' | translate }}
+        {{ "app.title.bill.summary" | translate }}
       </div>
 
       <div class="card mb-3 summary-card">
         <div class="totals-row">
           <span>
-            {{ 'app.label.sub.total' | translate }}
+            {{ "app.label.sub.total" | translate }}
           </span>
-          <strong>
-            &#8377; {{ totals().subTotal | number: '1.2-2' }}
-          </strong>
+          <strong> &#8377; {{ totals().subTotal | number: "1.2-2" }} </strong>
         </div>
         <div class="totals-row">
           <span>
-            {{ 'app.label.item.discount' | translate }}
+            {{ "app.label.item.discount" | translate }}
           </span>
           <strong>
-            - &#8377; {{ totals().itemDiscount | number: '1.2-2' }}
+            - &#8377; {{ totals().itemDiscount | number: "1.2-2" }}
           </strong>
         </div>
         <div class="totals-row align-items-center">
           <span>
-            {{ 'app.label.bill.discount' | translate }}
+            {{ "app.label.bill.discount" | translate }}
           </span>
           <p-inputNumber
             formControlName="billDiscount"
@@ -225,48 +223,40 @@
         </div>
         <div class="totals-row">
           <span>
-            {{ 'app.label.cgst' | translate }}
+            {{ "app.label.cgst" | translate }}
           </span>
-          <strong>
-            &#8377; {{ totals().cgst | number: '1.2-2' }}
-          </strong>
+          <strong> &#8377; {{ totals().cgst | number: "1.2-2" }} </strong>
         </div>
         <div class="totals-row">
           <span>
-            {{ 'app.label.sgst' | translate }}
+            {{ "app.label.sgst" | translate }}
           </span>
-          <strong>
-            &#8377; {{ totals().sgst | number: '1.2-2' }}
-          </strong>
+          <strong> &#8377; {{ totals().sgst | number: "1.2-2" }} </strong>
         </div>
         <div class="totals-row">
           <span>
-            {{ 'app.label.round.off' | translate }}
+            {{ "app.label.round.off" | translate }}
           </span>
-          <strong>
-            &#8377; {{ totals().roundOff | number: '1.2-2' }}
-          </strong>
+          <strong> &#8377; {{ totals().roundOff | number: "1.2-2" }} </strong>
         </div>
         <div class="totals-row grand">
           <span>
-            {{ 'app.label.grand.total' | translate }}
+            {{ "app.label.grand.total" | translate }}
           </span>
-          <strong>
-            &#8377; {{ totals().grandTotal | number: '1.2-2' }}
-          </strong>
+          <strong> &#8377; {{ totals().grandTotal | number: "1.2-2" }} </strong>
         </div>
       </div>
 
       <div class="request-header accent mb-3">
         <i class="pi pi-wallet"></i>
-        {{ 'app.title.payment' | translate }}
+        {{ "app.title.payment" | translate }}
       </div>
 
       <div class="card mb-3">
         <div class="grid formgrid">
           <div class="col-12 field mb-2">
             <label for="paymentMode">
-              {{ 'app.label.payment.mode' | translate }}
+              {{ "app.label.payment.mode" | translate }}
             </label>
             <app-wrap-select
               id="paymentMode"
@@ -277,7 +267,7 @@
           </div>
           <div class="col-12 field mb-2">
             <label for="paidAmount">
-              {{ 'app.label.amount.tendered' | translate }}
+              {{ "app.label.amount.tendered" | translate }}
             </label>
             <p-inputNumber
               inputId="paidAmount"
@@ -292,11 +282,9 @@
           <div class="col-12 field mb-0">
             <div class="totals-row change">
               <span>
-                {{ 'app.label.change.due' | translate }}
+                {{ "app.label.change.due" | translate }}
               </span>
-              <strong>
-                &#8377; {{ change() | number: '1.2-2' }}
-              </strong>
+              <strong> &#8377; {{ change() | number: "1.2-2" }} </strong>
             </div>
           </div>
         </div>

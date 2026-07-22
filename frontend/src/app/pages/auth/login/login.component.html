@@ -9,9 +9,7 @@
           class="auth-brand-logo"
         />
 
-        <h2 class="auth-brand-title">
-          Smarter Pharmacy Management
-        </h2>
+        <h2 class="auth-brand-title">Smarter Pharmacy Management</h2>
         <p class="auth-brand-tagline">
           Manage inventory, billing, suppliers, staff and prescriptions — all
           from one powerful platform.
@@ -32,9 +30,7 @@
           <li>
             <i class="fa-solid fa-cart-shopping chip-success"></i>
             <div class="feat-text">
-              <span class="feat-title">
-                Fast Billing &amp; Sales
-              </span>
+              <span class="feat-title"> Fast Billing &amp; Sales </span>
               <span class="feat-sub">
                 Quick invoices and seamless checkout
               </span>
@@ -43,9 +39,7 @@
           <li>
             <i class="fa-solid fa-users-gear chip-info"></i>
             <div class="feat-text">
-              <span class="feat-title">
-                Staff &amp; Role Management
-              </span>
+              <span class="feat-title"> Staff &amp; Role Management </span>
               <span class="feat-sub">
                 Manage staff, permissions and activities
               </span>
@@ -54,9 +48,7 @@
           <li>
             <i class="fa-solid fa-shield-halved chip-premium"></i>
             <div class="feat-text">
-              <span class="feat-title">
-                Secure &amp; Reliable
-              </span>
+              <span class="feat-title"> Secure &amp; Reliable </span>
               <span class="feat-sub">
                 Advanced security with data protection
               </span>
@@ -130,16 +122,16 @@
         </div>
 
         <h1 class="auth-title">
-          {{ 'app.title.welcome.back' | translate }}
+          {{ "app.title.welcome.back" | translate }}
         </h1>
         <p class="auth-subtitle">
-          {{ 'app.title.login.subtitle' | translate }}
+          {{ "app.title.login.subtitle" | translate }}
         </p>
 
         <form [formGroup]="form" (ngSubmit)="doLogIn()" class="auth-form">
           <div class="field">
             <label for="userName" class="required-field">
-              {{ 'app.label.username' | translate }}
+              {{ "app.label.username" | translate }}
             </label>
             <div class="input-icon-wrap">
               <i class="fa-solid fa-user input-lead-icon"></i>
@@ -153,16 +145,16 @@
                 autocomplete="username"
               />
             </div>
-            @if (submitted() && hasError('userName')) {
+            @if (submitted() && hasError("userName")) {
               <small class="auth-error">{{
-                'app.error.username.required' | translate
+                "app.error.username.required" | translate
               }}</small>
             }
           </div>
 
           <div class="field">
             <label for="password" class="required-field">
-              {{ 'app.label.password' | translate }}
+              {{ "app.label.password" | translate }}
             </label>
             <div class="input-icon-wrap">
               <i class="fa-solid fa-lock input-lead-icon"></i>
@@ -185,9 +177,9 @@
                 role="button"
               ></i>
             </div>
-            @if (submitted() && hasError('password')) {
+            @if (submitted() && hasError("password")) {
               <small class="auth-error">{{
-                'app.error.password.required' | translate
+                "app.error.password.required" | translate
               }}</small>
             }
           </div>
@@ -200,11 +192,11 @@
                 [binary]="true"
               />
               <label for="rememberMe" class="remember-label">
-                {{ 'app.label.remember.me' | translate }}
+                {{ "app.label.remember.me" | translate }}
               </label>
             </div>
             <a routerLink="/auth/forgot-password" class="auth-link">
-              {{ 'app.label.forgot.password' | translate }}
+              {{ "app.label.forgot.password" | translate }}
             </a>
           </div>
 
@@ -217,18 +209,12 @@
         </form>
 
         <div class="trust-badges">
-          <span>
-            <i class="fa-solid fa-lock"></i> Secure Login
-          </span>
-          <span class="dot">
-            •
-          </span>
+          <span> <i class="fa-solid fa-lock"></i> Secure Login </span>
+          <span class="dot"> • </span>
           <span>
             <i class="fa-solid fa-shield-halved"></i> 256-bit Encryption
           </span>
-          <span class="dot">
-            •
-          </span>
+          <span class="dot"> • </span>
           <span>
             <i class="fa-solid fa-hospital"></i> Trusted by 250+ Pharmacies
           </span>
@@ -242,13 +228,9 @@
         <span class="footer-right">
           <span class="footer-links">
             <a href="#" (click)="$event.preventDefault()">Privacy</a>
-            <span class="sep">
-              •
-            </span>
+            <span class="sep"> • </span>
             <a href="#" (click)="$event.preventDefault()">Terms</a>
-            <span class="sep">
-              •
-            </span>
+            <span class="sep"> • </span>
             <a href="#" (click)="$event.preventDefault()">Support</a>
           </span>
           <span class="footer-copy"

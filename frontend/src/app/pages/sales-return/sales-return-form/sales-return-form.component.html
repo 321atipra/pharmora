@@ -14,7 +14,7 @@
   <!-- Header -->
   <div class="request-header accent mb-3">
     <i class="pi pi-file-edit"></i>
-    {{ 'app.title.sales.return.details' | translate }}
+    {{ "app.title.sales.return.details" | translate }}
     @if (status()) {
       <div class="request-action">
         <p-tag [value]="status()!" severity="info" />
@@ -26,7 +26,7 @@
     <div class="grid formgrid">
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="invoiceId">
-          {{ 'app.label.invoice' | translate }}
+          {{ "app.label.invoice" | translate }}
         </label>
         <app-wrap-select
           id="invoiceId"
@@ -35,32 +35,32 @@
           [placeholder]="'app.placeholder.lookup.invoice' | translate"
           (changed)="onInvoiceChange($event)"
         />
-        @if (hasError(form, 'invoiceId')) {
+        @if (hasError(form, "invoiceId")) {
           <small class="p-error">
-            {{ 'app.error.invoice.required' | translate }}
+            {{ "app.error.invoice.required" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="returnDate">
-          {{ 'app.label.return.date' | translate }}
+          {{ "app.label.return.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="returnDate"
           formControlName="returnDate"
           [placeholder]="'app.placeholder.return.date' | translate"
         />
-        @if (hasError(form, 'returnDate')) {
+        @if (hasError(form, "returnDate")) {
           <small class="p-error">
-            {{ 'app.error.return.date' | translate }}
+            {{ "app.error.return.date" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="reasonCode">
-          {{ 'app.label.reason.code' | translate }}
+          {{ "app.label.reason.code" | translate }}
         </label>
         <app-wrap-select
           id="reasonCode"
@@ -68,16 +68,16 @@
           [options]="reasonOptions"
           [placeholder]="'app.placeholder.reason.code' | translate"
         />
-        @if (hasError(form, 'reasonCode')) {
+        @if (hasError(form, "reasonCode")) {
           <small class="p-error">
-            {{ 'app.error.reason.code' | translate }}
+            {{ "app.error.reason.code" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="refundMode">
-          {{ 'app.label.refund.mode' | translate }}
+          {{ "app.label.refund.mode" | translate }}
         </label>
         <app-wrap-select
           id="refundMode"
@@ -85,9 +85,9 @@
           [options]="refundModeOptions"
           [placeholder]="'app.placeholder.refund.mode' | translate"
         />
-        @if (hasError(form, 'refundMode')) {
+        @if (hasError(form, "refundMode")) {
           <small class="p-error">
-            {{ 'app.error.refund.mode' | translate }}
+            {{ "app.error.refund.mode" | translate }}
           </small>
         }
       </div>
@@ -97,7 +97,7 @@
   <!-- Return lines -->
   <div class="request-header accent mb-3">
     <i class="pi pi-list"></i>
-    {{ 'app.title.return.items' | translate }}
+    {{ "app.title.return.items" | translate }}
   </div>
 
   <div class="card mb-3">
@@ -115,27 +115,27 @@
         <div class="totals-box">
           <div class="totals-row">
             <span>
-              {{ 'app.label.gst.reversal' | translate }}
+              {{ "app.label.gst.reversal" | translate }}
             </span>
             <strong>
-              &#8377; {{ totals().gstReversal | number: '1.2-2' }}
+              &#8377; {{ totals().gstReversal | number: "1.2-2" }}
             </strong>
           </div>
           <div class="totals-row grand">
             <span>
-              {{ 'app.label.refund.amount' | translate }}
+              {{ "app.label.refund.amount" | translate }}
             </span>
             <strong>
-              &#8377; {{ totals().refundAmount | number: '1.2-2' }}
+              &#8377; {{ totals().refundAmount | number: "1.2-2" }}
             </strong>
           </div>
           @if (needsApproval()) {
             <small class="hint-text">
-              {{ 'app.label.return.approval.band' | translate }}
+              {{ "app.label.return.approval.band" | translate }}
             </small>
           } @else {
             <small class="hint-text">
-              {{ 'app.label.return.auto.approve.band' | translate }}
+              {{ "app.label.return.auto.approve.band" | translate }}
             </small>
           }
         </div>

@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -13,12 +13,15 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
+import { StatCard } from '@/core/interface/common-stat-config';
 import { BatchService } from '@/core/service/batch.service';
 import { Batch, BatchStatus } from '@/core/interface/batch.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { BatchStatusEnum } from '@/core/constrains/batch.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 /** Batch row with precomputed display dates (dd-MMM-yyyy). */
 type BatchRow = Batch & { mfgDateDisplay: string; expiryDateDisplay: string };
@@ -28,13 +31,14 @@ type BatchRow = Batch & { mfgDateDisplay: string; expiryDateDisplay: string };
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DecimalPipe,
     TranslatePipe,
     ToastModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    CommonStatsComponent,
+    NgClass,
   ],
   templateUrl: './batch-list.component.html',
   styleUrl: './batch-list.component.scss',
@@ -43,6 +47,11 @@ export class BatchListComponent {
   private readonly service = inject(BatchService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   readonly BATCH_TABLE_CONFIG: CommonTableConfig = {
     tableId: 'batch-list-table',
@@ -175,6 +184,34 @@ export class BatchListComponent {
       this.service.getAll().filter((b) => b.status === BatchStatusEnum.EXPIRED)
         .length,
   );
+
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.total.batches',
+      value: this.totalBatches(),
+      icon: 'pi pi-clone',
+      variant: 'info',
+    },
+    {
+      label: 'app.label.total.stock.value',
+      value: this.totalStockValue(),
+      icon: 'pi pi-wallet',
+      variant: 'primary',
+      currency: true,
+    },
+    {
+      label: 'app.label.near.expiry.count',
+      value: this.nearExpiryCount(),
+      icon: 'pi pi-clock',
+      variant: 'accent',
+    },
+    {
+      label: 'app.label.expired.count',
+      value: this.expiredCount(),
+      icon: 'pi pi-ban',
+      variant: 'danger',
+    },
+  ]);
 
   private applyFilters(rows: Batch[]): Batch[] {
     const term = ((this.filters['searchBatch'] as string) || '')

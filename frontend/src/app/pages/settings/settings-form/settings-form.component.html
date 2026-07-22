@@ -9,7 +9,7 @@
 
 <div class="request-header accent mb-3">
   <i class="pi pi-cog"></i>
-  {{ groupName() || ('app.title.settings' | translate) }}
+  {{ groupName() || ("app.title.settings" | translate) }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -18,7 +18,7 @@
       <!-- Store identity -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="storeName">
-          {{ 'app.label.store.name' | translate }}
+          {{ "app.label.store.name" | translate }}
         </label>
         <input
           pInputText
@@ -27,16 +27,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.store.name' | translate"
         />
-        @if (hasError('storeName', 'required')) {
+        @if (hasError("storeName", "required")) {
           <small class="p-error">
-            {{ 'app.error.store.name' | translate }}
+            {{ "app.error.store.name" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="drugLicenseNo">
-          {{ 'app.label.drug.license.no' | translate }}
+          {{ "app.label.drug.license.no" | translate }}
         </label>
         <input
           pInputText
@@ -45,16 +45,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.drug.license.no' | translate"
         />
-        @if (hasError('drugLicenseNo', 'required')) {
+        @if (hasError("drugLicenseNo", "required")) {
           <small class="p-error">{{
-            'app.error.drug.license.no' | translate
+            "app.error.drug.license.no" | translate
           }}</small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="gstin">
-          {{ 'app.label.gstin' | translate }}
+          {{ "app.label.gstin" | translate }}
         </label>
         <input
           pInputText
@@ -63,20 +63,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.gstin' | translate"
         />
-        @if (hasError('gstin', 'pattern')) {
+        @if (hasError("gstin", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.gstin.invalid' | translate }}
+            {{ "app.error.gstin.invalid" | translate }}
           </small>
         } @else {
           <small class="hint-text">{{
-            'app.label.gstin.optional.hint' | translate
+            "app.label.gstin.optional.hint" | translate
           }}</small>
         }
       </div>
 
       <div class="col-12 field">
         <label for="address">
-          {{ 'app.label.address' | translate }}
+          {{ "app.label.address" | translate }}
         </label>
         <textarea
           pTextarea
@@ -91,7 +91,7 @@
       <!-- Contact -->
       <div class="col-12 md:col-4 field">
         <label for="phone">
-          {{ 'app.label.phone' | translate }}
+          {{ "app.label.phone" | translate }}
         </label>
         <input
           pInputText
@@ -100,16 +100,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.phone' | translate"
         />
-        @if (hasError('phone', 'pattern')) {
+        @if (hasError("phone", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.phone.invalid' | translate }}
+            {{ "app.error.phone.invalid" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="email">
-          {{ 'app.label.email' | translate }}
+          {{ "app.label.email" | translate }}
         </label>
         <input
           pInputText
@@ -118,16 +118,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.email' | translate"
         />
-        @if (hasError('email', 'email')) {
+        @if (hasError("email", "email")) {
           <small class="p-error">
-            {{ 'app.error.email.invalid' | translate }}
+            {{ "app.error.email.invalid" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="invoicePrefix">
-          {{ 'app.label.invoice.prefix' | translate }}
+          {{ "app.label.invoice.prefix" | translate }}
         </label>
         <input
           pInputText
@@ -136,9 +136,9 @@
           class="w-full"
           [placeholder]="'app.placeholder.invoice.prefix' | translate"
         />
-        @if (hasError('invoicePrefix', 'required')) {
+        @if (hasError("invoicePrefix", "required")) {
           <small class="p-error">{{
-            'app.error.invoice.prefix' | translate
+            "app.error.invoice.prefix" | translate
           }}</small>
         }
       </div>
@@ -146,7 +146,7 @@
       <!-- Defaults -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="defaultGstSlab">
-          {{ 'app.label.default.gst.slab' | translate }}
+          {{ "app.label.default.gst.slab" | translate }}
         </label>
         <app-wrap-select
           id="defaultGstSlab"
@@ -154,16 +154,16 @@
           [options]="gstSlabOptions"
           [placeholder]="'app.placeholder.default.gst.slab' | translate"
         />
-        @if (hasError('defaultGstSlab')) {
+        @if (hasError("defaultGstSlab")) {
           <small class="p-error">{{
-            'app.error.default.gst.slab' | translate
+            "app.error.default.gst.slab" | translate
           }}</small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="currency">
-          {{ 'app.label.currency' | translate }}
+          {{ "app.label.currency" | translate }}
         </label>
         <app-wrap-select
           id="currency"
@@ -175,7 +175,7 @@
 
       <div class="col-12 md:col-4 field">
         <label for="lowStockAlert">
-          {{ 'app.label.low.stock.alert' | translate }}
+          {{ "app.label.low.stock.alert" | translate }}
         </label>
         <p-inputNumber
           inputId="lowStockAlert"
@@ -183,9 +183,9 @@
           class="w-full"
           [min]="0"
         />
-        @if (hasError('lowStockAlert', 'min')) {
+        @if (hasError("lowStockAlert", "min")) {
           <small class="p-error">{{
-            'app.error.low.stock.min' | translate
+            "app.error.low.stock.min" | translate
           }}</small>
         }
       </div>

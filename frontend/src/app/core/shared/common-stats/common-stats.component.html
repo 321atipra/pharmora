@@ -8,7 +8,9 @@
           </div>
           <div class="info">
             <div class="info-text">
-              <span>{{ s.label | translate }}</span>
+              <span>
+                {{ s.label | translate }}
+              </span>
               <strong>
                 @if (s.currency) {
                   &#8377; {{ s.value | number: '1.2-2' }}

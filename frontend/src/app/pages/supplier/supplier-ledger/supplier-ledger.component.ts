@@ -6,7 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe, Location } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -16,7 +16,9 @@ import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
+import { StatCard } from '@/core/interface/common-stat-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SupplierService } from '@/core/service/supplier.service';
 import {
@@ -33,7 +35,6 @@ type LedgerRow = SupplierLedgerEntry & { dateDisplay: string };
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DecimalPipe,
     FormsModule,
     TranslatePipe,
     ToastModule,
@@ -41,6 +42,7 @@ type LedgerRow = SupplierLedgerEntry & { dateDisplay: string };
     SelectModule,
     BreadcrumbsComponent,
     CommonTableComponent,
+    CommonStatsComponent,
   ],
   templateUrl: './supplier-ledger.component.html',
   styleUrl: './supplier-ledger.component.scss',
@@ -110,6 +112,30 @@ export class SupplierLedgerComponent implements OnInit {
   readonly outstanding = computed(
     () => this.supplier()?.outstandingBalance ?? 0,
   );
+
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.outstanding.balance',
+      value: this.outstanding(),
+      icon: 'pi pi-wallet',
+      variant: 'danger',
+      currency: true,
+    },
+    {
+      label: 'app.label.total.debit',
+      value: this.totalDebit(),
+      icon: 'pi pi-arrow-down-left',
+      variant: 'primary',
+      currency: true,
+    },
+    {
+      label: 'app.label.total.credit',
+      value: this.totalCredit(),
+      icon: 'pi pi-arrow-up-right',
+      variant: 'info',
+      currency: true,
+    },
+  ]);
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');

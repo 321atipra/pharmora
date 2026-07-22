@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -20,6 +20,7 @@ import { ReportService } from '@/core/service/report.service';
 import { Report } from '@/core/interface/report.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { ReportCategory } from '@/core/constrains/report.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 type ReportRow = Report & { lastGeneratedDisplay: string };
 
@@ -35,6 +36,7 @@ type ReportRow = Report & { lastGeneratedDisplay: string };
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './report-list.component.html',
   styleUrl: './report-list.component.scss',
@@ -44,7 +46,12 @@ export class ReportListComponent {
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   private decorate(rows: Report[]): ReportRow[] {
     return rows.map((r) => ({

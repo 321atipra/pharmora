@@ -11,7 +11,7 @@
 
 <div class="request-header accent mb-3">
   <i class="pi pi-user"></i>
-  {{ 'app.title.customer.details' | translate }}
+  {{ "app.title.customer.details" | translate }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -20,7 +20,7 @@
       <!-- Identity -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="name">
-          {{ 'app.label.customer.name' | translate }}
+          {{ "app.label.customer.name" | translate }}
         </label>
         <input
           pInputText
@@ -29,20 +29,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.customer.name' | translate"
         />
-        @if (hasError('name', 'required')) {
+        @if (hasError("name", "required")) {
           <small class="p-error">
-            {{ 'app.error.customer.name' | translate }}
+            {{ "app.error.customer.name" | translate }}
           </small>
-        } @else if (hasError('name', 'maxlength')) {
+        } @else if (hasError("name", "maxlength")) {
           <small class="p-error">
-            {{ 'app.error.customer.name.max' | translate }}
+            {{ "app.error.customer.name.max" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="phone">
-          {{ 'app.label.phone' | translate }}
+          {{ "app.label.phone" | translate }}
         </label>
         <input
           pInputText
@@ -51,24 +51,24 @@
           class="w-full"
           [placeholder]="'app.placeholder.phone' | translate"
         />
-        @if (hasError('phone', 'required')) {
+        @if (hasError("phone", "required")) {
           <small class="p-error">
-            {{ 'app.error.phone' | translate }}
+            {{ "app.error.phone" | translate }}
           </small>
-        } @else if (hasError('phone', 'pattern')) {
+        } @else if (hasError("phone", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.phone.invalid' | translate }}
+            {{ "app.error.phone.invalid" | translate }}
           </small>
-        } @else if (hasError('phone', 'duplicate')) {
+        } @else if (hasError("phone", "duplicate")) {
           <small class="p-error">
-            {{ 'app.error.phone.duplicate' | translate }}
+            {{ "app.error.phone.duplicate" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="gstin">
-          {{ 'app.label.gstin' | translate }}
+          {{ "app.label.gstin" | translate }}
         </label>
         <input
           pInputText
@@ -77,20 +77,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.gstin' | translate"
         />
-        @if (hasError('gstin', 'pattern')) {
+        @if (hasError("gstin", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.gstin.invalid' | translate }}
+            {{ "app.error.gstin.invalid" | translate }}
           </small>
         } @else {
           <small class="hint-text">
-            {{ 'app.label.gstin.optional.hint' | translate }}
+            {{ "app.label.gstin.optional.hint" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 field">
         <label for="address">
-          {{ 'app.label.address' | translate }}
+          {{ "app.label.address" | translate }}
         </label>
         <textarea
           pTextarea
@@ -105,7 +105,7 @@
       <!-- Classification -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="customerType">
-          {{ 'app.label.customer.type' | translate }}
+          {{ "app.label.customer.type" | translate }}
         </label>
         <app-wrap-select
           id="customerType"
@@ -113,9 +113,9 @@
           [options]="typeOptions"
           [placeholder]="'app.placeholder.customer.type' | translate"
         />
-        @if (hasError('customerType')) {
+        @if (hasError("customerType")) {
           <small class="p-error">
-            {{ 'app.error.customer.type' | translate }}
+            {{ "app.error.customer.type" | translate }}
           </small>
         }
       </div>
@@ -123,7 +123,7 @@
       @if (isCredit) {
         <div class="col-12 md:col-4 field">
           <label class="required-field" for="creditLimit">
-            {{ 'app.label.credit.limit' | translate }}
+            {{ "app.label.credit.limit" | translate }}
           </label>
           <p-inputNumber
             inputId="creditLimit"
@@ -133,13 +133,13 @@
             currency="INR"
             locale="en-IN"
           />
-          @if (hasError('creditLimit', 'required')) {
+          @if (hasError("creditLimit", "required")) {
             <small class="p-error">
-              {{ 'app.error.credit.limit' | translate }}
+              {{ "app.error.credit.limit" | translate }}
             </small>
-          } @else if (hasError('creditLimit', 'min')) {
+          } @else if (hasError("creditLimit", "min")) {
             <small class="p-error">
-              {{ 'app.error.credit.limit.min' | translate }}
+              {{ "app.error.credit.limit.min" | translate }}
             </small>
           }
         </div>
@@ -147,7 +147,7 @@
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="status">
-          {{ 'app.label.status' | translate }}
+          {{ "app.label.status" | translate }}
         </label>
         <app-wrap-select
           id="status"
@@ -155,16 +155,16 @@
           [options]="statusOptions"
           [placeholder]="'app.placeholder.status' | translate"
         />
-        @if (hasError('status')) {
+        @if (hasError("status")) {
           <small class="p-error">
-            {{ 'app.error.status' | translate }}
+            {{ "app.error.status" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="outstandingBalance">
-          {{ 'app.label.outstanding.balance' | translate }}
+          {{ "app.label.outstanding.balance" | translate }}
         </label>
         <p-inputNumber
           inputId="outstandingBalance"
@@ -175,13 +175,13 @@
           locale="en-IN"
         />
         <small class="hint-text">
-          {{ 'app.label.computed.readonly' | translate }}
+          {{ "app.label.computed.readonly" | translate }}
         </small>
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="loyaltyPoints">
-          {{ 'app.label.loyalty.points' | translate }}
+          {{ "app.label.loyalty.points" | translate }}
         </label>
         <p-inputNumber
           inputId="loyaltyPoints"
@@ -189,7 +189,7 @@
           class="w-full"
         />
         <small class="hint-text">
-          {{ 'app.label.computed.readonly' | translate }}
+          {{ "app.label.computed.readonly" | translate }}
         </small>
       </div>
     </div>
@@ -199,7 +199,7 @@
   @if (isEdit && purchases().length > 0) {
     <div class="request-header accent mb-3">
       <i class="pi pi-history"></i>
-      {{ 'app.title.purchase.history' | translate }}
+      {{ "app.title.purchase.history" | translate }}
     </div>
     <div class="card mb-3">
       <app-common-table

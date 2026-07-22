@@ -9,7 +9,7 @@
 
 <div class="request-header accent mb-3">
   <i class="pi pi-cog"></i>
-  {{ 'app.title.report.parameters' | translate }}
+  {{ "app.title.report.parameters" | translate }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -17,7 +17,7 @@
     <div class="grid formgrid">
       <div class="col-12 md:col-6 field">
         <label class="required-field" for="reportType">
-          {{ 'app.label.report.type' | translate }}
+          {{ "app.label.report.type" | translate }}
         </label>
         <app-wrap-select
           id="reportType"
@@ -25,16 +25,16 @@
           [options]="reportOptions"
           [placeholder]="'app.placeholder.report.type' | translate"
         />
-        @if (hasError('reportType')) {
+        @if (hasError("reportType")) {
           <small class="p-error">
-            {{ 'app.error.report.type' | translate }}
+            {{ "app.error.report.type" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-6 field">
         <label class="required-field" for="format">
-          {{ 'app.label.format' | translate }}
+          {{ "app.label.format" | translate }}
         </label>
         <app-wrap-select
           id="format"
@@ -42,41 +42,41 @@
           [options]="formatOptions"
           [placeholder]="'app.placeholder.format' | translate"
         />
-        @if (hasError('format')) {
+        @if (hasError("format")) {
           <small class="p-error">
-            {{ 'app.error.format' | translate }}
+            {{ "app.error.format" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-6 field">
         <label class="required-field" for="dateFrom">
-          {{ 'app.label.from.date' | translate }}
+          {{ "app.label.from.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="dateFrom"
           formControlName="dateFrom"
           [placeholder]="'app.placeholder.from.date' | translate"
         />
-        @if (hasError('dateFrom')) {
+        @if (hasError("dateFrom")) {
           <small class="p-error">
-            {{ 'app.error.date.from' | translate }}
+            {{ "app.error.date.from" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-6 field">
         <label class="required-field" for="dateTo">
-          {{ 'app.label.to.date' | translate }}
+          {{ "app.label.to.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="dateTo"
           formControlName="dateTo"
           [placeholder]="'app.placeholder.to.date' | translate"
         />
-        @if (hasError('dateTo')) {
+        @if (hasError("dateTo")) {
           <small class="p-error">
-            {{ 'app.error.date.to' | translate }}
+            {{ "app.error.date.to" | translate }}
           </small>
         }
       </div>

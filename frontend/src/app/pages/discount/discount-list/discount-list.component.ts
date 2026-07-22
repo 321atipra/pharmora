@@ -12,10 +12,15 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
-import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { CommonTabViewComponent } from '@/core/shared/common-tab-view/common-tab-view.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
-import { CommonTableConfig } from '@/core/interface/common-table-config';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { StatCard } from '@/core/interface/common-stat-config';
+import {
+  CommonTableConfig,
+  TabItem,
+} from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
@@ -33,6 +38,9 @@ import {
   DiscountStatusEnum,
   DiscountTypeEnum,
 } from '@/core/constrains/discount.constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
+import { NgClass } from '@angular/common';
 
 type DiscountRuleRow = DiscountRule & {
   validFromDisplay: string;
@@ -48,9 +56,11 @@ type DiscountRuleRow = DiscountRule & {
     ToastModule,
     ButtonModule,
     BreadcrumbsComponent,
-    CommonTableComponent,
+    CommonStatsComponent,
+    CommonTabViewComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './discount-list.component.html',
   styleUrl: './discount-list.component.scss',
@@ -62,6 +72,7 @@ export class DiscountListComponent {
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
   private readonly datePipe = new DatePipe('en-US');
+  private readonly layoutService = inject(LayoutService);
 
   private decorate(rows: DiscountRule[]): DiscountRuleRow[] {
     return rows.map((r) => ({
@@ -71,6 +82,13 @@ export class DiscountListComponent {
       validToDisplay: this.datePipe.transform(r.validTo, 'dd-MMM-yyyy') ?? '',
     }));
   }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
 
   // ── Filter state ──────────────────────────────────
   /** Filter model bound to the shared `app-common-filters` bar. */
@@ -133,6 +151,47 @@ export class DiscountListComponent {
     this.decorate(this.service.getAll()),
   );
   readonly roleCaps: RoleDiscountCap[] = this.service.getRoleCaps();
+
+  /** Active top-level tab: 0 = Discount Rules, 1 = Role Caps. */
+  readonly activeTab = signal(0);
+
+  /** Data + config for the shared tab-view table, driven by the active tab. */
+  readonly tabData = computed<Record<string, unknown>[]>(
+    () =>
+      (this.activeTab() === 1
+        ? this.roleCaps
+        : this.rules()) as unknown as Record<string, unknown>[],
+  );
+  readonly tabTableConfig = computed<CommonTableConfig>(() =>
+    this.activeTab() === 1
+      ? this.ROLE_CAPS_TABLE_CONFIG
+      : this.RULES_TABLE_CONFIG,
+  );
+
+  readonly tabList = computed<TabItem[]>(() => [
+    {
+      value: 0,
+      theme: 'teal',
+      title: 'Discount Rules',
+      subTitle: 'app.title.discount.subtitle',
+      icon: 'pi pi-tags',
+      background: 'primary',
+      color: 'text-primary',
+      notify: true,
+      notificationCount: this.rules().length,
+    },
+    {
+      value: 1,
+      theme: 'blue',
+      title: 'Role Caps',
+      subTitle: 'app.label.role',
+      icon: 'pi pi-shield',
+      background: 'info',
+      color: 'text-blue-600',
+      notify: true,
+      notificationCount: this.roleCaps.length,
+    },
+  ]);
 
   readonly RULES_TABLE_CONFIG: CommonTableConfig = {
     tableId: 'discount-rules',
@@ -248,6 +307,10 @@ export class DiscountListComponent {
         .filter((r) => r.status === DiscountStatusEnum.ACTIVE).length,
   );
 
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
   readonly scheduledCount = computed(
     () =>
       this.service
@@ -265,6 +328,34 @@ export class DiscountListComponent {
   readonly approvalCount = computed(
     () => this.service.getAll().filter((r) => r.requiresApproval).length,
   );
+
+  /** Summary KPI cards for the shared `app-common-stats` bar. */
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.active.rules',
+      value: this.activeCount(),
+      icon: 'pi pi-check-circle',
+      variant: 'success',
+    },
+    {
+      label: 'app.label.scheduled.rules',
+      value: this.scheduledCount(),
+      icon: 'pi pi-calendar-clock',
+      variant: 'info',
+    },
+    {
+      label: 'app.label.expired.rules',
+      value: this.expiredCount(),
+      icon: 'pi pi-times-circle',
+      variant: 'danger',
+    },
+    {
+      label: 'app.label.approval.rules',
+      value: this.approvalCount(),
+      icon: 'pi pi-shield',
+      variant: 'accent',
+    },
+  ]);
 
   addRule(): void {
     this.router.navigate(['/discount/create']);
@@ -333,13 +424,20 @@ export class DiscountListComponent {
     });
   }
 
-  handleAction(event: { action: string; row: DiscountRule }): void {
+  handleAction(event: {
+    action: string;
+    tab?: number | Partial<TabItem>;
+    row: Record<string, unknown> | null;
+  }): void {
     switch (event.action) {
+      case ActionConstant.TAB_CHANGE:
+        this.activeTab.set(typeof event.tab === 'number' ? event.tab : 0);
+        break;
       case ActionConstant.EDIT:
-        this.editRule(event.row);
+        if (event.row) this.editRule(event.row as unknown as DiscountRule);
         break;
       case ActionConstant.DELETE:
-        this.confirmRemove(event.row);
+        if (event.row) this.confirmRemove(event.row as unknown as DiscountRule);
         break;
     }
   }
@@ -348,7 +446,11 @@ export class DiscountListComponent {
     return row.id;
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.addRule();
+      return;
+    }
     this.notify();
   }
 

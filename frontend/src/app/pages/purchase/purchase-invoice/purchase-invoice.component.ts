@@ -14,7 +14,9 @@ import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
+import { StatCard } from '@/core/interface/common-stat-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { PurchaseService } from '@/core/service/purchase.service';
 import { MatchRow } from '@/core/interface/purchase.interface';
@@ -32,6 +34,7 @@ import { SelectOption } from '@/core/interface/select-option.interface';
     SelectModule,
     BreadcrumbsComponent,
     CommonTableComponent,
+    CommonStatsComponent,
   ],
   templateUrl: './purchase-invoice.component.html',
   styleUrl: './purchase-invoice.component.scss',
@@ -102,6 +105,21 @@ export class PurchaseInvoiceComponent {
   readonly allMatched = computed(
     () => this.rows().length > 0 && this.mismatchCount() === 0,
   );
+
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.matched.lines',
+      value: this.matchedCount(),
+      icon: 'pi pi-check-circle',
+      variant: 'success',
+    },
+    {
+      label: 'app.label.mismatch.lines',
+      value: this.mismatchCount(),
+      icon: 'pi pi-exclamation-triangle',
+      variant: 'danger',
+    },
+  ]);
 
   onPoChange(id: number | null): void {
     this.selectedPoId.set(id);

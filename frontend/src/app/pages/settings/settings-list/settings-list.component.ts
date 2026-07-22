@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -19,6 +19,7 @@ import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SettingsService } from '@/core/service/settings.service';
 import { SettingGroup } from '@/core/interface/settings.interface';
+import { LayoutService } from '@/layout/service/layout.service';
 
 /** Setting-group row plus a preformatted last-updated string for display. */
 type SettingGroupRow = SettingGroup & { updatedAtDisplay: string };
@@ -35,6 +36,7 @@ type SettingGroupRow = SettingGroup & { updatedAtDisplay: string };
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './settings-list.component.html',
   styleUrl: './settings-list.component.scss',
@@ -44,7 +46,12 @@ export class SettingsListComponent {
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   /** Filter model bound to the shared `app-common-filters` bar. */
   filters: Record<string, unknown> = { searchName: '' };

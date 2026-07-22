@@ -11,7 +11,7 @@
 
 <div class="request-header accent mb-3">
   <i class="pi pi-pills"></i>
-  {{ 'app.title.medicine.details' | translate }}
+  {{ "app.title.medicine.details" | translate }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -20,7 +20,7 @@
       <!-- Identity -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="genericName">
-          {{ 'app.label.generic.name' | translate }}
+          {{ "app.label.generic.name" | translate }}
         </label>
         <input
           pInputText
@@ -29,16 +29,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.generic.name' | translate"
         />
-        @if (hasError('genericName')) {
+        @if (hasError("genericName")) {
           <small class="p-error">
-            {{ 'app.error.generic.name' | translate }}
+            {{ "app.error.generic.name" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="brandName">
-          {{ 'app.label.brand.name' | translate }}
+          {{ "app.label.brand.name" | translate }}
         </label>
         <input
           pInputText
@@ -47,16 +47,16 @@
           class="w-full"
           [placeholder]="'app.placeholder.brand.name' | translate"
         />
-        @if (hasError('brandName')) {
+        @if (hasError("brandName")) {
           <small class="p-error">
-            {{ 'app.error.brand.name' | translate }}
+            {{ "app.error.brand.name" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="manufacturer">
-          {{ 'app.label.manufacturer' | translate }}
+          {{ "app.label.manufacturer" | translate }}
         </label>
         <input
           pInputText
@@ -65,9 +65,9 @@
           class="w-full"
           [placeholder]="'app.placeholder.manufacturer' | translate"
         />
-        @if (hasError('manufacturer')) {
+        @if (hasError("manufacturer")) {
           <small class="p-error">
-            {{ 'app.error.manufacturer' | translate }}
+            {{ "app.error.manufacturer" | translate }}
           </small>
         }
       </div>
@@ -75,7 +75,7 @@
       <!-- Classification -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="category">
-          {{ 'app.label.category' | translate }}
+          {{ "app.label.category" | translate }}
         </label>
         <app-wrap-select
           id="category"
@@ -83,16 +83,16 @@
           [options]="categoryOptions"
           [placeholder]="'app.placeholder.category' | translate"
         />
-        @if (hasError('category')) {
+        @if (hasError("category")) {
           <small class="p-error">
-            {{ 'app.error.category' | translate }}
+            {{ "app.error.category" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="subCategory">
-          {{ 'app.label.sub.category' | translate }}
+          {{ "app.label.sub.category" | translate }}
         </label>
         <input
           pInputText
@@ -105,7 +105,7 @@
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="scheduleType">
-          {{ 'app.label.schedule.type' | translate }}
+          {{ "app.label.schedule.type" | translate }}
         </label>
         <app-wrap-select
           id="scheduleType"
@@ -113,16 +113,16 @@
           [options]="scheduleOptions"
           [placeholder]="'app.placeholder.schedule.type' | translate"
         />
-        @if (hasError('scheduleType')) {
+        @if (hasError("scheduleType")) {
           <small class="p-error">
-            {{ 'app.error.schedule.type' | translate }}
+            {{ "app.error.schedule.type" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="prescriptionRequired">
-          {{ 'app.label.prescription.required' | translate }}
+          {{ "app.label.prescription.required" | translate }}
         </label>
         <app-wrap-select
           id="prescriptionRequired"
@@ -131,14 +131,14 @@
           [placeholder]="'app.placeholder.select' | translate"
         />
         <small class="hint-text">
-          {{ 'app.label.prescription.hint' | translate }}
+          {{ "app.label.prescription.hint" | translate }}
         </small>
       </div>
 
       <!-- Tax -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="hsnCode">
-          {{ 'app.label.hsn.code' | translate }}
+          {{ "app.label.hsn.code" | translate }}
         </label>
         <input
           pInputText
@@ -147,20 +147,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.hsn.code' | translate"
         />
-        @if (hasError('hsnCode', 'required')) {
+        @if (hasError("hsnCode", "required")) {
           <small class="p-error">
-            {{ 'app.error.hsn.code' | translate }}
+            {{ "app.error.hsn.code" | translate }}
           </small>
-        } @else if (hasError('hsnCode', 'pattern')) {
+        } @else if (hasError("hsnCode", "pattern")) {
           <small class="p-error">
-            {{ 'app.error.hsn.code.invalid' | translate }}
+            {{ "app.error.hsn.code.invalid" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="gstSlab">
-          {{ 'app.label.gst.slab' | translate }}
+          {{ "app.label.gst.slab" | translate }}
         </label>
         <app-wrap-select
           id="gstSlab"
@@ -168,9 +168,9 @@
           [options]="gstOptions"
           [placeholder]="'app.placeholder.gst.slab' | translate"
         />
-        @if (hasError('gstSlab')) {
+        @if (hasError("gstSlab")) {
           <small class="p-error">
-            {{ 'app.error.gst.slab' | translate }}
+            {{ "app.error.gst.slab" | translate }}
           </small>
         }
       </div>
@@ -178,7 +178,7 @@
       <!-- Pack configuration -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="unitOfMeasure">
-          {{ 'app.label.unit.of.measure' | translate }}
+          {{ "app.label.unit.of.measure" | translate }}
         </label>
         <app-wrap-select
           id="unitOfMeasure"
@@ -186,16 +186,16 @@
           [options]="uomOptions"
           [placeholder]="'app.placeholder.unit.of.measure' | translate"
         />
-        @if (hasError('unitOfMeasure')) {
+        @if (hasError("unitOfMeasure")) {
           <small class="p-error">
-            {{ 'app.error.unit.of.measure' | translate }}
+            {{ "app.error.unit.of.measure" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="packType">
-          {{ 'app.label.pack.type' | translate }}
+          {{ "app.label.pack.type" | translate }}
         </label>
         <app-wrap-select
           id="packType"
@@ -203,16 +203,16 @@
           [options]="packOptions"
           [placeholder]="'app.placeholder.pack.type' | translate"
         />
-        @if (hasError('packType')) {
+        @if (hasError("packType")) {
           <small class="p-error">
-            {{ 'app.error.pack.type' | translate }}
+            {{ "app.error.pack.type" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="baseUnitConversionFactor">
-          {{ 'app.label.conversion.factor' | translate }}
+          {{ "app.label.conversion.factor" | translate }}
         </label>
         <p-inputNumber
           inputId="baseUnitConversionFactor"
@@ -221,13 +221,13 @@
           [min]="1"
           [showButtons]="true"
         />
-        @if (hasError('baseUnitConversionFactor', 'required')) {
+        @if (hasError("baseUnitConversionFactor", "required")) {
           <small class="p-error">
-            {{ 'app.error.conversion.factor' | translate }}
+            {{ "app.error.conversion.factor" | translate }}
           </small>
-        } @else if (hasError('baseUnitConversionFactor', 'min')) {
+        } @else if (hasError("baseUnitConversionFactor", "min")) {
           <small class="p-error">
-            {{ 'app.error.conversion.factor.min' | translate }}
+            {{ "app.error.conversion.factor.min" | translate }}
           </small>
         }
       </div>
@@ -235,7 +235,7 @@
       <!-- Stock control -->
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="reorderLevel">
-          {{ 'app.label.reorder.level' | translate }}
+          {{ "app.label.reorder.level" | translate }}
         </label>
         <p-inputNumber
           inputId="reorderLevel"
@@ -243,16 +243,16 @@
           class="w-full"
           [min]="0"
         />
-        @if (hasError('reorderLevel')) {
+        @if (hasError("reorderLevel")) {
           <small class="p-error">
-            {{ 'app.error.reorder.level' | translate }}
+            {{ "app.error.reorder.level" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="rackLocation">
-          {{ 'app.label.rack.location' | translate }}
+          {{ "app.label.rack.location" | translate }}
         </label>
         <input
           pInputText
@@ -265,7 +265,7 @@
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="barcode">
-          {{ 'app.label.barcode' | translate }}
+          {{ "app.label.barcode" | translate }}
         </label>
         <input
           pInputText
@@ -274,20 +274,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.barcode' | translate"
         />
-        @if (hasError('barcode', 'required')) {
+        @if (hasError("barcode", "required")) {
           <small class="p-error">
-            {{ 'app.error.barcode' | translate }}
+            {{ "app.error.barcode" | translate }}
           </small>
-        } @else if (hasError('barcode', 'duplicate')) {
+        } @else if (hasError("barcode", "duplicate")) {
           <small class="p-error">
-            {{ 'app.error.barcode.duplicate' | translate }}
+            {{ "app.error.barcode.duplicate" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="mrp">
-          {{ 'app.label.mrp' | translate }}
+          {{ "app.label.mrp" | translate }}
         </label>
         <p-inputNumber
           inputId="mrp"
@@ -297,16 +297,16 @@
           currency="INR"
           locale="en-IN"
         />
-        @if (hasError('mrp')) {
+        @if (hasError("mrp")) {
           <small class="p-error">
-            {{ 'app.error.mrp' | translate }}
+            {{ "app.error.mrp" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="status">
-          {{ 'app.label.status' | translate }}
+          {{ "app.label.status" | translate }}
         </label>
         <app-wrap-select
           id="status"
@@ -314,9 +314,9 @@
           [options]="statusOptions"
           [placeholder]="'app.placeholder.status' | translate"
         />
-        @if (hasError('status')) {
+        @if (hasError("status")) {
           <small class="p-error">
-            {{ 'app.error.status' | translate }}
+            {{ "app.error.status" | translate }}
           </small>
         }
       </div>
@@ -334,9 +334,7 @@
     />
     <p-button
       type="submit"
-      [label]="
-        (isEdit ? 'app.label.update' : 'app.label.save') | translate
-      "
+      [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
       icon="pi pi-check"
     />
   </div>

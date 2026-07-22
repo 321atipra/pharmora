@@ -73,7 +73,7 @@ export class CommonTabViewComponent {
   @Output() actionClick = new EventEmitter<{
     action: string;
     tab: number | Partial<TabItem>;
-    row: Record<string, any>;
+    row: Record<string, any> | null;
     rows: Record<string, any>[];
     target: unknown;
   }>();

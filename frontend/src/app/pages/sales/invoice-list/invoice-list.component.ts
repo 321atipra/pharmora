@@ -4,7 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -24,6 +24,8 @@ import {
   InvoiceStatus,
   PaymentModeConstant,
 } from '@/core/constrains/sales.constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 type InvoiceRow = SalesInvoice & {
   itemCount: number;
@@ -42,6 +44,7 @@ type InvoiceRow = SalesInvoice & {
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './invoice-list.component.html',
   styleUrl: './invoice-list.component.scss',
@@ -51,6 +54,18 @@ export class InvoiceListComponent {
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.NEW,
+  ];
 
   readonly paymentModeOptions: SelectOption[] = [
     { label: 'Cash', value: PaymentModeConstant.CASH },
@@ -218,7 +233,11 @@ export class InvoiceListComponent {
     this.router.navigate(['/sales/view', row.id]);
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW) {
+      this.newSale();
+      return;
+    }
     this.notify();
   }
 

@@ -8,7 +8,7 @@
 <!-- Filter + export row -->
 <div class="request-header accent mb-3">
   <i class="pi pi-sliders-h"></i>
-  {{ 'app.label.date.range' | translate }}
+  {{ "app.label.date.range" | translate }}
   <div class="request-action flex align-items-center gap-2 flex-wrap">
     <button
       type="button"
@@ -23,7 +23,7 @@
         ></i>
       </span>
       <span class="icon-btn__text">
-        {{ 'app.label.excel' | translate }}
+        {{ "app.label.excel" | translate }}
       </span>
     </button>
     <button
@@ -39,7 +39,7 @@
         ></i>
       </span>
       <span class="icon-btn__text">
-        {{ 'app.label.pdf' | translate }}
+        {{ "app.label.pdf" | translate }}
       </span>
     </button>
     <button
@@ -55,7 +55,7 @@
         ></i>
       </span>
       <span class="icon-btn__text">
-        {{ 'app.label.csv' | translate }}
+        {{ "app.label.csv" | translate }}
       </span>
     </button>
   </div>
@@ -65,7 +65,7 @@
   <div class="grid formgrid align-items-end">
     <div class="col-12 md:col-3 field mb-0">
       <label for="branch">
-        {{ 'app.label.branch' | translate }}
+        {{ "app.label.branch" | translate }}
       </label>
       <p-select
         inputId="branch"
@@ -80,7 +80,7 @@
     </div>
     <div class="col-12 md:col-3 field mb-0">
       <label for="fromDate">
-        {{ 'app.label.from.date' | translate }}
+        {{ "app.label.from.date" | translate }}
       </label>
       <p-datepicker
         inputId="fromDate"
@@ -93,7 +93,7 @@
     </div>
     <div class="col-12 md:col-3 field mb-0">
       <label for="toDate">
-        {{ 'app.label.to.date' | translate }}
+        {{ "app.label.to.date" | translate }}
       </label>
       <p-datepicker
         inputId="toDate"
@@ -121,35 +121,15 @@
   </div>
 </div>
 
-<!-- Stat cards -->
-<div class="grid mb-2">
-  @for (stat of stats(); track stat.labelKey) {
-    <div class="col-12 md:col-6 lg:col-3 mb-3">
-      <div class="common-card" [class]="stat.variant">
-        <div class="icon" [class]="stat.variant">
-          <i [class]="stat.icon"></i>
-        </div>
-        <div class="info">
-          <div class="info-text">
-            <span>
-              {{ stat.labelKey | translate }}
-            </span>
-            <strong>
-              {{ stat.value }}
-            </strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
-</div>
+<!-- Summary KPI cards (shared, config-driven) -->
+<app-common-stats [stats]="stats()" [colClass]="'col-12 md:col-6 lg:col-3'" />
 
 <!-- Charts -->
 <div class="grid mb-4">
   <div class="col-12 lg:col-7">
     <div class="request-header accent mb-3">
       <i class="pi pi-chart-line"></i>
-      {{ 'app.title.sales.trend' | translate }}
+      {{ "app.title.sales.trend" | translate }}
     </div>
     <div class="card">
       <p-chart
@@ -163,7 +143,7 @@
   <div class="col-12 lg:col-5">
     <div class="request-header accent mb-3">
       <i class="pi pi-chart-pie"></i>
-      {{ 'app.title.category.sales' | translate }}
+      {{ "app.title.category.sales" | translate }}
     </div>
     <div class="card">
       <p-chart
@@ -181,7 +161,7 @@
   <div class="col-12 lg:col-7">
     <div class="request-header accent mb-3">
       <i class="pi pi-shopping-cart"></i>
-      {{ 'app.title.recent.sales' | translate }}
+      {{ "app.title.recent.sales" | translate }}
     </div>
     <div class="card">
       <app-common-table
@@ -195,7 +175,7 @@
   <div class="col-12 lg:col-5">
     <div class="request-header accent mb-3">
       <i class="pi pi-hourglass"></i>
-      {{ 'app.label.near.expiry' | translate }}
+      {{ "app.label.near.expiry" | translate }}
     </div>
     <div class="card">
       <app-common-table

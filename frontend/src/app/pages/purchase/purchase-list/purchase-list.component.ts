@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -26,6 +26,8 @@ import { PurchaseOrder } from '@/core/interface/purchase.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { PurchaseOrderStatus } from '@/core/constrains/purchase.constant';
+import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 
 @Component({
   selector: 'app-purchase-list',
@@ -39,6 +41,7 @@ import { PurchaseOrderStatus } from '@/core/constrains/purchase.constant';
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    NgClass,
   ],
   templateUrl: './purchase-list.component.html',
   styleUrl: './purchase-list.component.scss',
@@ -49,6 +52,20 @@ export class PurchaseListComponent {
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
   private readonly datePipe = new DatePipe('en-US');
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
+
+  readonly buttons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.CSV,
+    ExportAction.GRN,
+    ExportAction.THREE_WAY_MATCH,
+    ExportAction.NEW_PO,
+  ];
 
   readonly supplierOptions: SelectOption[] = this.buildSupplierOptions();
   readonly statusOptions: SelectOption[] = [
@@ -291,7 +308,19 @@ export class PurchaseListComponent {
     return row.status === StatusConstant.DRAFT;
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.NEW_PO) {
+      this.addOrder();
+      return;
+    }
+    if (action === ExportAction.GRN) {
+      this.openGrn();
+      return;
+    }
+    if (action === ExportAction.THREE_WAY_MATCH) {
+      this.openInvoice();
+      return;
+    }
     this.notify();
   }
 

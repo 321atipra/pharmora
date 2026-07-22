@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -14,7 +14,10 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { StatCard } from '@/core/interface/common-stat-config';
 import { ExportAction } from '@/core/constrains/export.constant';
+import { LayoutService } from '@/layout/service/layout.service';
 import {
   CommonTableConfig,
   TableAction,
@@ -54,6 +57,8 @@ type AlertRow = AppNotification & {
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    CommonStatsComponent,
+    NgClass,
   ],
   templateUrl: './alert-center.component.html',
   styleUrl: './alert-center.component.scss',
@@ -63,6 +68,11 @@ export class AlertCenterComponent {
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly layoutService = inject(LayoutService);
+
+  get isMobile(): boolean {
+    return this.layoutService.isMobile();
+  }
 
   // ── Filter state ──────────────────────────────────
   /** Filter model bound to the shared `app-common-filters` bar. */
@@ -130,7 +140,11 @@ export class AlertCenterComponent {
     { label: this.translate.instant('app.label.read'), value: ReadStatus.READ },
   ];
 
-  readonly exportButtons = [ExportAction.EXCEL, ExportAction.PDF];
+  readonly exportButtons = [
+    ExportAction.EXCEL,
+    ExportAction.PDF,
+    ExportAction.MARK_ALL_READ,
+  ];
 
   readonly FILTER_FIELDS: FilterField[] = [
     {
@@ -298,6 +312,33 @@ export class AlertCenterComponent {
 
   readonly totalCount = computed(() => this.service.getAll().length);
 
+  readonly stats = computed<StatCard[]>(() => [
+    {
+      label: 'app.label.unread.alerts',
+      value: this.unreadCount(),
+      icon: 'pi pi-bell',
+      variant: 'info',
+    },
+    {
+      label: 'app.label.critical.alerts',
+      value: this.criticalCount(),
+      icon: 'pi pi-exclamation-triangle',
+      variant: 'danger',
+    },
+    {
+      label: 'app.label.acknowledged.alerts',
+      value: this.acknowledgedCount(),
+      icon: 'pi pi-check-circle',
+      variant: 'success',
+    },
+    {
+      label: 'app.label.total.alerts',
+      value: this.totalCount(),
+      icon: 'pi pi-inbox',
+      variant: 'accent',
+    },
+  ]);
+
   // ── Actions ────────────────────────────────────────────
   markRead(row: AppNotification): void {
     this.service.markRead(row.id);
@@ -348,7 +389,11 @@ export class AlertCenterComponent {
     });
   }
 
-  onExport(): void {
+  onExport(action: string): void {
+    if (action === ExportAction.MARK_ALL_READ) {
+      this.confirmMarkAllRead();
+      return;
+    }
     this.notify();
   }
 

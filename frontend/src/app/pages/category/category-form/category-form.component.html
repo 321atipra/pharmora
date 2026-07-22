@@ -11,7 +11,7 @@
 
 <div class="request-header accent mb-3">
   <i class="pi pi-sitemap"></i>
-  {{ 'app.title.category.details' | translate }}
+  {{ "app.title.category.details" | translate }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -19,7 +19,7 @@
     <div class="grid formgrid">
       <div class="col-12 md:col-6 field">
         <label for="parentId">
-          {{ 'app.label.parent.category' | translate }}
+          {{ "app.label.parent.category" | translate }}
         </label>
         <app-wrap-select
           id="parentId"
@@ -28,13 +28,13 @@
           [placeholder]="'app.placeholder.parent.category' | translate"
         />
         <small class="hint-text">
-          {{ 'app.label.parent.category.hint' | translate }}
+          {{ "app.label.parent.category.hint" | translate }}
         </small>
       </div>
 
       <div class="col-12 md:col-6 field">
         <label class="required-field" for="name">
-          {{ 'app.label.category.name' | translate }}
+          {{ "app.label.category.name" | translate }}
         </label>
         <input
           pInputText
@@ -43,20 +43,20 @@
           class="w-full"
           [placeholder]="'app.placeholder.category.name' | translate"
         />
-        @if (hasError('name', 'required')) {
+        @if (hasError("name", "required")) {
           <small class="p-error">
-            {{ 'app.error.category.name' | translate }}
+            {{ "app.error.category.name" | translate }}
           </small>
-        } @else if (hasError('name', 'duplicate')) {
+        } @else if (hasError("name", "duplicate")) {
           <small class="p-error">
-            {{ 'app.error.category.name.duplicate' | translate }}
+            {{ "app.error.category.name.duplicate" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="defaultGstSlab">
-          {{ 'app.label.default.gst' | translate }}
+          {{ "app.label.default.gst" | translate }}
         </label>
         <app-wrap-select
           id="defaultGstSlab"
@@ -68,7 +68,7 @@
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="defaultScheduleType">
-          {{ 'app.label.default.schedule' | translate }}
+          {{ "app.label.default.schedule" | translate }}
         </label>
         <app-wrap-select
           id="defaultScheduleType"
@@ -76,16 +76,16 @@
           [options]="scheduleOptions"
           [placeholder]="'app.placeholder.default.schedule' | translate"
         />
-        @if (hasError('defaultScheduleType')) {
+        @if (hasError("defaultScheduleType")) {
           <small class="p-error">
-            {{ 'app.error.default.schedule' | translate }}
+            {{ "app.error.default.schedule" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="status">
-          {{ 'app.label.status' | translate }}
+          {{ "app.label.status" | translate }}
         </label>
         <app-wrap-select
           id="status"
@@ -93,9 +93,9 @@
           [options]="statusOptions"
           [placeholder]="'app.placeholder.status' | translate"
         />
-        @if (hasError('status')) {
+        @if (hasError("status")) {
           <small class="p-error">
-            {{ 'app.error.status' | translate }}
+            {{ "app.error.status" | translate }}
           </small>
         }
       </div>

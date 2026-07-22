@@ -10,19 +10,19 @@
 <!-- Adjustment entry form -->
 <div class="request-header accent mb-3">
   <i class="pi pi-sliders-v"></i>
-  {{ 'app.title.adjustment.entry' | translate }}
+  {{ "app.title.adjustment.entry" | translate }}
 </div>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="card mb-3">
     <p class="hint-text mb-3">
       <i class="pi pi-info-circle"></i>
-      {{ 'app.label.adjustment.approval.note' | translate }}
+      {{ "app.label.adjustment.approval.note" | translate }}
     </p>
     <div class="grid formgrid align-items-start">
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="medicineId">
-          {{ 'app.label.medicine' | translate }}
+          {{ "app.label.medicine" | translate }}
         </label>
         <app-wrap-select
           id="medicineId"
@@ -31,15 +31,15 @@
           (changed)="onMedicineChange($event)"
           [placeholder]="'app.placeholder.select.medicine' | translate"
         />
-        @if (hasError('medicineId')) {
+        @if (hasError("medicineId")) {
           <small class="p-error">
-            {{ 'app.error.medicine.required' | translate }}
+            {{ "app.error.medicine.required" | translate }}
           </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="batchNo">
-          {{ 'app.label.batch' | translate }}
+          {{ "app.label.batch" | translate }}
         </label>
         <app-wrap-select
           id="batchNo"
@@ -47,15 +47,15 @@
           [options]="batchOptions()"
           [placeholder]="'app.placeholder.select.batch' | translate"
         />
-        @if (hasError('batchNo')) {
+        @if (hasError("batchNo")) {
           <small class="p-error">
-            {{ 'app.error.batch.required' | translate }}
+            {{ "app.error.batch.required" | translate }}
           </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="type">
-          {{ 'app.label.adjustment.type' | translate }}
+          {{ "app.label.adjustment.type" | translate }}
         </label>
         <app-wrap-select
           id="type"
@@ -65,7 +65,7 @@
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="qty">
-          {{ 'app.label.quantity' | translate }}
+          {{ "app.label.quantity" | translate }}
         </label>
         <p-inputNumber
           inputId="qty"
@@ -74,19 +74,19 @@
           styleClass="w-full"
           [placeholder]="'app.placeholder.quantity' | translate"
         />
-        @if (hasError('qty', 'required')) {
+        @if (hasError("qty", "required")) {
           <small class="p-error">
-            {{ 'app.error.qty.required' | translate }}
+            {{ "app.error.qty.required" | translate }}
           </small>
-        } @else if (hasError('qty', 'min')) {
+        } @else if (hasError("qty", "min")) {
           <small class="p-error">
-            {{ 'app.error.qty.min' | translate }}
+            {{ "app.error.qty.min" | translate }}
           </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label class="required-field" for="reason">
-          {{ 'app.label.reason' | translate }}
+          {{ "app.label.reason" | translate }}
         </label>
         <app-wrap-select
           id="reason"
@@ -94,15 +94,15 @@
           [options]="reasonOptions"
           [placeholder]="'app.placeholder.reason' | translate"
         />
-        @if (hasError('reason')) {
+        @if (hasError("reason")) {
           <small class="p-error">
-            {{ 'app.error.reason.code' | translate }}
+            {{ "app.error.reason.code" | translate }}
           </small>
         }
       </div>
       <div class="col-12 md:col-4 field mb-2">
         <label for="remarks">
-          {{ 'app.label.remarks' | translate }}
+          {{ "app.label.remarks" | translate }}
         </label>
         <textarea
           pTextarea
@@ -136,7 +136,7 @@
 <!-- Past adjustments -->
 <div class="request-header accent mb-3">
   <i class="pi pi-history"></i>
-  {{ 'app.title.adjustment.history' | translate }}
+  {{ "app.title.adjustment.history" | translate }}
 </div>
 
 <div class="card">

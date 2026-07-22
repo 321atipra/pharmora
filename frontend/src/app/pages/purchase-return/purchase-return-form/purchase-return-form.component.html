@@ -2,10 +2,8 @@
 
 <app-breadcrumbs
   [title]="
-    (isEdit
-      ? 'app.title.purchase.return'
-      : 'app.title.add.purchase.return'
-    ) | translate
+    (isEdit ? 'app.title.purchase.return' : 'app.title.add.purchase.return')
+      | translate
   "
   [subtitle]="'app.title.purchase.return.create.subtitle' | translate"
   [backButton]="true"
@@ -16,7 +14,7 @@
   <!-- Header -->
   <div class="request-header accent mb-3">
     <i class="pi pi-file-edit"></i>
-    {{ 'app.title.purchase.return.details' | translate }}
+    {{ "app.title.purchase.return.details" | translate }}
     @if (status()) {
       <div class="request-action">
         <p-tag [value]="status()!" severity="info" />
@@ -28,7 +26,7 @@
     <div class="grid formgrid">
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="supplierId">
-          {{ 'app.label.supplier' | translate }}
+          {{ "app.label.supplier" | translate }}
         </label>
         <app-wrap-select
           id="supplierId"
@@ -36,16 +34,16 @@
           [options]="supplierOptions"
           [placeholder]="'app.placeholder.select.supplier' | translate"
         />
-        @if (hasError(form, 'supplierId')) {
+        @if (hasError(form, "supplierId")) {
           <small class="p-error">
-            {{ 'app.error.supplier.required' | translate }}
+            {{ "app.error.supplier.required" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="grnReference">
-          {{ 'app.label.grn.reference' | translate }}
+          {{ "app.label.grn.reference" | translate }}
         </label>
         <input
           pInputText
@@ -54,32 +52,32 @@
           class="w-full"
           [placeholder]="'app.placeholder.grn.reference' | translate"
         />
-        @if (hasError(form, 'grnReference')) {
+        @if (hasError(form, "grnReference")) {
           <small class="p-error">
-            {{ 'app.error.grn.reference' | translate }}
+            {{ "app.error.grn.reference" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="returnDate">
-          {{ 'app.label.return.date' | translate }}
+          {{ "app.label.return.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="returnDate"
           formControlName="returnDate"
           [placeholder]="'app.placeholder.return.date' | translate"
         />
-        @if (hasError(form, 'returnDate')) {
+        @if (hasError(form, "returnDate")) {
           <small class="p-error">
-            {{ 'app.error.return.date' | translate }}
+            {{ "app.error.return.date" | translate }}
           </small>
         }
       </div>
 
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="reasonCode">
-          {{ 'app.label.reason.code' | translate }}
+          {{ "app.label.reason.code" | translate }}
         </label>
         <app-wrap-select
           id="reasonCode"
@@ -87,9 +85,9 @@
           [options]="reasonOptions"
           [placeholder]="'app.placeholder.reason.code' | translate"
         />
-        @if (hasError(form, 'reasonCode')) {
+        @if (hasError(form, "reasonCode")) {
           <small class="p-error">
-            {{ 'app.error.reason.code' | translate }}
+            {{ "app.error.reason.code" | translate }}
           </small>
         }
       </div>
@@ -99,7 +97,7 @@
   <!-- Line items -->
   <div class="request-header accent mb-3">
     <i class="pi pi-list"></i>
-    {{ 'app.title.return.items' | translate }}
+    {{ "app.title.return.items" | translate }}
     <div class="request-action">
       <p-button
         type="button"
@@ -127,19 +125,17 @@
         <div class="totals-box">
           <div class="totals-row grand">
             <span>
-              {{ 'app.label.return.total' | translate }}
+              {{ "app.label.return.total" | translate }}
             </span>
-            <strong>
-              &#8377; {{ total() | number: '1.2-2' }}
-            </strong>
+            <strong> &#8377; {{ total() | number: "1.2-2" }} </strong>
           </div>
           @if (needsManager) {
             <small class="hint-text">
-              {{ 'app.label.return.manager.band' | translate }}
+              {{ "app.label.return.manager.band" | translate }}
             </small>
           } @else {
             <small class="hint-text">
-              {{ 'app.label.return.auto.band' | translate }}
+              {{ "app.label.return.auto.band" | translate }}
             </small>
           }
         </div>

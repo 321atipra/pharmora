@@ -13,7 +13,7 @@
     <div class="grid formgrid align-items-end">
       <div class="col-12 md:col-6 field mb-0">
         <label class="required-field" for="poId">
-          {{ 'app.title.purchase.order' | translate }}
+          {{ "app.title.purchase.order" | translate }}
         </label>
         <p-select
           inputId="poId"
@@ -32,7 +32,7 @@
       </div>
       <div class="col-12 md:col-6 field mb-0">
         <label class="required-field" for="receiptDate">
-          {{ 'app.label.receipt.date' | translate }}
+          {{ "app.label.receipt.date" | translate }}
         </label>
         <app-wrap-datepicker
           inputId="receiptDate"
@@ -47,19 +47,16 @@
   @if (selectedPo()) {
     <div class="request-header accent mb-3">
       <i class="pi pi-box"></i>
-      {{ 'app.title.grn.lines' | translate }}
+      {{ "app.title.grn.lines" | translate }}
       <div class="request-action">
-        <p-tag
-          [value]="selectedPo()!.poNumber"
-          severity="info"
-        />
+        <p-tag [value]="selectedPo()!.poNumber" severity="info" />
       </div>
     </div>
 
     <div class="card mb-3">
       <p class="hint-text mb-3">
         <i class="pi pi-info-circle"></i>
-        {{ 'app.label.grn.stock.note' | translate }}
+        {{ "app.label.grn.stock.note" | translate }}
       </p>
 
       <app-common-edit-table
@@ -92,7 +89,7 @@
         style="font-size: 2rem; color: var(--app-text-muted)"
       ></i>
       <p class="mt-2" style="color: var(--app-text-muted)">
-        {{ 'app.label.select.po.hint' | translate }}
+        {{ "app.label.select.po.hint" | translate }}
       </p>
     </div>
   }
