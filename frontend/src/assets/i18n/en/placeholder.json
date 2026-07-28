@@ -244,7 +244,9 @@
       "movement.type": "Select Movement Type",
       "read.status": "Select Read Status",
       "severity": "Select Severity",
-      "supplier": "Select Supplier"
+      "supplier": "Select Supplier",
+      "search.medicine.full": "Search medicine by name, brand or composition...",
+      "note": "Add a note for this bill..."
     }
   }
 }

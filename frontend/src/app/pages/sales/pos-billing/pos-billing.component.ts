@@ -1,15 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   inject,
   OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
-import { DecimalPipe, Location } from '@angular/common';
+import { DatePipe, DecimalPipe, Location } from '@angular/common';
 import {
   AbstractControl,
   FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
@@ -22,9 +24,10 @@ import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { TextareaModule } from 'primeng/textarea';
 import { TagModule } from 'primeng/tag';
+import { PopoverModule } from 'primeng/popover';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
-import { CommonEditTableComponent } from '@/core/shared/common-edit-table/common-edit-table.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SalesService } from '@/core/service/sales.service';
@@ -34,9 +37,11 @@ import {
   CreateSalesInvoiceRequest,
   PaymentMode,
   SaleItem,
+  SalesInvoice,
   SalesInvoiceStatus,
   ScheduleType,
 } from '@/core/interface/sales.interface';
+import { Customer, CustomerPurchase } from '@/core/interface/customer.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { BillTotals } from '@/core/interface/pos-billing.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
@@ -46,12 +51,16 @@ import {
   ScheduleTypeConstant,
 } from '@/core/constrains/sales.constant';
 
-/** One cart line as a plain table row for the config-driven edit table. */
+/** One cart line as a plain row rendered by the custom POS cart table. */
 interface PosLineRow {
   id: number;
   medicineId: number;
   medicineName: string;
+  genericName: string;
   batchNo: string;
+  expiryDate: string;
+  /** Available quantity on the FEFO batch — upper bound for the qty stepper. */
+  stock: number;
   scheduleType: ScheduleType;
   qty: number;
   mrp: number;
@@ -61,21 +70,37 @@ interface PosLineRow {
   lineTotal: number;
 }
 
+/** One quick-add chip under the item picker. */
+interface QuickPick {
+  id: number;
+  label: string;
+}
+
+/** Aggregates for the "Today's Summary" footer card. */
+interface DaySummary {
+  sales: number;
+  bills: number;
+  customers: number;
+  avgBill: number;
+}
+
 @Component({
   selector: 'app-pos-billing',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
+    DatePipe,
     DecimalPipe,
     TranslatePipe,
     ToastModule,
     ButtonModule,
     InputTextModule,
     InputNumberModule,
+    TextareaModule,
     TagModule,
+    PopoverModule,
     BreadcrumbsComponent,
-    CommonEditTableComponent,
     WrapSelectComponent,
   ],
   templateUrl: './pos-billing.component.html',
@@ -97,6 +122,11 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   readonly status = signal<SalesInvoiceStatus | null>(null);
   readonly invoiceNumber = signal<string>('');
   readonly scheduled = signal(false);
+  readonly showNote = signal(false);
+
+  /** Registered customer resolved via phone lookup — null = walk-in form. */
+  readonly customer = signal<Customer | null>(null);
+  readonly lastPurchase = signal<CustomerPurchase | null>(null);
 
   readonly medicineOptions: SelectOption<string | number>[] =
     this.medicineService
@@ -111,12 +141,21 @@ export class PosBillingComponent implements OnInit, OnDestroy {
         value: m.id,
       }));
 
-  readonly paymentModes: SelectOption<string | number>[] = [
-    { label: 'Cash', value: PaymentModeConstant.CASH },
-    { label: 'Card', value: PaymentModeConstant.CARD },
-    { label: 'UPI', value: PaymentModeConstant.UPI },
-    { label: 'Credit', value: PaymentModeConstant.CREDIT },
+  /** Quick-add chips — most recently sold medicines, padded with actives. */
+  readonly quickPicks: QuickPick[] = this.buildQuickPicks();
+
+  readonly paymentModes: {
+    value: PaymentMode;
+    label: string;
+    icon: string;
+  }[] = [
+    { value: PaymentModeConstant.CASH, label: 'Cash', icon: 'pi pi-money-bill' },
+    { value: PaymentModeConstant.CARD, label: 'Card', icon: 'pi pi-credit-card' },
+    { value: PaymentModeConstant.UPI, label: 'UPI', icon: 'pi pi-mobile' },
+    { value: PaymentModeConstant.CREDIT, label: 'Credit', icon: 'pi pi-book' },
   ];
+
+  readonly quickCash: number[] = [200, 500, 1000];
 
   readonly totals = signal<BillTotals>({
     subTotal: 0,
@@ -129,12 +168,28 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     grandTotal: 0,
   });
 
+  readonly daySummary = signal<DaySummary>({
+    sales: 0,
+    bills: 0,
+    customers: 0,
+    avgBill: 0,
+  });
+
   /** Live change-to-return, never negative. */
   change(): number {
     const paid = Number(this.form.get('paidAmount')?.value) || 0;
     const grand = this.totals().grandTotal;
     return Math.max(0, +(paid - grand).toFixed(2));
   }
+
+  /** Held bills available for recall (F7 / Recall popover). */
+  heldBills(): SalesInvoice[] {
+    return this.service
+      .getAll()
+      .filter((i) => i.status === InvoiceStatus.HELD);
+  }
+
+  readonly topSearch: FormControl = this.fb.control('');
 
   readonly picker: FormGroup = this.fb.group({
     medicineId: [null],
@@ -148,93 +203,23 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     billDiscount: [0, [Validators.min(0)]],
     paymentMode: [PaymentModeConstant.CASH as PaymentMode, Validators.required],
     paidAmount: [null],
+    note: [''],
     prescription: this.fb.group({
       doctorName: [''],
       prescriptionNo: [''],
     }),
   });
 
-  /** Cart lines as plain rows consumed by the config-driven edit table. */
+  /** Cart lines rendered by the custom POS table. */
   readonly lineRows = signal<PosLineRow[]>([]);
   private nextLineId = 1;
 
-  readonly CART_CONFIG = {
-    tableId: 'POS_CART_LINES',
-    dataKey: 'id',
-    columns: [
-      {
-        field: 'medicineName',
-        header: 'app.label.medicine',
-        readonly: true,
-        width: '22%',
-      },
-      {
-        field: 'batchNo',
-        header: 'app.label.batch.no',
-        readonly: true,
-        width: '12%',
-      },
-      {
-        field: 'scheduleType',
-        header: 'app.label.schedule',
-        readonly: true,
-        width: '10%',
-      },
-      {
-        field: 'qty',
-        header: 'app.label.qty',
-        type: 'number',
-        min: 1,
-        align: 'right',
-        width: '9%',
-      },
-      {
-        field: 'mrp',
-        header: 'app.label.mrp',
-        type: 'number',
-        readonly: true,
-        align: 'right',
-        width: '11%',
-      },
-      {
-        field: 'discountPct',
-        header: 'app.label.discount.pct',
-        type: 'number',
-        min: 0,
-        align: 'right',
-        width: '11%',
-      },
-      {
-        field: 'gstSlab',
-        header: 'app.label.gst.percent',
-        type: 'number',
-        readonly: true,
-        align: 'right',
-        width: '8%',
-      },
-      {
-        field: 'lineTotal',
-        header: 'app.label.line.total',
-        readonly: true,
-        align: 'right',
-        width: '13%',
-      },
-    ],
-    actions: [
-      {
-        buttonId: ActionConstant.DELETE,
-        icon: 'pi pi-trash',
-        tooltip: 'Delete',
-        size: 'rounded',
-        severity: 'danger',
-        class: 'bg-white outlined text-[14px] border-red-300 text-red-600',
-        type: 'BUTTON',
-      },
-    ],
-  };
-
   get prescription(): FormGroup {
     return this.form.get('prescription') as FormGroup;
+  }
+
+  get selectedPaymentMode(): PaymentMode {
+    return this.form.get('paymentMode')?.value as PaymentMode;
   }
 
   ngOnInit(): void {
@@ -255,24 +240,15 @@ export class PosBillingComponent implements OnInit, OnDestroy {
             prescriptionNo: existing.prescriptionRef?.prescriptionNo ?? '',
           },
         });
-        this.lineRows.set(
-          existing.items.map((it) => ({
-            id: this.nextLineId++,
-            medicineId: it.medicineId,
-            medicineName: it.medicineName,
-            batchNo: it.batchNo,
-            scheduleType: it.scheduleType,
-            qty: it.qty,
-            mrp: it.mrp,
-            discountPct: it.discountPct,
-            gstSlab: it.gstSlab,
-            lineTotal: +this.service.lineTotal(it).toFixed(2),
-          })),
-        );
+        if (existing.customerId) {
+          this.resolveCustomer(existing.customerId);
+        }
+        this.lineRows.set(existing.items.map((it) => this.itemToRow(it)));
         this.form.disable();
       }
     }
 
+    this.refreshDaySummary();
     this.recompute();
     this.form.valueChanges
       .pipe(takeUntil(this.destroy$))
@@ -284,7 +260,37 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // ── Customer bar ──────────────────────────────────────
+  // ── Keyboard shortcuts ────────────────────────────────
+  @HostListener('window:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (this.viewMode()) return;
+    const actions: Record<string, () => void> = {
+      F2: () => this.focusById('topSearch'),
+      F3: () => this.focusById('barcode'),
+      F4: () => this.focusById('paidAmount'),
+      F6: () => this.hold(),
+      F7: () => this.recallLatest(),
+      F8: () => this.saveAndPrint(),
+      F9: () => this.save(),
+      F10: () => this.printOnly(),
+      Escape: () => this.clear(),
+    };
+    const action = actions[event.key];
+    if (action) {
+      event.preventDefault();
+      action();
+    }
+  }
+
+  private focusById(id: string): void {
+    const host = document.getElementById(id);
+    const target = host?.matches('input, textarea')
+      ? (host as HTMLElement)
+      : host?.querySelector<HTMLElement>('input, textarea, [tabindex]');
+    target?.focus();
+  }
+
+  // ── Customer panel ────────────────────────────────────
   lookupCustomer(): void {
     const phone = String(this.form.get('customerPhone')?.value ?? '').trim();
     if (!phone) return;
@@ -296,6 +302,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
         customerId: match.id,
         customerName: match.name,
       });
+      this.resolveCustomer(match.id);
       this.messageService.add({
         severity: 'success',
         summary: this.translate.instant('app.title.pos.billing'),
@@ -305,6 +312,8 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       });
     } else {
       this.form.patchValue({ customerId: null });
+      this.customer.set(null);
+      this.lastPurchase.set(null);
       this.messageService.add({
         severity: 'info',
         summary: this.translate.instant('app.title.pos.billing'),
@@ -313,7 +322,68 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Loads the rich customer panel data (loyalty, dues, last purchase). */
+  private resolveCustomer(customerId: number): void {
+    const found = this.customerService.getById(customerId) ?? null;
+    this.customer.set(found);
+    if (found) {
+      const purchases = [...this.customerService.getPurchases(found.id)].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      );
+      this.lastPurchase.set(purchases[0] ?? null);
+    } else {
+      this.lastPurchase.set(null);
+    }
+  }
+
+  /** Switch the rich panel back to the editable walk-in form. */
+  editCustomer(): void {
+    this.customer.set(null);
+    this.lastPurchase.set(null);
+    this.form.patchValue({ customerId: null });
+  }
+
+  initials(name: string): string {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  }
+
+  isLoyal(customer: Customer): boolean {
+    return customer.loyaltyPoints >= 200;
+  }
+
   // ── Item entry ────────────────────────────────────────
+  /** Top-bar search — Enter resolves by brand, generic name or barcode. */
+  onTopSearch(): void {
+    const term = String(this.topSearch.value ?? '')
+      .trim()
+      .toLowerCase();
+    if (!term) return;
+    const match = this.medicineService
+      .getAll()
+      .find(
+        (m) =>
+          m.status === StatusConstant.ACTIVE &&
+          (m.brandName.toLowerCase().includes(term) ||
+            m.genericName.toLowerCase().includes(term) ||
+            m.barcode === term),
+      );
+    if (match) {
+      this.addMedicineById(match.id);
+      this.topSearch.setValue('');
+    } else {
+      this.messageService.add({
+        severity: 'warn',
+        summary: this.translate.instant('app.title.pos.billing'),
+        detail: this.translate.instant('app.label.customer.not.found'),
+      });
+    }
+  }
+
   addItem(): void {
     const barcode = String(this.picker.get('barcode')?.value ?? '').trim();
     let medicineId = this.picker.get('medicineId')?.value as number | null;
@@ -335,7 +405,15 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       });
       return;
     }
+    this.addMedicineById(medicineId);
+    this.picker.reset({ medicineId: null, barcode: '' });
+  }
 
+  addQuick(pick: QuickPick): void {
+    this.addMedicineById(pick.id);
+  }
+
+  private addMedicineById(medicineId: number): void {
     const medicine = this.medicineService.getById(medicineId);
     if (!medicine) return;
 
@@ -350,11 +428,23 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Same medicine + batch already in the cart → bump quantity instead.
+    const existing = this.lineRows().find(
+      (r) => r.medicineId === medicine.id && r.batchNo === batch.batchNo,
+    );
+    if (existing) {
+      this.incQty(existing);
+      return;
+    }
+
     const row: PosLineRow = {
       id: this.nextLineId++,
       medicineId: medicine.id,
-      medicineName: `${medicine.brandName} (${medicine.genericName})`,
+      medicineName: medicine.brandName,
+      genericName: medicine.genericName,
       batchNo: batch.batchNo,
+      expiryDate: batch.expiryDate,
+      stock: batch.availableQty,
       scheduleType: medicine.scheduleType as ScheduleType,
       qty: 1,
       mrp: batch.mrp,
@@ -364,8 +454,99 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     };
     row.lineTotal = +this.service.lineTotal(row).toFixed(2);
     this.lineRows.set([...this.lineRows(), row]);
-    this.picker.reset({ medicineId: null, barcode: '' });
     this.recompute();
+  }
+
+  private buildQuickPicks(): QuickPick[] {
+    const sellable = this.medicineService
+      .getAll()
+      .filter(
+        (m) =>
+          m.status === StatusConstant.ACTIVE &&
+          !!this.service.getFefoBatch(m.id),
+      );
+    // Recently sold first (latest invoices), then pad with remaining actives.
+    const recentIds: number[] = [];
+    [...this.service.getAll()]
+      .sort((a, b) => b.id - a.id)
+      .forEach((inv) =>
+        inv.items.forEach((it) => {
+          if (!recentIds.includes(it.medicineId)) recentIds.push(it.medicineId);
+        }),
+      );
+    const ordered = [
+      ...recentIds
+        .map((id) => sellable.find((m) => m.id === id))
+        .filter((m): m is NonNullable<typeof m> => !!m),
+      ...sellable.filter((m) => !recentIds.includes(m.id)),
+    ];
+    return ordered.slice(0, 8).map((m) => ({ id: m.id, label: m.brandName }));
+  }
+
+  // ── Cart table (live editing) ─────────────────────────
+  incQty(row: PosLineRow): void {
+    if (row.qty >= row.stock) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: this.translate.instant('app.title.pos.billing'),
+        detail: this.translate.instant('app.error.no.sellable.batch'),
+      });
+      return;
+    }
+    row.qty += 1;
+    this.refreshRow(row);
+  }
+
+  decQty(row: PosLineRow): void {
+    if (row.qty <= 1) return;
+    row.qty -= 1;
+    this.refreshRow(row);
+  }
+
+  onDiscountInput(row: PosLineRow, event: Event): void {
+    const raw = Number((event.target as HTMLInputElement).value);
+    row.discountPct = Math.min(100, Math.max(0, Number.isFinite(raw) ? raw : 0));
+    this.refreshRow(row);
+  }
+
+  removeLine(row: PosLineRow): void {
+    this.lineRows.set(this.lineRows().filter((r) => r.id !== row.id));
+    this.recompute();
+  }
+
+  clearAll(): void {
+    this.lineRows.set([]);
+    this.recompute();
+  }
+
+  toggleNote(): void {
+    this.showNote.update((v) => !v);
+  }
+
+  private refreshRow(row: PosLineRow): void {
+    row.lineTotal = +this.service.lineTotal(row).toFixed(2);
+    this.lineRows.set([...this.lineRows()]);
+    this.recompute();
+  }
+
+  private itemToRow(item: SaleItem): PosLineRow {
+    const medicine = this.medicineService.getById(item.medicineId);
+    const batch = this.service.getFefoBatch(item.medicineId);
+    return {
+      id: this.nextLineId++,
+      medicineId: item.medicineId,
+      medicineName: item.medicineName,
+      genericName: medicine?.genericName ?? '',
+      batchNo: item.batchNo,
+      expiryDate: batch?.expiryDate ?? '',
+      stock: batch?.availableQty ?? 0,
+      scheduleType: item.scheduleType,
+      qty: item.qty,
+      mrp: item.mrp,
+      discountPct: item.discountPct,
+      gstSlab: item.gstSlab,
+      lineTotal: +this.service.lineTotal(item).toFixed(2),
+    };
   }
 
   private recompute(): void {
@@ -443,6 +624,20 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     );
   }
 
+  // ── Payment ───────────────────────────────────────────
+  setPaymentMode(mode: PaymentMode): void {
+    this.form.patchValue({ paymentMode: mode });
+  }
+
+  setPaid(amount: number): void {
+    this.form.patchValue({ paidAmount: amount });
+  }
+
+  setExact(): void {
+    this.form.patchValue({ paidAmount: this.totals().grandTotal });
+  }
+
+  // ── Checkout ──────────────────────────────────────────
   private buildPayload(status: SalesInvoiceStatus): CreateSalesInvoiceRequest {
     const raw = this.form.getRawValue();
     const items: SaleItem[] = this.lineRows().map((r) => ({
@@ -531,12 +726,66 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       summary: this.translate.instant('app.title.pos.billing'),
       detail: this.translate.instant('app.label.bill.held'),
     });
-    setTimeout(() => this.router.navigate(['/sales']), 500);
+    this.clear();
+    this.refreshDaySummary();
+  }
+
+  /** F7 — recall the most recently held bill straight into the cart. */
+  recallLatest(): void {
+    const held = this.heldBills();
+    if (held.length === 0) {
+      this.messageService.add({
+        severity: 'info',
+        summary: this.translate.instant('app.title.pos.billing'),
+        detail: this.translate.instant('app.label.no.held.bills'),
+      });
+      return;
+    }
+    this.recall(held[held.length - 1]);
+  }
+
+  recall(invoice: SalesInvoice): void {
+    this.clear();
+    this.form.patchValue({
+      customerId: invoice.customerId,
+      customerName: invoice.customerName,
+      paymentMode: invoice.paymentMode,
+    });
+    if (invoice.customerId) {
+      this.resolveCustomer(invoice.customerId);
+    }
+    this.lineRows.set(invoice.items.map((it) => this.itemToRow(it)));
+    // The held copy is superseded by this recalled cart (BR-SAL-08/11).
+    this.service.cancel(invoice.id);
+    this.recompute();
+    this.messageService.add({
+      severity: 'success',
+      summary: this.translate.instant('app.title.pos.billing'),
+      detail: this.translate.instant('app.label.bill.recalled', {
+        no: invoice.invoiceNumber,
+      }),
+    });
+  }
+
+  goToReturns(): void {
+    this.router.navigate(['/sales-return/create']);
+  }
+
+  exchange(): void {
+    this.messageService.add({
+      severity: 'info',
+      summary: this.translate.instant('app.title.pos.billing'),
+      detail: this.translate.instant('app.label.exchange.pending'),
+    });
   }
 
   clear(): void {
     this.lineRows.set([]);
     this.picker.reset({ medicineId: null, barcode: '' });
+    this.topSearch.setValue('');
+    this.customer.set(null);
+    this.lastPurchase.set(null);
+    this.showNote.set(false);
     this.form.reset({
       customerPhone: '',
       customerId: null,
@@ -544,15 +793,40 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       billDiscount: 0,
       paymentMode: PaymentModeConstant.CASH,
       paidAmount: null,
+      note: '',
       prescription: { doctorName: '', prescriptionNo: '' },
     });
     this.recompute();
   }
 
   saveAndPrint(): void {
+    this.checkout(true);
+  }
+
+  save(): void {
+    this.checkout(false);
+  }
+
+  printOnly(): void {
+    if (this.lineRows().length === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: this.translate.instant('app.title.pos.billing'),
+        detail: this.translate.instant('app.error.no.items'),
+      });
+      return;
+    }
+    this.messageService.add({
+      severity: 'info',
+      summary: this.translate.instant('app.title.pos.billing'),
+      detail: this.translate.instant('app.label.print.queued'),
+    });
+  }
+
+  private checkout(print: boolean): void {
     if (!this.validForCheckout()) return;
 
-    const mode = this.form.get('paymentMode')?.value as PaymentMode;
+    const mode = this.selectedPaymentMode;
     const grand = this.totals().grandTotal;
     const paid = Number(this.form.get('paidAmount')?.value) || 0;
 
@@ -575,34 +849,31 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     this.messageService.add({
       severity: 'success',
       summary: this.translate.instant('app.title.pos.billing'),
-      detail: this.translate.instant('app.label.invoice.generated', {
-        no: created.invoiceNumber,
-      }),
+      detail: this.translate.instant(
+        print ? 'app.label.invoice.generated' : 'app.label.invoice.saved',
+        { no: created.invoiceNumber },
+      ),
     });
+    this.refreshDaySummary();
     setTimeout(() => this.router.navigate(['/sales']), 700);
   }
 
-  /**
-   * Config-mode edits the plain row object directly. Recompute the derived
-   * line total on save (and drop the row on delete), then re-emit the signal
-   * so the cart totals refresh.
-   */
-  handleAction(event: { action: string; row: PosLineRow }): void {
-    if (event.action === ActionConstant.SAVE_INIT && event.row) {
-      event.row.lineTotal = +this.service
-        .lineTotal({
-          qty: Number(event.row.qty) || 0,
-          mrp: Number(event.row.mrp) || 0,
-          discountPct: Number(event.row.discountPct) || 0,
-          gstSlab: Number(event.row.gstSlab) || 0,
-        })
-        .toFixed(2);
-      this.lineRows.set([...this.lineRows()]);
-      this.recompute();
-    } else if (event.action === ActionConstant.DELETE && event.row) {
-      this.lineRows.set(this.lineRows().filter((r) => r.id !== event.row.id));
-      this.recompute();
-    }
+  private refreshDaySummary(): void {
+    const finalized = this.service
+      .getAll()
+      .filter(
+        (i) =>
+          i.status === InvoiceStatus.PAID || i.status === InvoiceStatus.CREDIT,
+      );
+    const sales = finalized.reduce((sum, i) => sum + i.grandTotal, 0);
+    const bills = finalized.length;
+    const customers = new Set(finalized.map((i) => i.customerName)).size;
+    this.daySummary.set({
+      sales: +sales.toFixed(2),
+      bills,
+      customers,
+      avgBill: bills ? +(sales / bills).toFixed(2) : 0,
+    });
   }
 
   cancel(): void {
