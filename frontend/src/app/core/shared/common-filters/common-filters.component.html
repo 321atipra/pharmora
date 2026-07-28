@@ -29,7 +29,7 @@
     <div class="card mb-2">
       <div class="grid formgrid align-items-end">
         @for (f of fields; track f.key) {
-          <div class="field mb-2" [ngClass]="f.colClass || 'col-12 md:col-4'">
+          <div class="field mb-2" [ngClass]="f.colClass || defaultColClass">
             <label [for]="f.key">
               {{ f.label | translate }}
             </label>

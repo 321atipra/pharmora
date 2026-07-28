@@ -1,4 +1,4 @@
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, Injectable } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
   provideRouter,
@@ -14,7 +14,6 @@ import {
   provideTranslateService,
   TranslateLoader,
   TranslationObject,
-  provideTranslateLoader,
 } from '@ngx-translate/core';
 import { DialogService } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
@@ -46,6 +45,7 @@ function deepMerge(
 
 let manifestPromise: Promise<string[]> | null = null;
 
+@Injectable()
 class FetchTranslateLoader implements TranslateLoader {
   getTranslation(lang: string): Observable<TranslationObject> {
     manifestPromise ??= fetch('assets/i18n/manifest.json').then(
@@ -116,7 +116,12 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       fallbackLang: 'en',
       lang: 'en',
-      loader: provideTranslateLoader(FetchTranslateLoader),
+      // Explicit provider, NOT provideTranslateLoader(FetchTranslateLoader):
+      // that helper picks useClass vs useFactory via /^class\s/ on the
+      // function source, which minified output ("class{...}") fails — the
+      // loader then gets called without `new` and prod builds die with
+      // "Class constructor cannot be invoked without 'new'".
+      loader: { provide: TranslateLoader, useClass: FetchTranslateLoader },
     }),
   ],
 };

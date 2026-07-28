@@ -41,6 +41,16 @@ import { WrapSelectComponent } from '../wrap-select/wrap-select.component';
   styleUrl: './common-filters.component.scss',
 })
 export class CommonFiltersComponent {
+  /**
+   * PrimeFlex span of one default filter field (12 / 3 = 4 fields per row).
+   * The template's default column class and the Reset/Search leftover maths
+   * both derive from this — change it here only, never in one place.
+   */
+  private static readonly FIELD_SPAN = 3;
+
+  /** Default column class for a field that does not set its own `colClass`. */
+  readonly defaultColClass = `col-12 md:col-${CommonFiltersComponent.FIELD_SPAN}`;
+
   private _fields: FilterField[] = [];
   @Input() set fields(value: FilterField[]) {
     this._fields = value ?? [];
@@ -84,10 +94,10 @@ export class CommonFiltersComponent {
   /**
    * PrimeFlex column class for the Reset/Search cell — sized to fill the
    * leftover of the last field row so the buttons always sit flush-right
-   * (fields assumed md:col-4 → 3 per row). e.g. 4 fields leaves 4 used on
-   * the last row, so actions span md:col-8.
+   * (fields assumed md:col-3 → 4 per row). e.g. 5 fields leaves 3 used on
+   * the last row, so actions span md:col-9.
    */
-  readonly actionsColClass = signal('col-12 md:col-8');
+  readonly actionsColClass = signal('col-12 md:col-9');
 
   toggle(): void {
     this.expanded.update((open) => !open);
@@ -119,7 +129,8 @@ export class CommonFiltersComponent {
     }).length;
     this.activeCount.set(count);
 
-    const usedOnLastRow = (this._fields.length * 4) % 12;
+    const usedOnLastRow =
+      (this._fields.length * CommonFiltersComponent.FIELD_SPAN) % 12;
     const cols = usedOnLastRow === 0 ? 12 : 12 - usedOnLastRow;
     this.actionsColClass.set(`col-12 md:col-${cols}`);
   }
