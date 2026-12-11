@@ -75,22 +75,6 @@
         }
       </div>
 
-      <div class="col-12 md:col-3 field">
-        <label class="required-field" for="reasonCode">
-          {{ "app.label.reason.code" | translate }}
-        </label>
-        <app-wrap-select
-          id="reasonCode"
-          formControlName="reasonCode"
-          [options]="reasonOptions"
-          [placeholder]="'app.placeholder.reason.code' | translate"
-        />
-        @if (hasError(form, "reasonCode")) {
-          <small class="p-error">
-            {{ "app.error.reason.code" | translate }}
-          </small>
-        }
-      </div>
     </div>
   </div>
 

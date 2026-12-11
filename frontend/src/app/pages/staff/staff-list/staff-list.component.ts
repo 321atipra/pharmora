@@ -21,7 +21,6 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
 import { StaffService } from '@/core/service/staff.service';
 import { Staff } from '@/core/interface/staff.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
-import { StaffRole } from '@/core/constrains/staff.constant';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
@@ -70,7 +69,6 @@ export class StaffListComponent {
   filters: Record<string, unknown> = {
     searchName: '',
     searchEmployeeId: '',
-    selectedRole: null,
     selectedStatus: null,
   };
 
@@ -115,28 +113,6 @@ export class StaffListComponent {
     ],
   };
 
-  readonly roleOptions: SelectOption[] = [
-    {
-      label: this.translate.instant('app.label.administrator'),
-      value: StaffRole.ADMIN,
-    },
-    {
-      label: this.translate.instant('app.label.manager'),
-      value: StaffRole.MANAGER,
-    },
-    {
-      label: this.translate.instant('app.label.pharmacist'),
-      value: StaffRole.PHARMACIST,
-    },
-    {
-      label: this.translate.instant('app.label.cashier'),
-      value: StaffRole.CASHIER,
-    },
-    {
-      label: this.translate.instant('app.label.store.keeper'),
-      value: StaffRole.STORE_KEEPER,
-    },
-  ];
   readonly statusOptions: SelectOption[] = [
     {
       label: this.translate.instant('app.label.active'),
@@ -160,13 +136,6 @@ export class StaffListComponent {
       label: 'app.label.employee.id',
       type: 'text',
       placeholder: 'app.placeholder.employee.id',
-    },
-    {
-      key: 'selectedRole',
-      label: 'app.label.role',
-      type: 'select',
-      placeholder: 'app.placeholder.role',
-      options: this.roleOptions,
     },
     {
       key: 'selectedStatus',
@@ -199,13 +168,11 @@ export class StaffListComponent {
     const employeeId = ((this.filters['searchEmployeeId'] as string) || '')
       .trim()
       .toLowerCase();
-    const role = (this.filters['selectedRole'] as string | null) ?? null;
     const status = (this.filters['selectedStatus'] as string | null) ?? null;
     return rows.filter((s) => {
       if (name && !s.name.toLowerCase().includes(name)) return false;
       if (employeeId && !s.employeeId.toLowerCase().includes(employeeId))
         return false;
-      if (role && s.role !== role) return false;
       if (status && s.status !== status) return false;
       return true;
     });

@@ -19,7 +19,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
-import { RatingModule } from 'primeng/rating';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -45,7 +44,6 @@ const GSTIN_PATTERN =
     InputTextModule,
     InputNumberModule,
     TextareaModule,
-    RatingModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
   ],
@@ -160,6 +158,8 @@ export class SupplierFormComponent implements OnInit {
     } else {
       this.service.create({
         ...payload,
+        // calculated from purchases and payments, never typed in
+        outstandingBalance: 0,
         inUse: false,
       });
     }

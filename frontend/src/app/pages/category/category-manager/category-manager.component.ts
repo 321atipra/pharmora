@@ -25,7 +25,6 @@ import {
   TableAction,
 } from '@/core/interface/common-table-config';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
-import { CategoryScheduleType } from '@/core/constrains/category.constant';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { NgClass } from '@angular/common';
 import { ExportAction } from '@/core/constrains/export.constant';
@@ -34,7 +33,6 @@ import { LayoutService } from '@/layout/service/layout.service';
 /** A category enriched with the display fields + row actions the table renders. */
 type CategoryRow = Category & {
   defaultGstDisplay: string;
-  defaultScheduleDisplay: string;
   actions: TableAction[];
 };
 
@@ -122,7 +120,6 @@ export class CategoryManagerComponent {
     desktopColumns: {
       name: 'app.label.category.name',
       defaultGstDisplay: 'app.label.default.gst',
-      defaultScheduleDisplay: 'app.label.default.schedule',
       medicineCount: 'app.label.medicine.count',
       status: 'app.label.status',
     },
@@ -206,7 +203,6 @@ export class CategoryManagerComponent {
     return {
       ...c,
       defaultGstDisplay: this.gstLabel(c.defaultGstSlab),
-      defaultScheduleDisplay: this.scheduleLabel(c.defaultScheduleType),
       actions,
     };
   }
@@ -311,11 +307,6 @@ export class CategoryManagerComponent {
       : `${slab}%`;
   }
 
-  scheduleLabel(schedule: string): string {
-    return schedule === CategoryScheduleType.NOT_SET
-      ? this.translate.instant('app.label.not.set')
-      : schedule;
-  }
 
   addCategory(): void {
     this.router.navigate(['/category/create']);

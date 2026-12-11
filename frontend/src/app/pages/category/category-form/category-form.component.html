@@ -62,22 +62,6 @@
         />
       </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="defaultScheduleType">
-          {{ "app.label.default.schedule" | translate }}
-        </label>
-        <app-wrap-select
-          id="defaultScheduleType"
-          formControlName="defaultScheduleType"
-          [options]="scheduleOptions"
-          [placeholder]="'app.placeholder.default.schedule' | translate"
-        />
-        @if (hasError("defaultScheduleType")) {
-          <small class="p-error">
-            {{ "app.error.default.schedule" | translate }}
-          </small>
-        }
-      </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="status">

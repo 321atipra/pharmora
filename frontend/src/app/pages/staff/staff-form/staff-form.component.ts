@@ -55,22 +55,6 @@ export class StaffFormComponent implements OnInit {
 
   editId: number | null = null;
 
-  readonly roleOptions: SelectOption[] = [
-    {
-      label: this.translate.instant('app.label.administrator'),
-      value: 'Admin',
-    },
-    { label: this.translate.instant('app.label.manager'), value: 'Manager' },
-    {
-      label: this.translate.instant('app.label.pharmacist'),
-      value: 'Pharmacist',
-    },
-    { label: this.translate.instant('app.label.cashier'), value: 'Cashier' },
-    {
-      label: this.translate.instant('app.label.store.keeper'),
-      value: 'Store Keeper',
-    },
-  ];
   readonly statusOptions: SelectOption[] = [
     { label: this.translate.instant('app.label.active'), value: 'Active' },
     { label: this.translate.instant('app.label.inactive'), value: 'Inactive' },
@@ -78,7 +62,8 @@ export class StaffFormComponent implements OnInit {
 
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
-    employeeId: ['', Validators.required],
+    // optional: generated (EMP-0001…) when left blank
+    employeeId: [''],
     phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
     email: ['', Validators.email],
     joiningDate: [new Date(), Validators.required],
@@ -130,6 +115,9 @@ export class StaffFormComponent implements OnInit {
     }
 
     const raw = this.form.getRawValue();
+    if (!raw.employeeId?.trim()) {
+      raw.employeeId = this.nextEmployeeId();
+    }
 
     // Employee ID must be unique across staff records.
     if (
@@ -178,5 +166,14 @@ export class StaffFormComponent implements OnInit {
     if (event.action === ActionConstant.GO_BACK) {
       this.location.back();
     }
+  }
+
+  /** Next free id in the EMP-0001 series. */
+  private nextEmployeeId(): string {
+    const max = this.service
+      .getAll()
+      .map((st) => Number(/^EMP-(\d+)$/.exec(st.employeeId)?.[1] ?? 0))
+      .reduce((a, b) => Math.max(a, b), 0);
+    return `EMP-${String(max + 1).padStart(4, '0')}`;
   }
 }

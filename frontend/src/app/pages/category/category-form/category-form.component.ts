@@ -24,7 +24,6 @@ import { CategoryService } from '@/core/service/category.service';
 import { CreateCategoryRequest } from '@/core/interface/category.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
-import { CategoryScheduleType } from '@/core/constrains/category.constant';
 
 @Component({
   selector: 'app-category-form',
@@ -63,13 +62,6 @@ export class CategoryFormComponent implements OnInit {
     { label: '18%', value: 18 },
     { label: '28%', value: 28 },
   ];
-  readonly scheduleOptions: SelectOption<string | number | null>[] = [
-    { label: 'Not Set', value: CategoryScheduleType.NOT_SET },
-    { label: 'OTC', value: CategoryScheduleType.OTC },
-    { label: 'H', value: CategoryScheduleType.H },
-    { label: 'H1', value: CategoryScheduleType.H1 },
-    { label: 'X', value: CategoryScheduleType.X },
-  ];
   readonly statusOptions: SelectOption<string | number | null>[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },
@@ -79,7 +71,6 @@ export class CategoryFormComponent implements OnInit {
     name: ['', Validators.required],
     parentId: [null],
     defaultGstSlab: [null],
-    defaultScheduleType: [CategoryScheduleType.NOT_SET, Validators.required],
     status: [StatusConstant.ACTIVE, Validators.required],
   });
 

@@ -122,7 +122,6 @@ export class PurchaseReturnFormComponent implements OnInit {
     supplierId: [null, Validators.required],
     grnReference: ['', Validators.required],
     returnDate: [new Date(), Validators.required],
-    reasonCode: [null, Validators.required],
   });
 
   /** Return lines as plain rows consumed by the config-driven edit table. */
@@ -211,7 +210,6 @@ export class PurchaseReturnFormComponent implements OnInit {
           returnDate: existing.returnDate
             ? new Date(existing.returnDate)
             : null,
-          reasonCode: existing.reasonCode,
         });
         this.lineRows.set(existing.items.map((it) => this.buildRow(it)));
       }
@@ -355,7 +353,8 @@ export class PurchaseReturnFormComponent implements OnInit {
       supplierName: supplier?.name ?? '',
       grnReference: raw.grnReference,
       returnDate: this.toIso(raw.returnDate),
-      reasonCode: raw.reasonCode as ReturnReasonCode,
+      // the return's reason is taken from its first line (each line has its own)
+      reasonCode: items[0]?.reasonCode as ReturnReasonCode,
       items,
       total: 0,
       status,

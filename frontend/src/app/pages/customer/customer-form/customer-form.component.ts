@@ -211,6 +211,9 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
     } else {
       this.service.create({
         ...payload,
+        // balances are calculated from sales, never typed in
+        outstandingBalance: 0,
+        loyaltyPoints: 0,
         inUse: false,
       });
     }

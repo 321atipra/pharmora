@@ -120,24 +120,22 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
   readonly form: FormGroup = this.fb.group({
     genericName: ['', Validators.required],
     brandName: ['', Validators.required],
-    manufacturer: ['', Validators.required],
+    manufacturer: [''],
     category: [null, Validators.required],
     subCategory: [''],
     scheduleType: [null, Validators.required],
-    prescriptionRequired: [
-      MedicinePrescriptionRequired.NO,
-      Validators.required,
-    ],
-    hsnCode: ['', [Validators.required, Validators.pattern(/^\d{4,8}$/)]],
+    prescriptionRequired: [MedicinePrescriptionRequired.NO],
+    hsnCode: ['', Validators.pattern(/^\d{4,8}$/)],
     gstSlab: [null, Validators.required],
-    unitOfMeasure: [null, Validators.required],
+    unitOfMeasure: [null],
     packType: [null, Validators.required],
-    baseUnitConversionFactor: [1, [Validators.required, Validators.min(1)]],
-    reorderLevel: [0, [Validators.required, Validators.min(0)]],
+    baseUnitConversionFactor: [1, Validators.min(1)],
+    reorderLevel: [0, Validators.min(0)],
     rackLocation: [''],
-    barcode: ['', Validators.required],
+    // optional: barcodes differ by pack, batch and manufacturer
+    barcode: [''],
     mrp: [null, [Validators.required, Validators.min(0)]],
-    status: [StatusConstant.ACTIVE, Validators.required],
+    status: [StatusConstant.ACTIVE],
   });
 
   ngOnInit(): void {
@@ -202,6 +200,7 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
     // BR-MED-04 — barcode must be unique across Active medicines.
     if (
       payload.status === StatusConstant.ACTIVE &&
+      !!payload.barcode &&
       this.service.isBarcodeTaken(payload.barcode, this.editId ?? undefined)
     ) {
       this.form.get('barcode')?.setErrors({ duplicate: true });
