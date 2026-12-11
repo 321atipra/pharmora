@@ -698,6 +698,10 @@ body::-webkit-scrollbar {
     }
   }
 
+  .confirm-title {
+    color: var(--cd-main);
+  }
+
   .confirm-message {
     margin: 0 0 0.5rem;
     font-size: 0.9rem;

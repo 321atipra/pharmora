@@ -313,6 +313,7 @@ export class ExpiryListComponent {
           message: this.translate.instant('app.error.write.off.confirm'),
           submitButton: this.translate.instant('app.label.write.off'),
           submitIcon: 'pi pi-trash',
+          image: 'assets/images/delete.svg',
           cancelButton: this.translate.instant('app.label.cancel'),
           cancelIcon: 'fa-solid fa-times',
         },

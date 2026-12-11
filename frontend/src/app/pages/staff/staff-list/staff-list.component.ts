@@ -206,6 +206,7 @@ export class StaffListComponent {
           message: this.translate.instant('app.error.delete.confirm'),
           submitButton: this.translate.instant('app.label.delete'),
           submitIcon: 'pi pi-trash',
+          image: 'assets/images/delete.svg',
           cancelButton: this.translate.instant('app.label.cancel'),
           cancelIcon: 'fa-solid fa-times',
         },
