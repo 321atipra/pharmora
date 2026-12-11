@@ -688,7 +688,7 @@ body::-webkit-scrollbar {
     justify-content: center;
     background: var(--cd-soft);
     box-shadow: 0 0 0 8px color-mix(in srgb, var(--cd-main) 6%, transparent);
-    animation: confirm-icon-shake 0.7s ease-in-out 0.15s 2;
+    animation: confirm-shake 2.5s ease-in-out 0.15s infinite;
 
     i {
       font-size: 2rem !important;
@@ -743,7 +743,11 @@ body::-webkit-scrollbar {
   width: 150px;
   height: auto;
   margin-bottom: 0.25rem;
-  animation: confirm-image-pop 0.45s ease-out;
+  transform-origin: 50% 90%;
+  /* pop in, then a short shake that repeats every ~2.5s */
+  animation:
+    confirm-image-pop 0.45s ease-out,
+    confirm-shake 2.5s ease-in-out 0.5s infinite;
 }
 
 @keyframes confirm-image-pop {
@@ -752,19 +756,14 @@ body::-webkit-scrollbar {
   100% { transform: scale(1); }
 }
 
-/* Short shake of the confirm icon when the dialog opens. */
-@keyframes confirm-icon-shake {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-12deg); }
-  40% { transform: rotate(10deg); }
-  60% { transform: rotate(-6deg); }
-  80% { transform: rotate(4deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .confirm-dialog .confirm-icon {
-    animation: none;
-  }
+/* Shake in the first ~30% of each cycle, then rest. */
+@keyframes confirm-shake {
+  0%, 30%, 100% { transform: rotate(0); }
+  5% { transform: rotate(-10deg); }
+  10% { transform: rotate(9deg); }
+  15% { transform: rotate(-7deg); }
+  20% { transform: rotate(5deg); }
+  25% { transform: rotate(-2deg); }
 }
 
 /* Confirm dialog colours come straight from the palette tokens. */
@@ -798,5 +797,33 @@ body::-webkit-scrollbar {
   &:hover {
     background: #ffffff;
     border-color: var(--app-text-muted);
+  }
+}
+
+/* ── Secondary buttons (Cancel / Reset): visible teal border ── */
+.p-button.p-button-secondary.p-button-outlined,
+.p-button.p-button-outlined.p-button-secondary {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-primary) !important;
+  color: var(--app-primary-dark) !important;
+
+  .p-button-icon {
+    color: var(--app-primary-dark) !important;
+  }
+
+  &:not(:disabled):hover {
+    background: var(--app-surface) !important;
+    border-color: var(--app-primary-dark) !important;
+  }
+}
+
+.confirm-dialog .confirm-cancel-btn {
+  background: #ffffff;
+  border: 1.5px solid var(--app-primary);
+  color: var(--app-primary-dark);
+
+  &:hover {
+    background: var(--app-surface);
+    border-color: var(--app-primary-dark);
   }
 }
