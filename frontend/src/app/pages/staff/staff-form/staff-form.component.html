@@ -11,489 +11,505 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="form-card">
+  <div class="form-card form-card--stack">
     <div class="grid formgrid">
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-user"></i></span>
-          {{ "app.label.personal.details" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="name">
-          {{ "app.label.name" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-user" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="name"
-            formControlName="name"
-            class="w-full"
-            [placeholder]="'app.placeholder.name' | translate"
-          />
-        </div>
-        @if (hasError("name", "required")) {
-          <small class="p-error">
-            {{ "app.error.name" | translate }}
-          </small>
-        } @else if (hasError("name", "maxlength")) {
-          <small class="p-error">
-            {{ "app.error.name.max" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="gender">
-          {{ "app.label.gender" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="fa-solid fa-venus-mars" aria-hidden="true"></i>
-          <app-wrap-select
-            id="gender"
-            formControlName="gender"
-            [options]="genderOptions"
-            [placeholder]="'app.placeholder.gender' | translate"
-          />
-        </div>
-        @if (hasError("gender", "required")) {
-          <small class="p-error">
-            {{ "app.error.gender" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label for="dateOfBirth">
-          {{ "app.label.dob" | translate }}
-        </label>
-        <div class="flex align-items-center gap-2">
-          <div class="field-icon flex-1">
-            <i class="pi pi-calendar" aria-hidden="true"></i>
-            <app-wrap-datepicker
-              inputId="dateOfBirth"
-              formControlName="dateOfBirth"
-              [placeholder]="'app.placeholder.date.of.birth' | translate"
-            />
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-user"></i></span>
+              {{ "app.label.personal.details" | translate }}
+            </div>
           </div>
-          @if (age !== null) {
-            <span class="age-chip">
-              {{ "app.label.age" | translate }}: {{ age }} {{ "app.label.years" | translate }}
-            </span>
-          }
-        </div>
-        @if (hasError("dateOfBirth", "underage")) {
-          <small class="p-error">
-            {{ "app.error.dob.invalid" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="phone">
-          {{ "app.label.phone" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-phone" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="phone"
-            formControlName="phone"
-            class="w-full"
-            [placeholder]="'app.placeholder.phone' | translate"
-          />
-        </div>
-        @if (hasError("phone", "required")) {
-          <small class="p-error">
-            {{ "app.error.phone" | translate }}
-          </small>
-        } @else if (hasError("phone", "pattern")) {
-          <small class="p-error">
-            {{ "app.error.phone.invalid" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label for="email">
-          {{ "app.label.email" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-envelope" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="email"
-            formControlName="email"
-            class="w-full"
-            [placeholder]="'app.placeholder.email' | translate"
-          />
-        </div>
-        @if (hasError("email", "email")) {
-          <small class="p-error">
-            {{ "app.error.email.invalid" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="joiningDate">
-          {{ "app.label.date.of.joining" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-calendar" aria-hidden="true"></i>
-          <app-wrap-datepicker
-            inputId="joiningDate"
-            formControlName="joiningDate"
-            [placeholder]="'app.placeholder.date.of.joining' | translate"
-          />
-        </div>
-        @if (hasError("joiningDate", "required")) {
-          <small class="p-error">
-            {{ "app.error.date.of.joining" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-id-card"></i></span>
-          {{ "app.label.identity.documents" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-6 field">
-        <label for="pan">
-          {{ "app.label.pan" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-id-card" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="pan"
-            formControlName="pan"
-            class="w-full"
-            maxlength="10"
-            (input)="normalise('pan')"
-            [placeholder]="'app.placeholder.pan' | translate"
-          />
-        </div>
-        @if (hasError("pan", "pattern")) {
-          <small class="p-error">
-            {{ "app.error.pan.invalid" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12 md:col-6 field">
-        <label for="aadhaar">
-          {{ "app.label.aadhaar.number" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="fa-solid fa-fingerprint" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="aadhaar"
-            formControlName="aadhaar"
-            class="w-full"
-            inputmode="numeric"
-            maxlength="14"
-            (input)="normalise('aadhaar')"
-            [placeholder]="'app.placeholder.aadhaar.number' | translate"
-          />
-        </div>
-        @if (hasError("aadhaar", "pattern")) {
-          <small class="p-error">
-            {{ "app.error.aadhaar.invalid" | translate }}
-          </small>
-        }
-      </div>
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-home"></i></span>
-          {{ "app.label.permanent.address" | translate }}
-        </div>
-      </div>
-      <div class="col-12 p-0" formGroupName="permanentAddress">
-        <div class="grid formgrid m-0">
-        <div class="col-12 md:col-6 field">
-          <label class="required-field" for="p-houseStreet">
-            {{ "app.label.house.street" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-home" aria-hidden="true"></i>
-            <input
-              pInputText
-              id="p-houseStreet"
-              formControlName="houseStreet"
-              class="w-full"
-              [placeholder]="'app.placeholder.house.street' | translate"
-            />
-          </div>
-          @if (hasError("permanentAddress.houseStreet", "required")) {
-            <small class="p-error">
-              {{ "app.error.house.street" | translate }}
-            </small>
-          }
-        </div>
-        <div class="col-12 md:col-6 field">
-          <label for="p-areaLocality">
-            {{ "app.label.area.locality" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-map-marker" aria-hidden="true"></i>
-            <input
-              pInputText
-              id="p-areaLocality"
-              formControlName="areaLocality"
-              class="w-full"
-              [placeholder]="'app.placeholder.area.locality' | translate"
-            />
-          </div>
-        </div>
-        <div class="col-12 md:col-4 field">
-          <label for="p-landmark">
-            {{ "app.label.landmark" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-flag" aria-hidden="true"></i>
-            <input
-              pInputText
-              id="p-landmark"
-              formControlName="landmark"
-              class="w-full"
-              [placeholder]="'app.placeholder.landmark' | translate"
-            />
-          </div>
-        </div>
-        <div class="col-12 md:col-4 field">
-          <label class="required-field" for="p-city">
-            {{ "app.label.city" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-building" aria-hidden="true"></i>
-            <input
-              pInputText
-              id="p-city"
-              formControlName="city"
-              class="w-full"
-              [placeholder]="'app.placeholder.enter.city' | translate"
-            />
-          </div>
-          @if (hasError("permanentAddress.city", "required")) {
-            <small class="p-error">
-              {{ "app.error.city" | translate }}
-            </small>
-          }
-        </div>
-        <div class="col-12 md:col-4 field">
-          <label for="p-district">
-            {{ "app.label.district" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-map" aria-hidden="true"></i>
-            <input
-              pInputText
-              id="p-district"
-              formControlName="district"
-              class="w-full"
-              [placeholder]="'app.placeholder.district' | translate"
-            />
-          </div>
-        </div>
-        <div class="col-12 md:col-4 field">
-          <label class="required-field" for="p-state">
-            {{ "app.label.state" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-list" aria-hidden="true"></i>
-            <app-wrap-select
-              id="p-state"
-              formControlName="state"
-              [options]="stateOptions"
-              [placeholder]="'app.placeholder.state' | translate"
-            />
-          </div>
-          @if (hasError("permanentAddress.state", "required")) {
-            <small class="p-error">
-              {{ "app.error.state" | translate }}
-            </small>
-          }
-        </div>
-        <div class="col-12 md:col-4 field">
-          <label class="required-field" for="p-pincode">
-            {{ "app.label.pincode" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-map-marker" aria-hidden="true"></i>
-            <input
-              pInputText
-              id="p-pincode"
-              formControlName="pincode"
-              class="w-full"
-              inputmode="numeric"
-              maxlength="6"
-              [placeholder]="'app.placeholder.pincode' | translate"
-            />
-          </div>
-          @if (hasError("permanentAddress.pincode", "required")) {
-            <small class="p-error">
-              {{ "app.error.pincode" | translate }}
-            </small>
-          } @else if (hasError("permanentAddress.pincode", "pattern")) {
-            <small class="p-error">
-              {{ "app.error.pincode.invalid" | translate }}
-            </small>
-          }
-        </div>
-        </div>
-      </div>
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-envelope"></i></span>
-          {{ "app.label.communication.address" | translate }}
-        </div>
-      </div>
-      <div class="col-12 field">
-        <div class="flex align-items-center gap-2">
-          <p-checkbox
-            inputId="sameAsPermanent"
-            formControlName="sameAsPermanent"
-            [binary]="true"
-          />
-          <label for="sameAsPermanent" class="m-0 cursor-pointer">
-            {{ "app.label.address.message" | translate }}
-          </label>
-        </div>
-      </div>
-      @if (!form.get("sameAsPermanent")?.value) {
-        <div class="col-12 p-0" formGroupName="communicationAddress">
-          <div class="grid formgrid m-0">
-          <div class="col-12 md:col-6 field">
-            <label class="required-field" for="c-houseStreet">
-              {{ "app.label.house.street" | translate }}
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="name">
+              {{ "app.label.name" | translate }}
             </label>
             <div class="field-icon">
-              <i class="pi pi-home" aria-hidden="true"></i>
+              <i class="pi pi-user" aria-hidden="true"></i>
               <input
                 pInputText
-                id="c-houseStreet"
-                formControlName="houseStreet"
+                id="name"
+                formControlName="name"
                 class="w-full"
-                [placeholder]="'app.placeholder.house.street' | translate"
+                [placeholder]="'app.placeholder.name' | translate"
               />
             </div>
-            @if (hasError("communicationAddress.houseStreet", "required")) {
+            @if (hasError("name", "required")) {
               <small class="p-error">
-                {{ "app.error.house.street" | translate }}
+                {{ "app.error.name" | translate }}
               </small>
-            }
-          </div>
-          <div class="col-12 md:col-6 field">
-            <label for="c-areaLocality">
-              {{ "app.label.area.locality" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-map-marker" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="c-areaLocality"
-                formControlName="areaLocality"
-                class="w-full"
-                [placeholder]="'app.placeholder.area.locality' | translate"
-              />
-            </div>
-          </div>
-          <div class="col-12 md:col-4 field">
-            <label for="c-landmark">
-              {{ "app.label.landmark" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-flag" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="c-landmark"
-                formControlName="landmark"
-                class="w-full"
-                [placeholder]="'app.placeholder.landmark' | translate"
-              />
-            </div>
-          </div>
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="c-city">
-              {{ "app.label.city" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-building" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="c-city"
-                formControlName="city"
-                class="w-full"
-                [placeholder]="'app.placeholder.enter.city' | translate"
-              />
-            </div>
-            @if (hasError("communicationAddress.city", "required")) {
+            } @else if (hasError("name", "maxlength")) {
               <small class="p-error">
-                {{ "app.error.city" | translate }}
+                {{ "app.error.name.max" | translate }}
               </small>
             }
           </div>
           <div class="col-12 md:col-4 field">
-            <label for="c-district">
-              {{ "app.label.district" | translate }}
+            <label class="required-field" for="gender">
+              {{ "app.label.gender" | translate }}
             </label>
             <div class="field-icon">
-              <i class="pi pi-map" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="c-district"
-                formControlName="district"
-                class="w-full"
-                [placeholder]="'app.placeholder.district' | translate"
-              />
-            </div>
-          </div>
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="c-state">
-              {{ "app.label.state" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-list" aria-hidden="true"></i>
+              <i class="fa-solid fa-venus-mars" aria-hidden="true"></i>
               <app-wrap-select
-                id="c-state"
-                formControlName="state"
-                [options]="stateOptions"
-                [placeholder]="'app.placeholder.state' | translate"
+                id="gender"
+                formControlName="gender"
+                [options]="genderOptions"
+                [placeholder]="'app.placeholder.gender' | translate"
               />
             </div>
-            @if (hasError("communicationAddress.state", "required")) {
+            @if (hasError("gender", "required")) {
               <small class="p-error">
-                {{ "app.error.state" | translate }}
+                {{ "app.error.gender" | translate }}
               </small>
             }
           </div>
           <div class="col-12 md:col-4 field">
-            <label class="required-field" for="c-pincode">
-              {{ "app.label.pincode" | translate }}
+            <label for="dateOfBirth">
+              {{ "app.label.dob" | translate }}
+            </label>
+            <div class="flex align-items-center gap-2">
+              <div class="field-icon flex-1">
+                <i class="pi pi-calendar" aria-hidden="true"></i>
+                <app-wrap-datepicker
+                  inputId="dateOfBirth"
+                  formControlName="dateOfBirth"
+                  [placeholder]="'app.placeholder.date.of.birth' | translate"
+                />
+              </div>
+              @if (age !== null) {
+                <span class="age-chip">
+                  {{ "app.label.age" | translate }}: {{ age }} {{ "app.label.years" | translate }}
+                </span>
+              }
+            </div>
+            @if (hasError("dateOfBirth", "underage")) {
+              <small class="p-error">
+                {{ "app.error.dob.invalid" | translate }}
+              </small>
+            }
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="phone">
+              {{ "app.label.phone" | translate }}
             </label>
             <div class="field-icon">
-              <i class="pi pi-map-marker" aria-hidden="true"></i>
+              <i class="pi pi-phone" aria-hidden="true"></i>
               <input
                 pInputText
-                id="c-pincode"
-                formControlName="pincode"
+                id="phone"
+                formControlName="phone"
+                class="w-full"
+                [placeholder]="'app.placeholder.phone' | translate"
+              />
+            </div>
+            @if (hasError("phone", "required")) {
+              <small class="p-error">
+                {{ "app.error.phone" | translate }}
+              </small>
+            } @else if (hasError("phone", "pattern")) {
+              <small class="p-error">
+                {{ "app.error.phone.invalid" | translate }}
+              </small>
+            }
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label for="email">
+              {{ "app.label.email" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-envelope" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="email"
+                formControlName="email"
+                class="w-full"
+                [placeholder]="'app.placeholder.email' | translate"
+              />
+            </div>
+            @if (hasError("email", "email")) {
+              <small class="p-error">
+                {{ "app.error.email.invalid" | translate }}
+              </small>
+            }
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="joiningDate">
+              {{ "app.label.date.of.joining" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <app-wrap-datepicker
+                inputId="joiningDate"
+                formControlName="joiningDate"
+                [placeholder]="'app.placeholder.date.of.joining' | translate"
+              />
+            </div>
+            @if (hasError("joiningDate", "required")) {
+              <small class="p-error">
+                {{ "app.error.date.of.joining" | translate }}
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-id-card"></i></span>
+              {{ "app.label.identity.documents" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-6 field">
+            <label for="pan">
+              {{ "app.label.pan" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-id-card" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="pan"
+                formControlName="pan"
+                class="w-full"
+                maxlength="10"
+                (input)="normalise('pan')"
+                [placeholder]="'app.placeholder.pan' | translate"
+              />
+            </div>
+            @if (hasError("pan", "pattern")) {
+              <small class="p-error">
+                {{ "app.error.pan.invalid" | translate }}
+              </small>
+            }
+          </div>
+          <div class="col-12 md:col-6 field">
+            <label for="aadhaar">
+              {{ "app.label.aadhaar.number" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="fa-solid fa-fingerprint" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="aadhaar"
+                formControlName="aadhaar"
                 class="w-full"
                 inputmode="numeric"
-                maxlength="6"
-                [placeholder]="'app.placeholder.pincode' | translate"
+                maxlength="14"
+                (input)="normalise('aadhaar')"
+                [placeholder]="'app.placeholder.aadhaar.number' | translate"
               />
             </div>
-            @if (hasError("communicationAddress.pincode", "required")) {
+            @if (hasError("aadhaar", "pattern")) {
               <small class="p-error">
-                {{ "app.error.pincode" | translate }}
-              </small>
-            } @else if (hasError("communicationAddress.pincode", "pattern")) {
-              <small class="p-error">
-                {{ "app.error.pincode.invalid" | translate }}
+                {{ "app.error.aadhaar.invalid" | translate }}
               </small>
             }
           </div>
+        </div>
+      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-home"></i></span>
+              {{ "app.label.permanent.address" | translate }}
+            </div>
+          </div>
+          <div class="col-12 p-0" formGroupName="permanentAddress">
+            <div class="grid formgrid m-0">
+            <div class="col-12 md:col-6 field">
+              <label class="required-field" for="p-houseStreet">
+                {{ "app.label.house.street" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-home" aria-hidden="true"></i>
+                <input
+                  pInputText
+                  id="p-houseStreet"
+                  formControlName="houseStreet"
+                  class="w-full"
+                  [placeholder]="'app.placeholder.house.street' | translate"
+                />
+              </div>
+              @if (hasError("permanentAddress.houseStreet", "required")) {
+                <small class="p-error">
+                  {{ "app.error.house.street" | translate }}
+                </small>
+              }
+            </div>
+            <div class="col-12 md:col-6 field">
+              <label for="p-areaLocality">
+                {{ "app.label.area.locality" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                <input
+                  pInputText
+                  id="p-areaLocality"
+                  formControlName="areaLocality"
+                  class="w-full"
+                  [placeholder]="'app.placeholder.area.locality' | translate"
+                />
+              </div>
+            </div>
+            <div class="col-12 md:col-4 field">
+              <label for="p-landmark">
+                {{ "app.label.landmark" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-flag" aria-hidden="true"></i>
+                <input
+                  pInputText
+                  id="p-landmark"
+                  formControlName="landmark"
+                  class="w-full"
+                  [placeholder]="'app.placeholder.landmark' | translate"
+                />
+              </div>
+            </div>
+            <div class="col-12 md:col-4 field">
+              <label class="required-field" for="p-city">
+                {{ "app.label.city" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-building" aria-hidden="true"></i>
+                <input
+                  pInputText
+                  id="p-city"
+                  formControlName="city"
+                  class="w-full"
+                  [placeholder]="'app.placeholder.enter.city' | translate"
+                />
+              </div>
+              @if (hasError("permanentAddress.city", "required")) {
+                <small class="p-error">
+                  {{ "app.error.city" | translate }}
+                </small>
+              }
+            </div>
+            <div class="col-12 md:col-4 field">
+              <label for="p-district">
+                {{ "app.label.district" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-map" aria-hidden="true"></i>
+                <input
+                  pInputText
+                  id="p-district"
+                  formControlName="district"
+                  class="w-full"
+                  [placeholder]="'app.placeholder.district' | translate"
+                />
+              </div>
+            </div>
+            <div class="col-12 md:col-4 field">
+              <label class="required-field" for="p-state">
+                {{ "app.label.state" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-list" aria-hidden="true"></i>
+                <app-wrap-select
+                  id="p-state"
+                  formControlName="state"
+                  [options]="stateOptions"
+                  [placeholder]="'app.placeholder.state' | translate"
+                />
+              </div>
+              @if (hasError("permanentAddress.state", "required")) {
+                <small class="p-error">
+                  {{ "app.error.state" | translate }}
+                </small>
+              }
+            </div>
+            <div class="col-12 md:col-4 field">
+              <label class="required-field" for="p-pincode">
+                {{ "app.label.pincode" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                <input
+                  pInputText
+                  id="p-pincode"
+                  formControlName="pincode"
+                  class="w-full"
+                  inputmode="numeric"
+                  maxlength="6"
+                  [placeholder]="'app.placeholder.pincode' | translate"
+                />
+              </div>
+              @if (hasError("permanentAddress.pincode", "required")) {
+                <small class="p-error">
+                  {{ "app.error.pincode" | translate }}
+                </small>
+              } @else if (hasError("permanentAddress.pincode", "pattern")) {
+                <small class="p-error">
+                  {{ "app.error.pincode.invalid" | translate }}
+                </small>
+              }
+            </div>
+            </div>
           </div>
         </div>
-      }
+      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-envelope"></i></span>
+              {{ "app.label.communication.address" | translate }}
+            </div>
+          </div>
+          <div class="col-12 field">
+            <div class="flex align-items-center gap-2">
+              <p-checkbox
+                inputId="sameAsPermanent"
+                formControlName="sameAsPermanent"
+                [binary]="true"
+              />
+              <label for="sameAsPermanent" class="m-0 cursor-pointer">
+                {{ "app.label.address.message" | translate }}
+              </label>
+            </div>
+          </div>
+          @if (!form.get("sameAsPermanent")?.value) {
+            <div class="col-12 p-0" formGroupName="communicationAddress">
+              <div class="grid formgrid m-0">
+              <div class="col-12 md:col-6 field">
+                <label class="required-field" for="c-houseStreet">
+                  {{ "app.label.house.street" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-home" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    id="c-houseStreet"
+                    formControlName="houseStreet"
+                    class="w-full"
+                    [placeholder]="'app.placeholder.house.street' | translate"
+                  />
+                </div>
+                @if (hasError("communicationAddress.houseStreet", "required")) {
+                  <small class="p-error">
+                    {{ "app.error.house.street" | translate }}
+                  </small>
+                }
+              </div>
+              <div class="col-12 md:col-6 field">
+                <label for="c-areaLocality">
+                  {{ "app.label.area.locality" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-map-marker" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    id="c-areaLocality"
+                    formControlName="areaLocality"
+                    class="w-full"
+                    [placeholder]="'app.placeholder.area.locality' | translate"
+                  />
+                </div>
+              </div>
+              <div class="col-12 md:col-4 field">
+                <label for="c-landmark">
+                  {{ "app.label.landmark" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-flag" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    id="c-landmark"
+                    formControlName="landmark"
+                    class="w-full"
+                    [placeholder]="'app.placeholder.landmark' | translate"
+                  />
+                </div>
+              </div>
+              <div class="col-12 md:col-4 field">
+                <label class="required-field" for="c-city">
+                  {{ "app.label.city" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-building" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    id="c-city"
+                    formControlName="city"
+                    class="w-full"
+                    [placeholder]="'app.placeholder.enter.city' | translate"
+                  />
+                </div>
+                @if (hasError("communicationAddress.city", "required")) {
+                  <small class="p-error">
+                    {{ "app.error.city" | translate }}
+                  </small>
+                }
+              </div>
+              <div class="col-12 md:col-4 field">
+                <label for="c-district">
+                  {{ "app.label.district" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-map" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    id="c-district"
+                    formControlName="district"
+                    class="w-full"
+                    [placeholder]="'app.placeholder.district' | translate"
+                  />
+                </div>
+              </div>
+              <div class="col-12 md:col-4 field">
+                <label class="required-field" for="c-state">
+                  {{ "app.label.state" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-list" aria-hidden="true"></i>
+                  <app-wrap-select
+                    id="c-state"
+                    formControlName="state"
+                    [options]="stateOptions"
+                    [placeholder]="'app.placeholder.state' | translate"
+                  />
+                </div>
+                @if (hasError("communicationAddress.state", "required")) {
+                  <small class="p-error">
+                    {{ "app.error.state" | translate }}
+                  </small>
+                }
+              </div>
+              <div class="col-12 md:col-4 field">
+                <label class="required-field" for="c-pincode">
+                  {{ "app.label.pincode" | translate }}
+                </label>
+                <div class="field-icon">
+                  <i class="pi pi-map-marker" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    id="c-pincode"
+                    formControlName="pincode"
+                    class="w-full"
+                    inputmode="numeric"
+                    maxlength="6"
+                    [placeholder]="'app.placeholder.pincode' | translate"
+                  />
+                </div>
+                @if (hasError("communicationAddress.pincode", "required")) {
+                  <small class="p-error">
+                    {{ "app.error.pincode" | translate }}
+                  </small>
+                } @else if (hasError("communicationAddress.pincode", "pattern")) {
+                  <small class="p-error">
+                    {{ "app.error.pincode.invalid" | translate }}
+                  </small>
+                }
+              </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
     </div>
 
     <div class="form-card__actions">

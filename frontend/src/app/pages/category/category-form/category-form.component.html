@@ -11,90 +11,94 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="form-card">
+  <div class="form-card form-card--stack">
     <div class="grid formgrid">
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-sitemap"></i></span>
-          {{ "app.label.category.details" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-6 field">
-        <label for="parentId">
-          {{ "app.label.parent.category" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-sitemap" aria-hidden="true"></i>
-          <app-wrap-select
-            id="parentId"
-            formControlName="parentId"
-            [options]="parentOptions"
-            [placeholder]="'app.placeholder.parent.category' | translate"
-          />
-        </div>
-        <small class="hint-text">
-          {{ "app.label.parent.category.hint" | translate }}
-        </small>
-      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-sitemap"></i></span>
+              {{ "app.label.category.details" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-6 field">
+            <label for="parentId">
+              {{ "app.label.parent.category" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-sitemap" aria-hidden="true"></i>
+              <app-wrap-select
+                id="parentId"
+                formControlName="parentId"
+                [options]="parentOptions"
+                [placeholder]="'app.placeholder.parent.category' | translate"
+              />
+            </div>
+            <small class="hint-text">
+              {{ "app.label.parent.category.hint" | translate }}
+            </small>
+          </div>
 
-      <div class="col-12 md:col-6 field">
-        <label class="required-field" for="name">
-          {{ "app.label.category.name" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-user" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="name"
-            formControlName="name"
-            class="w-full"
-            [placeholder]="'app.placeholder.category.name' | translate"
-          />
-        </div>
-        @if (hasError("name", "required")) {
-          <small class="p-error">
-            {{ "app.error.category.name" | translate }}
-          </small>
-        } @else if (hasError("name", "duplicate")) {
-          <small class="p-error">
-            {{ "app.error.category.name.duplicate" | translate }}
-          </small>
-        }
-      </div>
+          <div class="col-12 md:col-6 field">
+            <label class="required-field" for="name">
+              {{ "app.label.category.name" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-user" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="name"
+                formControlName="name"
+                class="w-full"
+                [placeholder]="'app.placeholder.category.name' | translate"
+              />
+            </div>
+            @if (hasError("name", "required")) {
+              <small class="p-error">
+                {{ "app.error.category.name" | translate }}
+              </small>
+            } @else if (hasError("name", "duplicate")) {
+              <small class="p-error">
+                {{ "app.error.category.name.duplicate" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label for="defaultGstSlab">
-          {{ "app.label.default.gst" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-percentage" aria-hidden="true"></i>
-          <app-wrap-select
-            id="defaultGstSlab"
-            formControlName="defaultGstSlab"
-            [options]="gstOptions"
-            [placeholder]="'app.placeholder.default.gst' | translate"
-          />
-        </div>
-      </div>
+          <div class="col-12 md:col-4 field">
+            <label for="defaultGstSlab">
+              {{ "app.label.default.gst" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-percentage" aria-hidden="true"></i>
+              <app-wrap-select
+                id="defaultGstSlab"
+                formControlName="defaultGstSlab"
+                [options]="gstOptions"
+                [placeholder]="'app.placeholder.default.gst' | translate"
+              />
+            </div>
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="status">
-          {{ "app.label.status" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-check-circle" aria-hidden="true"></i>
-          <app-wrap-select
-            id="status"
-            formControlName="status"
-            [options]="statusOptions"
-            [placeholder]="'app.placeholder.status' | translate"
-          />
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="status">
+              {{ "app.label.status" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-check-circle" aria-hidden="true"></i>
+              <app-wrap-select
+                id="status"
+                formControlName="status"
+                [options]="statusOptions"
+                [placeholder]="'app.placeholder.status' | translate"
+              />
+            </div>
+            @if (hasError("status")) {
+              <small class="p-error">
+                {{ "app.error.status" | translate }}
+              </small>
+            }
+          </div>
         </div>
-        @if (hasError("status")) {
-          <small class="p-error">
-            {{ "app.error.status" | translate }}
-          </small>
-        }
       </div>
     </div>
     <div class="form-card__actions">

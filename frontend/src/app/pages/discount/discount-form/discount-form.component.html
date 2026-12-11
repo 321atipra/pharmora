@@ -11,272 +11,288 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="form-card">
+  <div class="form-card form-card--stack">
     <div class="grid formgrid">
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-tag"></i></span>
-          {{ "app.label.basic.details" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="ruleName">
-          {{ "app.label.rule.name" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-tag" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="ruleName"
-            formControlName="ruleName"
-            class="w-full"
-            [placeholder]="'app.placeholder.rule.name' | translate"
-          />
-        </div>
-        @if (hasError("ruleName")) {
-          <small class="p-error">
-            {{ "app.error.rule.name" | translate }}
-          </small>
-        }
-      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-tag"></i></span>
+              {{ "app.label.basic.details" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="ruleName">
+              {{ "app.label.rule.name" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-tag" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="ruleName"
+                formControlName="ruleName"
+                class="w-full"
+                [placeholder]="'app.placeholder.rule.name' | translate"
+              />
+            </div>
+            @if (hasError("ruleName")) {
+              <small class="p-error">
+                {{ "app.error.rule.name" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="discountType">
-          {{ "app.label.discount.type" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-percentage" aria-hidden="true"></i>
-          <app-wrap-select
-            id="discountType"
-            formControlName="discountType"
-            [options]="typeOptions"
-            [placeholder]="'app.placeholder.discount.type' | translate"
-          />
-        </div>
-        @if (hasError("discountType")) {
-          <small class="p-error">
-            {{ "app.error.discount.type" | translate }}
-          </small>
-        }
-      </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="discountType">
+              {{ "app.label.discount.type" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-percentage" aria-hidden="true"></i>
+              <app-wrap-select
+                id="discountType"
+                formControlName="discountType"
+                [options]="typeOptions"
+                [placeholder]="'app.placeholder.discount.type' | translate"
+              />
+            </div>
+            @if (hasError("discountType")) {
+              <small class="p-error">
+                {{ "app.error.discount.type" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="scope">
-          {{ "app.label.scope" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-filter" aria-hidden="true"></i>
-          <app-wrap-select
-            id="scope"
-            formControlName="scope"
-            [options]="scopeOptions"
-            [placeholder]="'app.placeholder.scope' | translate"
-          />
-        </div>
-        @if (hasError("scope")) {
-          <small class="p-error">
-            {{ "app.error.scope" | translate }}
-          </small>
-        }
-      </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="scope">
+              {{ "app.label.scope" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-filter" aria-hidden="true"></i>
+              <app-wrap-select
+                id="scope"
+                formControlName="scope"
+                [options]="scopeOptions"
+                [placeholder]="'app.placeholder.scope' | translate"
+              />
+            </div>
+            @if (hasError("scope")) {
+              <small class="p-error">
+                {{ "app.error.scope" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="targetRef">
-          {{ "app.label.target" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-bullseye" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="targetRef"
-            formControlName="targetRef"
-            class="w-full"
-            [placeholder]="'app.placeholder.target' | translate"
-          />
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="targetRef">
+              {{ "app.label.target" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-bullseye" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="targetRef"
+                formControlName="targetRef"
+                class="w-full"
+                [placeholder]="'app.placeholder.target' | translate"
+              />
+            </div>
+            <small class="hint-text">
+              {{ "app.label.target.hint" | translate }}
+            </small>
+            @if (hasError("targetRef")) {
+              <small class="p-error">
+                {{ "app.error.target" | translate }}
+              </small>
+            }
+          </div>
         </div>
-        <small class="hint-text">
-          {{ "app.label.target.hint" | translate }}
-        </small>
-        @if (hasError("targetRef")) {
-          <small class="p-error">
-            {{ "app.error.target" | translate }}
-          </small>
-        }
       </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
 
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-percentage"></i></span>
-          {{ "app.label.discount.value" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="discountValue">
-          {{ "app.label.discount.value" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-percentage" aria-hidden="true"></i>
-          <p-inputNumber
-            inputId="discountValue"
-            formControlName="discountValue"
-            class="w-full"
-            [min]="0"
-            [maxFractionDigits]="2"
-          />
-        </div>
-        <small class="hint-text">
-          {{ "app.label.discount.value.hint" | translate }}
-        </small>
-        @if (hasError("discountValue", "required")) {
-          <small class="p-error">
-            {{ "app.error.discount.value" | translate }}
-          </small>
-        } @else if (hasError("discountValue", "max")) {
-          <small class="p-error">
-            {{ "app.error.discount.value.max" | translate }}
-          </small>
-        } @else if (hasError("discountValue", "min")) {
-          <small class="p-error">
-            {{ "app.error.discount.value.min" | translate }}
-          </small>
-        }
-      </div>
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-percentage"></i></span>
+              {{ "app.label.discount.value" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="discountValue">
+              {{ "app.label.discount.value" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-percentage" aria-hidden="true"></i>
+              <p-inputNumber
+                inputId="discountValue"
+                formControlName="discountValue"
+                class="w-full"
+                [min]="0"
+                [maxFractionDigits]="2"
+              />
+            </div>
+            <small class="hint-text">
+              {{ "app.label.discount.value.hint" | translate }}
+            </small>
+            @if (hasError("discountValue", "required")) {
+              <small class="p-error">
+                {{ "app.error.discount.value" | translate }}
+              </small>
+            } @else if (hasError("discountValue", "max")) {
+              <small class="p-error">
+                {{ "app.error.discount.value.max" | translate }}
+              </small>
+            } @else if (hasError("discountValue", "min")) {
+              <small class="p-error">
+                {{ "app.error.discount.value.min" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="maxDiscountPct">
-          {{ "app.label.max.discount.pct" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-percentage" aria-hidden="true"></i>
-          <p-inputNumber
-            inputId="maxDiscountPct"
-            formControlName="maxDiscountPct"
-            class="w-full"
-            [min]="0"
-            [max]="100"
-            suffix="%"
-          />
-        </div>
-        @if (hasError("maxDiscountPct", "required")) {
-          <small class="p-error">
-            {{ "app.error.max.discount.pct" | translate }}
-          </small>
-        } @else if (hasError("maxDiscountPct", "max")) {
-          <small class="p-error">
-            {{ "app.error.pct.range" | translate }}
-          </small>
-        }
-      </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="maxDiscountPct">
+              {{ "app.label.max.discount.pct" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-percentage" aria-hidden="true"></i>
+              <p-inputNumber
+                inputId="maxDiscountPct"
+                formControlName="maxDiscountPct"
+                class="w-full"
+                [min]="0"
+                [max]="100"
+                suffix="%"
+              />
+            </div>
+            @if (hasError("maxDiscountPct", "required")) {
+              <small class="p-error">
+                {{ "app.error.max.discount.pct" | translate }}
+              </small>
+            } @else if (hasError("maxDiscountPct", "max")) {
+              <small class="p-error">
+                {{ "app.error.pct.range" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="minBillAmount">
-          {{ "app.label.min.bill" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-indian-rupee" aria-hidden="true"></i>
-          <p-inputNumber
-            inputId="minBillAmount"
-            formControlName="minBillAmount"
-            class="w-full"
-            mode="currency"
-            currency="INR"
-            locale="en-IN"
-            [min]="0"
-          />
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="minBillAmount">
+              {{ "app.label.min.bill" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-indian-rupee" aria-hidden="true"></i>
+              <p-inputNumber
+                inputId="minBillAmount"
+                formControlName="minBillAmount"
+                class="w-full"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [min]="0"
+              />
+            </div>
+          </div>
         </div>
       </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
 
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-calendar"></i></span>
-          {{ "app.label.validity" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="validFrom">
-          {{ "app.label.valid.from" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-calendar" aria-hidden="true"></i>
-          <app-wrap-datepicker
-            inputId="validFrom"
-            formControlName="validFrom"
-            [placeholder]="'app.placeholder.valid.from' | translate"
-          />
-        </div>
-        @if (hasError("validFrom")) {
-          <small class="p-error">
-            {{ "app.error.valid.from" | translate }}
-          </small>
-        }
-      </div>
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-calendar"></i></span>
+              {{ "app.label.validity" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="validFrom">
+              {{ "app.label.valid.from" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <app-wrap-datepicker
+                inputId="validFrom"
+                formControlName="validFrom"
+                [placeholder]="'app.placeholder.valid.from' | translate"
+              />
+            </div>
+            @if (hasError("validFrom")) {
+              <small class="p-error">
+                {{ "app.error.valid.from" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="validTo">
-          {{ "app.label.valid.to" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-calendar" aria-hidden="true"></i>
-          <app-wrap-datepicker
-            inputId="validTo"
-            formControlName="validTo"
-            [placeholder]="'app.placeholder.valid.to' | translate"
-          />
-        </div>
-        @if (hasError("validTo", "required")) {
-          <small class="p-error">
-            {{ "app.error.valid.to" | translate }}
-          </small>
-        } @else if (invalidDateRange) {
-          <small class="p-error">
-            {{ "app.error.date.range" | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-sliders-h"></i></span>
-          {{ "app.label.other.settings" | translate }}
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="validTo">
+              {{ "app.label.valid.to" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <app-wrap-datepicker
+                inputId="validTo"
+                formControlName="validTo"
+                [placeholder]="'app.placeholder.valid.to' | translate"
+              />
+            </div>
+            @if (hasError("validTo", "required")) {
+              <small class="p-error">
+                {{ "app.error.valid.to" | translate }}
+              </small>
+            } @else if (invalidDateRange) {
+              <small class="p-error">
+                {{ "app.error.date.range" | translate }}
+              </small>
+            }
+          </div>
         </div>
       </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="dpcoControlled">
-          {{ "app.label.dpco.controlled" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-flag" aria-hidden="true"></i>
-          <app-wrap-select
-            id="dpcoControlled"
-            formControlName="dpcoControlled"
-            [options]="yesNoOptions"
-            [placeholder]="'app.placeholder.select' | translate"
-          />
-        </div>
-        <small class="hint-text">
-          {{ "app.label.dpco.controlled.hint" | translate }}
-        </small>
-      </div>
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-sliders-h"></i></span>
+              {{ "app.label.other.settings" | translate }}
+            </div>
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="status">
-          {{ "app.label.status" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-check-circle" aria-hidden="true"></i>
-          <app-wrap-select
-            id="status"
-            formControlName="status"
-            [options]="statusOptions"
-            [placeholder]="'app.placeholder.status' | translate"
-          />
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="dpcoControlled">
+              {{ "app.label.dpco.controlled" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-flag" aria-hidden="true"></i>
+              <app-wrap-select
+                id="dpcoControlled"
+                formControlName="dpcoControlled"
+                [options]="yesNoOptions"
+                [placeholder]="'app.placeholder.select' | translate"
+              />
+            </div>
+            <small class="hint-text">
+              {{ "app.label.dpco.controlled.hint" | translate }}
+            </small>
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="status">
+              {{ "app.label.status" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-check-circle" aria-hidden="true"></i>
+              <app-wrap-select
+                id="status"
+                formControlName="status"
+                [options]="statusOptions"
+                [placeholder]="'app.placeholder.status' | translate"
+              />
+            </div>
+            @if (hasError("status")) {
+              <small class="p-error">
+                {{ "app.error.status" | translate }}
+              </small>
+            }
+          </div>
         </div>
-        @if (hasError("status")) {
-          <small class="p-error">
-            {{ "app.error.status" | translate }}
-          </small>
-        }
       </div>
     </div>
     <div class="form-card__actions">

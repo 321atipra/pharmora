@@ -885,6 +885,14 @@ body::-webkit-scrollbar {
 
   > .grid.formgrid {
     row-gap: 0.15rem;
+    margin-left: -0.9rem;
+    margin-right: -0.9rem;
+
+    /* wider gutter between side-by-side fields */
+    > [class*='col'] {
+      padding-left: 0.9rem;
+      padding-right: 0.9rem;
+    }
   }
 
   .field {
@@ -902,7 +910,7 @@ body::-webkit-scrollbar {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  margin: 0.5rem 0 0.35rem;
+  margin: 0.9rem 0 0.5rem;
   padding: 0.45rem 0.75rem;
   border-radius: 10px;
   background: linear-gradient(
@@ -912,7 +920,7 @@ body::-webkit-scrollbar {
   );
   font-size: 1rem;
   font-weight: 700;
-  color: var(--app-text-dark);
+  color: var(--app-primary-dark);
 
   &__icon {
     width: 2rem;
@@ -994,6 +1002,79 @@ body::-webkit-scrollbar {
   }
 
   .field {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* first section bar sits close to the top of the card */
+  > .grid.formgrid > .col-12:first-child > .form-section {
+    margin-top: 0.35rem;
+  }
+}
+
+/* One card per section, no outer container:
+   <div class="form-card form-card--stack">
+     <div class="grid formgrid">
+       <div class="col-12 form-split"><div class="grid formgrid">…</div></div>
+   Each section is a full-width card, one per row. */
+.form-card--stack {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+
+  > .grid.formgrid {
+    margin-left: -0.6rem;
+    margin-right: -0.6rem;
+
+    > [class*='col'] {
+      padding: 0.6rem;
+    }
+  }
+
+  .form-card__actions {
+    margin: 0.4rem 0 0;
+    padding: 0.5rem 0;
+    border-top: none;
+    background: transparent;
+  }
+}
+
+.form-split {
+  display: flex;
+
+  > .grid.formgrid {
+    flex: 1;
+    margin: 0;
+    padding: 0 0.6rem 0.35rem;
+    align-content: flex-start;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+
+    > [class*='col'] {
+      padding-left: 0.65rem;
+      padding-right: 0.65rem;
+    }
+
+    /* nested groups (e.g. address formGroupName) keep the same gutter */
+    .grid.formgrid > [class*='col'] {
+      padding-left: 0.65rem;
+      padding-right: 0.65rem;
+    }
+
+    /* section title = card header, edge to edge; the fields below are the body */
+    > .col-12:first-child {
+      width: calc(100% + 1.2rem);
+      margin: 0 -0.6rem 0.6rem;
+      padding: 0;
+
+      > .form-section {
+        margin: 0;
+        padding: 0.7rem 1.25rem;
+        border-radius: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--app-primary) 22%, #ffffff);
+      }
+    }
   }
 }

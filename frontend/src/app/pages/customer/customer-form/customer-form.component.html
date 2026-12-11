@@ -11,179 +11,187 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="form-card">
+  <div class="form-card form-card--stack">
     <div class="grid formgrid">
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-user"></i></span>
-          {{ "app.label.basic.details" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="name">
-          {{ "app.label.customer.name" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-user" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="name"
-            formControlName="name"
-            class="w-full"
-            [placeholder]="'app.placeholder.customer.name' | translate"
-          />
-        </div>
-        @if (hasError("name", "required")) {
-          <small class="p-error">
-            {{ "app.error.customer.name" | translate }}
-          </small>
-        } @else if (hasError("name", "maxlength")) {
-          <small class="p-error">
-            {{ "app.error.customer.name.max" | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="phone">
-          {{ "app.label.phone" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-phone" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="phone"
-            formControlName="phone"
-            class="w-full"
-            [placeholder]="'app.placeholder.phone' | translate"
-          />
-        </div>
-        @if (hasError("phone", "required")) {
-          <small class="p-error">
-            {{ "app.error.phone" | translate }}
-          </small>
-        } @else if (hasError("phone", "pattern")) {
-          <small class="p-error">
-            {{ "app.error.phone.invalid" | translate }}
-          </small>
-        } @else if (hasError("phone", "duplicate")) {
-          <small class="p-error">
-            {{ "app.error.phone.duplicate" | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="col-12 md:col-4 field">
-        <label for="gstin">
-          {{ "app.label.gstin" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-id-card" aria-hidden="true"></i>
-          <input
-            pInputText
-            id="gstin"
-            formControlName="gstin"
-            class="w-full"
-            [placeholder]="'app.placeholder.gstin' | translate"
-          />
-        </div>
-        @if (hasError("gstin", "pattern")) {
-          <small class="p-error">
-            {{ "app.error.gstin.invalid" | translate }}
-          </small>
-        } @else {
-          <small class="hint-text">
-            {{ "app.label.gstin.optional.hint" | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="col-12 field">
-        <label for="address">
-          {{ "app.label.address" | translate }}
-        </label>
-        <textarea
-          pTextarea
-          id="address"
-          formControlName="address"
-          class="w-full"
-          rows="2"
-          [placeholder]="'app.placeholder.address' | translate"
-        ></textarea>
-      </div>
-
-      <div class="col-12">
-        <div class="form-section">
-          <span class="form-section__icon"><i class="pi pi-tags"></i></span>
-          {{ "app.label.classification" | translate }}
-        </div>
-      </div>
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="customerType">
-          {{ "app.label.customer.type" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-users" aria-hidden="true"></i>
-          <app-wrap-select
-            id="customerType"
-            formControlName="customerType"
-            [options]="typeOptions"
-            [placeholder]="'app.placeholder.customer.type' | translate"
-          />
-        </div>
-        @if (hasError("customerType")) {
-          <small class="p-error">
-            {{ "app.error.customer.type" | translate }}
-          </small>
-        }
-      </div>
-
-      @if (isCredit) {
-        <div class="col-12 md:col-4 field">
-          <label class="required-field" for="creditLimit">
-            {{ "app.label.credit.limit" | translate }}
-          </label>
-          <div class="field-icon">
-            <i class="pi pi-wallet" aria-hidden="true"></i>
-            <p-inputNumber
-              inputId="creditLimit"
-              formControlName="creditLimit"
-              class="w-full"
-              mode="currency"
-              currency="INR"
-              locale="en-IN"
-            />
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-user"></i></span>
+              {{ "app.label.basic.details" | translate }}
+            </div>
           </div>
-          @if (hasError("creditLimit", "required")) {
-            <small class="p-error">
-              {{ "app.error.credit.limit" | translate }}
-            </small>
-          } @else if (hasError("creditLimit", "min")) {
-            <small class="p-error">
-              {{ "app.error.credit.limit.min" | translate }}
-            </small>
-          }
-        </div>
-      }
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="name">
+              {{ "app.label.customer.name" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-user" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="name"
+                formControlName="name"
+                class="w-full"
+                [placeholder]="'app.placeholder.customer.name' | translate"
+              />
+            </div>
+            @if (hasError("name", "required")) {
+              <small class="p-error">
+                {{ "app.error.customer.name" | translate }}
+              </small>
+            } @else if (hasError("name", "maxlength")) {
+              <small class="p-error">
+                {{ "app.error.customer.name.max" | translate }}
+              </small>
+            }
+          </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="status">
-          {{ "app.label.status" | translate }}
-        </label>
-        <div class="field-icon">
-          <i class="pi pi-check-circle" aria-hidden="true"></i>
-          <app-wrap-select
-            id="status"
-            formControlName="status"
-            [options]="statusOptions"
-            [placeholder]="'app.placeholder.status' | translate"
-          />
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="phone">
+              {{ "app.label.phone" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-phone" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="phone"
+                formControlName="phone"
+                class="w-full"
+                [placeholder]="'app.placeholder.phone' | translate"
+              />
+            </div>
+            @if (hasError("phone", "required")) {
+              <small class="p-error">
+                {{ "app.error.phone" | translate }}
+              </small>
+            } @else if (hasError("phone", "pattern")) {
+              <small class="p-error">
+                {{ "app.error.phone.invalid" | translate }}
+              </small>
+            } @else if (hasError("phone", "duplicate")) {
+              <small class="p-error">
+                {{ "app.error.phone.duplicate" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="gstin">
+              {{ "app.label.gstin" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-id-card" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="gstin"
+                formControlName="gstin"
+                class="w-full"
+                [placeholder]="'app.placeholder.gstin' | translate"
+              />
+            </div>
+            @if (hasError("gstin", "pattern")) {
+              <small class="p-error">
+                {{ "app.error.gstin.invalid" | translate }}
+              </small>
+            } @else {
+              <small class="hint-text">
+                {{ "app.label.gstin.optional.hint" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 field">
+            <label for="address">
+              {{ "app.label.address" | translate }}
+            </label>
+            <textarea
+              pTextarea
+              id="address"
+              formControlName="address"
+              class="w-full"
+              rows="2"
+              [placeholder]="'app.placeholder.address' | translate"
+            ></textarea>
+          </div>
         </div>
-        @if (hasError("status")) {
-          <small class="p-error">
-            {{ "app.error.status" | translate }}
-          </small>
-        }
+      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-tags"></i></span>
+              {{ "app.label.classification" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="customerType">
+              {{ "app.label.customer.type" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-users" aria-hidden="true"></i>
+              <app-wrap-select
+                id="customerType"
+                formControlName="customerType"
+                [options]="typeOptions"
+                [placeholder]="'app.placeholder.customer.type' | translate"
+              />
+            </div>
+            @if (hasError("customerType")) {
+              <small class="p-error">
+                {{ "app.error.customer.type" | translate }}
+              </small>
+            }
+          </div>
+
+          @if (isCredit) {
+            <div class="col-12 md:col-4 field">
+              <label class="required-field" for="creditLimit">
+                {{ "app.label.credit.limit" | translate }}
+              </label>
+              <div class="field-icon">
+                <i class="pi pi-wallet" aria-hidden="true"></i>
+                <p-inputNumber
+                  inputId="creditLimit"
+                  formControlName="creditLimit"
+                  class="w-full"
+                  mode="currency"
+                  currency="INR"
+                  locale="en-IN"
+                />
+              </div>
+              @if (hasError("creditLimit", "required")) {
+                <small class="p-error">
+                  {{ "app.error.credit.limit" | translate }}
+                </small>
+              } @else if (hasError("creditLimit", "min")) {
+                <small class="p-error">
+                  {{ "app.error.credit.limit.min" | translate }}
+                </small>
+              }
+            </div>
+          }
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="status">
+              {{ "app.label.status" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-check-circle" aria-hidden="true"></i>
+              <app-wrap-select
+                id="status"
+                formControlName="status"
+                [options]="statusOptions"
+                [placeholder]="'app.placeholder.status' | translate"
+              />
+            </div>
+            @if (hasError("status")) {
+              <small class="p-error">
+                {{ "app.error.status" | translate }}
+              </small>
+            }
+          </div>
+        </div>
       </div>
     </div>
     <div class="form-card__actions">
