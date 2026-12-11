@@ -315,9 +315,8 @@ export class PurchaseFormComponent implements OnInit {
     error = 'required',
   ): boolean {
     const control = group?.get(field);
-    return (
-      !!control && control.hasError(error) && (control.dirty || control.touched)
-    );
+    // Messages appear only after the user has pressed Save once.
+    return !!control && control.hasError(error) && this.submitted();
   }
 
   private toIso(value: unknown): string {
@@ -368,7 +367,11 @@ export class PurchaseFormComponent implements OnInit {
     };
   }
 
+  /** Set on the first Save press; until then no field errors are shown. */
+  readonly submitted = signal(false);
+
   onSubmit(): void {
+    this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid || this.lineRows().length === 0) {
       this.messageService.add({
