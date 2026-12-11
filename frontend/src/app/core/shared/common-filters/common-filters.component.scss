@@ -105,3 +105,83 @@
     min-height: 0;
   }
 }
+
+/* ── Popup mode: compact Filters button ─────────────────────────────────── */
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1.35rem;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    var(--app-primary-dark),
+    color-mix(in srgb, var(--app-primary-dark) 70%, black)
+  );
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--app-primary-dark) 35%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--app-primary-dark) 45%, transparent);
+  }
+
+  &__count {
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: var(--app-primary-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+/* The dialog is appended to <body>, so its styles must escape encapsulation. */
+::ng-deep .filter-pop {
+  width: min(36rem, calc(100vw - 2rem));
+  border-radius: 14px;
+  overflow: hidden;
+
+  .p-dialog-header {
+    border-top: 4px solid var(--app-primary-dark);
+  }
+
+  .filter-pop__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+
+    i {
+      color: var(--app-primary-dark);
+    }
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--app-text-sec);
+  }
+
+  .filter-pop__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+}

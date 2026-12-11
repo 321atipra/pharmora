@@ -9,18 +9,20 @@
 // ── Filters + exports on one line ───────────────────────
 .dash-toolbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 0.75rem;
 
-  .dash-filters {
-    flex: 1 1 auto;
-    min-width: 0;
+  app-common-export {
+    flex: 0 1 auto;
   }
 
-  @media (max-width: 991px) {
-    flex-direction: column;
-    align-items: stretch;
+  /* the export row's own white strip isn't wanted here */
+  ::ng-deep app-common-export > div {
+    background: transparent !important;
+    margin-bottom: 0 !important;
   }
 }
 
@@ -126,5 +128,16 @@
 
   strong {
     font-weight: 700;
+  }
+}
+
+// Solid teal table header with white text (dashboard tables only)
+.dash-card ::ng-deep .my-table .p-datatable-thead > tr > th {
+  background-color: var(--app-primary-dark);
+  color: #ffffff;
+
+  .p-sortable-column-icon,
+  .p-datatable-sort-icon {
+    color: #ffffff;
   }
 }

@@ -194,27 +194,43 @@ div .p-textarea {
 
 /* ── Stat Card (common-card) ─────────────────────────── */
 .common-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 1rem;
-  /* Soft wash of the card's accent colour fading in from the right. */
+  /* Each variant sets --card-tint; the wash, wave, border and icon use it. */
   --card-tint: var(--app-primary);
   background: #ffffff;
-  background-image:
-    radial-gradient(
-      ellipse 55% 90% at 100% 100%,
-      color-mix(in srgb, var(--card-tint) 12%, transparent) 0 55%,
-      transparent 56%
-    ),
-    linear-gradient(
-      120deg,
-      #ffffff 50%,
-      color-mix(in srgb, var(--card-tint) 6%, #ffffff)
-    );
-  border-radius: 18px;
+  background-image: linear-gradient(
+    120deg,
+    #ffffff 45%,
+    color-mix(in srgb, var(--card-tint) 7%, #ffffff)
+  );
+  border: 1px solid color-mix(in srgb, var(--card-tint) 40%, #ffffff) !important;
+  border-radius: 16px;
   padding: 1rem 1.25rem;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
   margin-bottom: 0;
+
+  /* Soft wave along the bottom-right corner. */
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 70%;
+    height: 60%;
+    background: color-mix(in srgb, var(--card-tint) 14%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C40 60 60 20 110 28 C150 34 170 8 200 0 L200 60 Z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C40 60 60 20 110 28 C150 34 170 8 200 0 L200 60 Z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 
   &.primary { --card-tint: var(--app-primary); }
   &.secondary { --card-tint: var(--app-secondary); }
@@ -226,39 +242,23 @@ div .p-textarea {
   &.warning { --card-tint: var(--app-warning); }
 
   .icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--card-tint) 80%, #ffffff),
+      var(--card-tint)
+    ) !important;
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--card-tint) 35%, transparent);
 
     i {
-      font-size: 1.2rem;
+      font-size: 1.3rem;
       color: #ffffff;
-    }
-
-    &.primary {
-      background: #14b8a6;
-    }
-    &.secondary {
-      background: #f43f5e;
-    }
-    &.info {
-      background: #06b6d4;
-    }
-    &.danger {
-      background: #ef4444;
-    }
-    &.success {
-      background: #22c55e;
-    }
-    &.accent {
-      background: #6366f1;
-    }
-    &.premium {
-      background: #8b5cf6;
     }
   }
 
@@ -269,12 +269,12 @@ div .p-textarea {
     .info-text {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
 
       span {
-        font-size: 0.775rem;
-        color: var(--app-text-sec);
-        font-weight: 500;
+        font-size: 0.78rem;
+        color: var(--app-text-dark);
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.03em;
         white-space: nowrap;
@@ -283,7 +283,7 @@ div .p-textarea {
       }
 
       strong {
-        font-size: 1.25rem;
+        font-size: 1.55rem;
         font-weight: 700;
         color: var(--app-text-dark);
         line-height: 1.1;

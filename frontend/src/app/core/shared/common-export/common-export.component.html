@@ -23,7 +23,9 @@
         <button
           type="button"
           class="icon-btn"
-          [style.background]="btn.color"
+          [class.icon-btn--outlined]="outlined"
+          [style.--btn-color]="btn.color"
+          [style.background]="outlined ? '#ffffff' : btn.color"
           [style.border-color]="btn.color"
           (click)="action.emit(btn.id)"
         >

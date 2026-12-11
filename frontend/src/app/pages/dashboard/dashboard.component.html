@@ -6,17 +6,20 @@
   [showArt]="true"
 />
 
-<!-- Filters on the left, exports on the right, one line -->
+<!-- Exports, then the Filters button (opens a pop-up), all on the right -->
 <div class="dash-toolbar">
+  <app-common-export
+    [buttons]="buttons"
+    [outlined]="true"
+    (action)="onExport($event)"
+  />
   <app-common-filters
-    class="dash-filters"
+    mode="popup"
     [fields]="FILTER_FIELDS"
     [(value)]="filters"
-    [startCollapsed]="true"
     (search)="search()"
     (reset)="reset()"
   ></app-common-filters>
-  <app-common-export [buttons]="buttons" (action)="onExport($event)" />
 </div>
 
 <!-- Summary KPI cards (shared, config-driven) -->

@@ -1,35 +1,39 @@
-<!-- Filters header — click to expand / collapse the fields (accordion) -->
-<button
-  type="button"
-  class="request-header accent filter-toggle"
-  [class.is-collapsed]="!expanded()"
-  [style.margin-bottom]="expanded() ? gap : collapsedGap"
-  [attr.aria-expanded]="expanded()"
-  (click)="toggle()"
->
-  <span class="filter-icon">
-    <i class="pi pi-sliders-h"></i>
-  </span>
-  <span class="filter-label">
+@if (mode === 'popup') {
+  <!-- Compact Filters button; the fields open in a pop-up -->
+  <button
+    type="button"
+    class="filter-btn"
+    [attr.aria-haspopup]="'dialog'"
+    (click)="popupOpen.set(true)"
+  >
+    <i class="pi pi-filter"></i>
     {{ 'app.label.filters' | translate }}
-  </span>
-  @if (activeCount() > 0) {
-    <span class="filter-count">
-      {{ activeCount() }}
-    </span>
-  }
-  <span class="filter-chevron">
-    <i class="pi pi-chevron-down"></i>
-  </span>
-</button>
+    @if (activeCount() > 0) {
+      <span class="filter-btn__count">
+        {{ activeCount() }}
+      </span>
+    }
+  </button>
 
-<!-- Collapsible field grid (grid-rows transition = smooth accordion slide) -->
-<div class="filter-collapse" [class.is-collapsed]="!expanded()">
-  <div class="filter-collapse__inner">
-    <div class="card mb-2">
-      <div class="grid formgrid align-items-end">
+  <p-dialog
+    [visible]="popupOpen()"
+    (visibleChange)="popupOpen.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    styleClass="filter-pop"
+    appendTo="body"
+  >
+    <ng-template #header>
+      <div class="filter-pop__head">
+        <i class="pi pi-filter"></i>
+        {{ 'app.label.filters' | translate }}
+      </div>
+    </ng-template>
+    <div class="grid formgrid">
         @for (f of fields; track f.key) {
-          <div class="field mb-2" [ngClass]="f.colClass || defaultColClass">
+          <div class="field mb-2 col-12 md:col-6">
             <label [for]="f.key">
               {{ f.label | translate }}
             </label>
@@ -66,26 +70,112 @@
           </div>
         }
 
-        @if (showActions) {
-          <div
-            class="field mb-0 flex gap-2 justify-content-end align-items-end"
-            [ngClass]="actionsColClass()"
-          >
-            <p-button
-              [label]="'app.label.reset' | translate"
-              icon="pi pi-refresh"
-              severity="secondary"
-              [outlined]="true"
-              (onClick)="onReset()"
-            />
-            <p-button
-              [label]="'app.label.search' | translate"
-              icon="pi pi-search"
-              (onClick)="onSearch()"
-            />
-          </div>
-        }
+    </div>
+    <div class="filter-pop__actions">
+      <p-button
+        [label]="'app.label.reset' | translate"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="onReset()"
+      />
+      <p-button
+        [label]="'app.label.search' | translate"
+        icon="pi pi-search"
+        (onClick)="onSearch()"
+      />
+    </div>
+  </p-dialog>
+} @else {
+  <!-- Filters header — click to expand / collapse the fields (accordion) -->
+  <button
+    type="button"
+    class="request-header accent filter-toggle"
+    [class.is-collapsed]="!expanded()"
+    [style.margin-bottom]="expanded() ? gap : collapsedGap"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  >
+    <span class="filter-icon">
+      <i class="pi pi-sliders-h"></i>
+    </span>
+    <span class="filter-label">
+      {{ 'app.label.filters' | translate }}
+    </span>
+    @if (activeCount() > 0) {
+      <span class="filter-count">
+        {{ activeCount() }}
+      </span>
+    }
+    <span class="filter-chevron">
+      <i class="pi pi-chevron-down"></i>
+    </span>
+  </button>
+
+  <!-- Collapsible field grid (grid-rows transition = smooth accordion slide) -->
+  <div class="filter-collapse" [class.is-collapsed]="!expanded()">
+    <div class="filter-collapse__inner">
+      <div class="card mb-2">
+        <div class="grid formgrid align-items-end">
+          @for (f of fields; track f.key) {
+            <div class="field mb-2" [ngClass]="f.colClass || defaultColClass">
+              <label [for]="f.key">
+                {{ f.label | translate }}
+              </label>
+  
+              @switch (f.type) {
+                @case ('text') {
+                  <input
+                    pInputText
+                    [id]="f.key"
+                    [ngModel]="value[f.key]"
+                    (ngModelChange)="onFieldChange(f.key, $event)"
+                    class="w-full"
+                    [placeholder]="f.placeholder | translate"
+                  />
+                }
+                @case ('select') {
+                  <app-wrap-select
+                    [id]="f.key"
+                    [options]="f.options || []"
+                    [ngModel]="value[f.key]"
+                    (ngModelChange)="onFieldChange(f.key, $event)"
+                    [placeholder]="f.placeholder | translate"
+                  />
+                }
+                @case ('date') {
+                  <app-wrap-datepicker
+                    [inputId]="f.key"
+                    [ngModel]="value[f.key]"
+                    (ngModelChange)="onFieldChange(f.key, $event)"
+                    [placeholder]="f.placeholder | translate"
+                  />
+                }
+              }
+            </div>
+          }
+  
+          @if (showActions) {
+            <div
+              class="field mb-0 flex gap-2 justify-content-end align-items-end"
+              [ngClass]="actionsColClass()"
+            >
+              <p-button
+                [label]="'app.label.reset' | translate"
+                icon="pi pi-refresh"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="onReset()"
+              />
+              <p-button
+                [label]="'app.label.search' | translate"
+                icon="pi pi-search"
+                (onClick)="onSearch()"
+              />
+            </div>
+          }
+        </div>
       </div>
     </div>
   </div>
-</div>
+}

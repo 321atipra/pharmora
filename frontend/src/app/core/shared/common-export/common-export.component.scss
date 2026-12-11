@@ -27,3 +27,29 @@
     background: var(--app-primary);
   }
 }
+
+/* Outlined variant: white button, coloured border / icon / text */
+.icon-btn--outlined {
+  border-width: 1.5px;
+  border-radius: 8px;
+
+  .icon-btn__icon-wrapper::after {
+    display: none;
+  }
+
+  .icon-btn__icon-wrapper {
+    padding-right: 0;
+    background: transparent;
+  }
+
+  .icon-btn__text {
+    color: var(--btn-color);
+    font-weight: 600;
+    padding: 8px 14px 8px 8px;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--btn-color) 8%, #ffffff) !important;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--btn-color) 25%, transparent);
+  }
+}

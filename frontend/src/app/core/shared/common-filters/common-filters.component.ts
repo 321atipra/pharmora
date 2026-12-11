@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { DialogModule } from 'primeng/dialog';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { WrapDatepickerComponent } from '../wrap-datepicker/wrap-datepicker.component';
 import { WrapSelectComponent } from '../wrap-select/wrap-select.component';
@@ -34,6 +35,7 @@ import { WrapSelectComponent } from '../wrap-select/wrap-select.component';
     TranslatePipe,
     ButtonModule,
     InputTextModule,
+    DialogModule,
     WrapDatepickerComponent,
     WrapSelectComponent,
   ],
@@ -70,6 +72,15 @@ export class CommonFiltersComponent {
   }
 
   @Output() valueChange = new EventEmitter<Record<string, unknown>>();
+
+  /**
+   * 'accordion' (default): full-width Filters bar that expands the fields.
+   * 'popup': a compact Filters button that opens the fields in a pop-up.
+   */
+  @Input() mode: 'accordion' | 'popup' = 'accordion';
+
+  /** Popup mode: whether the filter dialog is open. */
+  readonly popupOpen = signal(false);
 
   /** Show the Reset / Search button group (default true). */
   @Input() showActions = true;
@@ -110,6 +121,7 @@ export class CommonFiltersComponent {
 
   onSearch(): void {
     this.search.emit(this._value);
+    this.popupOpen.set(false);
   }
 
   onReset(): void {

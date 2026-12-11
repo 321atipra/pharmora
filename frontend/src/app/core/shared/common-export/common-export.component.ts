@@ -49,6 +49,9 @@ export class CommonExportComponent {
   /** Optional left-aligned header title (i18n key) shown above the table. */
   @Input() title?: string;
 
+  /** White buttons with a coloured border, icon and text (default: filled). */
+  @Input() outlined = false;
+
   /** Optional record count rendered as a pill beside the title. */
   @Input() count?: number | null;
 
