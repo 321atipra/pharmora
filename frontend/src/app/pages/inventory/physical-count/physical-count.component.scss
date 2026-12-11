@@ -1,3 +1,22 @@
 .hint-text {
   color: var(--app-text-muted, #64748b);
 }
+
+// Count date in the page heading: label beside a compact date picker
+.count-date {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--app-text-sec);
+    white-space: nowrap;
+  }
+
+  app-wrap-datepicker {
+    width: 11rem;
+  }
+}
+

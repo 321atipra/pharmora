@@ -4,20 +4,13 @@
   icon="fa-solid fa-scale-balanced"
   [title]="'app.title.approval.limits' | translate"
   [subtitle]="'app.title.approval.limits.subtitle' | translate"
-/>
-
-<!-- Section header -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-sliders-h"></i>
-  {{ "app.title.approval.limits.config" | translate }}
-  <div class="request-action">
-    <p-button
-      [label]="'app.label.save' | translate"
-      icon="pi pi-save"
-      (onClick)="save()"
-    />
-  </div>
-</div>
+>
+  <p-button
+    [label]="'app.label.save' | translate"
+    icon="pi pi-save"
+    (onClick)="save()"
+  />
+</app-breadcrumbs>
 
 <div class="card">
   <app-common-edit-table

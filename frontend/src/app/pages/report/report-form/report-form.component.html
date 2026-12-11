@@ -8,11 +8,6 @@
   (actionClick)="onBreadcrumbAction($event)"
 />
 
-<div class="request-header accent mb-3">
-  <i class="pi pi-cog"></i>
-  {{ "app.title.report.parameters" | translate }}
-</div>
-
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="card mb-3">
     <div class="grid formgrid">

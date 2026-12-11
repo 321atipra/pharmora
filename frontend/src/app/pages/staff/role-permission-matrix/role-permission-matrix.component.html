@@ -4,20 +4,13 @@
   icon="fa-solid fa-user-shield"
   [title]="'app.title.role.matrix' | translate"
   [subtitle]="'app.title.role.matrix.subtitle' | translate"
-/>
-
-<!-- Section header -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-th-large"></i>
-  {{ "app.title.permission.matrix" | translate }}
-  <div class="request-action">
-    <p-button
-      [label]="'app.label.save' | translate"
-      icon="pi pi-save"
-      (onClick)="save()"
-    />
-  </div>
-</div>
+>
+  <p-button
+    [label]="'app.label.save' | translate"
+    icon="pi pi-save"
+    (onClick)="save()"
+  />
+</app-breadcrumbs>
 
 <div class="card">
   <p-table

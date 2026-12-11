@@ -2,19 +2,6 @@
   color: var(--app-text-muted, #64748b);
 }
 
-.list-card-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.25rem 0.25rem 0.75rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--app-text-dark);
-
-  i {
-    color: var(--app-primary-dark);
-  }
-}
 
 /* The dialog is appended to <body>, so its styles must escape encapsulation. */
 ::ng-deep .adjust-dialog {
