@@ -9,8 +9,8 @@
   justify-content: center;
   padding: 2rem;
   background:
-    radial-gradient(circle at top right, #25d7c9 0%, transparent 42%),
-    linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+    radial-gradient(circle at top right, var(--app-primary) 0%, transparent 42%),
+    linear-gradient(135deg, var(--app-primary-dark) 0%, var(--app-primary) 100%);
 }
 
 /* One unified rounded card floating on the teal page */
@@ -49,7 +49,7 @@
   overflow: hidden;
   background:
     url("/assets/logo/brand-pattern.svg"),
-    linear-gradient(140deg, #0d5c54 0%, #0f766e 35%, #14a394 70%, #16a34a 100%);
+    linear-gradient(140deg, var(--app-primary-dark) 0%, var(--app-primary-dark) 35%, var(--app-primary) 70%, var(--app-success) 100%);
   background-size: cover;
   background-position: center;
 
@@ -349,7 +349,7 @@
     padding-left: 2.7rem;
     padding-right: 2.7rem;
     background: #ffffff !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid var(--app-border) !important;
     border-radius: 14px;
 
     &:focus {
@@ -358,7 +358,7 @@
     }
 
     &::placeholder {
-      color: #94a3b8 !important;
+      color: var(--app-text-muted) !important;
     }
   }
 
@@ -435,7 +435,7 @@
     font-size: 1.125rem;
     font-weight: 700;
     border-radius: 14px;
-    background: linear-gradient(90deg, #14b8a6 0%, #0ea5e9 100%);
+    background: linear-gradient(90deg, var(--app-primary) 0%, var(--app-info) 100%);
     border: none;
     box-shadow: 0 12px 24px rgba(20, 184, 166, 0.25);
     transition:
@@ -444,7 +444,7 @@
       background 0.18s ease;
 
     &:hover {
-      background: linear-gradient(90deg, #0d9488 0%, #0e7490 100%);
+      background: linear-gradient(90deg, var(--app-primary-dark) 0%, var(--app-info) 100%);
       transform: translateY(-2px);
       box-shadow: 0 16px 30px rgba(20, 184, 166, 0.3);
     }

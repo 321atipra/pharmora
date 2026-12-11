@@ -747,7 +747,9 @@
       "last.7.days": "ଗତ 7 ଦିନ",
       "last.30.days": "ଗତ 30 ଦିନ",
       "this.month": "ଏହି ମାସ",
-      "completed": "ସମ୍ପୂର୍ଣ୍ଣ"
+      "completed": "ସମ୍ପୂର୍ଣ୍ଣ",
+      "reject": "ପ୍ରତ୍ୟାଖ୍ୟାନ",
+      "adjustment.rejected": "ଷ୍ଟକ ସମାୟୋଜନ ପ୍ରତ୍ୟାଖ୍ୟାନ ହେଲା।"
     }
   }
 }

@@ -564,11 +564,7 @@ body::-webkit-scrollbar {
   padding: 0.6rem 1.35rem;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(
-    135deg,
-    var(--app-primary-dark),
-    color-mix(in srgb, var(--app-primary-dark) 70%, black)
-  );
+  background: var(--app-primary-dark);
   color: #ffffff;
   font-family: inherit;
   font-size: 1rem;
@@ -578,6 +574,7 @@ body::-webkit-scrollbar {
   transition: transform 0.15s ease, box-shadow 0.2s ease;
 
   &:hover {
+    background: var(--app-primary);
     transform: translateY(-1px);
     box-shadow: 0 10px 22px color-mix(in srgb, var(--app-primary-dark) 45%, transparent);
   }
@@ -663,5 +660,143 @@ body::-webkit-scrollbar {
     font-size: 1.3rem;
     white-space: nowrap;
     color: var(--card-tint) !important;
+  }
+}
+
+/* ── Confirm dialog body (ConfirmDialogComponent) ──────────────────────────
+   Colours come from the variant vars in _commons.scss (--cd-main / --cd-soft),
+   set by styleClass 'confirm-dialog success|danger|warning|primary|secondary'. */
+.confirm-dialog {
+  border-top: 4px solid var(--cd-main) !important;
+
+  .confirm-dialog-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    min-width: 20rem;
+  }
+
+  .confirm-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 0.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cd-soft);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--cd-main) 6%, transparent);
+    animation: confirm-icon-shake 0.7s ease-in-out 0.15s 2;
+
+    i {
+      font-size: 2rem !important;
+      color: var(--cd-main) !important;
+      /* the shake is on the circle; stop Font Awesome's own endless one */
+      animation: none !important;
+    }
+  }
+
+  .confirm-message {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .confirm-actions {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .confirm-cancel-btn i,
+  .confirm-submit-btn i {
+    font-size: 0.85rem;
+  }
+
+  .confirm-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 110px;
+    padding: 0.6rem 1.5rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--cd-main);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--cd-main) 30%, transparent);
+    transition: filter 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--cd-main) 40%, transparent);
+    }
+  }
+}
+
+/* Illustration variant of the confirm icon (data.image). */
+.confirm-dialog .confirm-image {
+  width: 150px;
+  height: auto;
+  margin-bottom: 0.25rem;
+  animation: confirm-image-pop 0.45s ease-out;
+}
+
+@keyframes confirm-image-pop {
+  0% { transform: scale(0.8); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* Short shake of the confirm icon when the dialog opens. */
+@keyframes confirm-icon-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog .confirm-icon {
+    animation: none;
+  }
+}
+
+/* Confirm dialog colours come straight from the palette tokens. */
+.confirm-dialog,
+.confirm-dialog.primary {
+  --cd-main: var(--app-primary-dark);
+  --cd-soft: color-mix(in srgb, var(--app-primary) 12%, transparent);
+}
+.confirm-dialog.success {
+  --cd-main: var(--app-success);
+  --cd-soft: color-mix(in srgb, var(--app-success) 12%, transparent);
+}
+.confirm-dialog.danger {
+  --cd-main: var(--app-danger);
+  --cd-soft: color-mix(in srgb, var(--app-danger) 12%, transparent);
+}
+.confirm-dialog.warning {
+  --cd-main: var(--app-warning);
+  --cd-soft: color-mix(in srgb, var(--app-warning) 14%, transparent);
+}
+.confirm-dialog.secondary {
+  --cd-main: var(--app-secondary);
+  --cd-soft: color-mix(in srgb, var(--app-secondary) 12%, transparent);
+}
+
+.confirm-dialog .confirm-cancel-btn {
+  color: var(--app-text);
+  background: var(--app-surface);
+  border-color: var(--app-border);
+
+  &:hover {
+    background: #ffffff;
+    border-color: var(--app-text-muted);
   }
 }

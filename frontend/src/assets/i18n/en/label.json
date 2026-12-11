@@ -747,7 +747,9 @@
       "last.7.days": "Last 7 Days",
       "last.30.days": "Last 30 Days",
       "this.month": "This Month",
-      "completed": "Completed"
+      "completed": "Completed",
+      "reject": "Reject",
+      "adjustment.rejected": "Stock adjustment rejected."
     }
   }
 }

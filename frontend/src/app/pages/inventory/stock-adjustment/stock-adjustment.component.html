@@ -36,7 +36,7 @@
       <i class="pi pi-info-circle"></i>
       {{ "app.label.adjustment.approval.note" | translate }}
     </p>
-    <div class="grid formgrid align-items-start">
+    <div class="grid formgrid align-items-start adjust-grid">
       <div class="col-12 md:col-6 field mb-2">
         <label class="required-field" for="medicineId">
           {{ "app.label.medicine" | translate }}
@@ -132,15 +132,7 @@
       </div>
     </div>
 
-    <div class="flex justify-content-end gap-2 mt-2">
-      <p-button
-        type="button"
-        [label]="'app.label.cancel' | translate"
-        icon="pi pi-times"
-        severity="secondary"
-        [text]="true"
-        (onClick)="entryOpen.set(false)"
-      />
+    <div class="adjust-actions">
       <p-button
         type="button"
         [label]="'app.label.reset' | translate"

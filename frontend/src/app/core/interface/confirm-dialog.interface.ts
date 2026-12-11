@@ -2,6 +2,7 @@ export interface ConfirmDialogData {
   header: string;
   message: string;
   headerIcon?: string;
+  image?: string;
   submitButton?: string;
   submitIcon?: string;
   submitButtonClass?: string;

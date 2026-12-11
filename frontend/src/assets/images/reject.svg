@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
+  <!-- Reject illustration: palette colours only (#ef4444 / #ef4444) -->
+  <circle cx="80" cy="62" r="56" fill="#ef4444" fill-opacity="0.10"/>
+  <ellipse cx="80" cy="120" rx="44" ry="5" fill="#ef4444" fill-opacity="0.15"/>
+
+  <!-- clipboard -->
+  <rect x="48" y="22" width="60" height="80" rx="9" fill="#ef4444"/>
+  <rect x="53" y="28" width="50" height="69" rx="6" fill="#ffffff"/>
+  <rect x="53" y="28" width="50" height="69" rx="6" fill="#ef4444" fill-opacity="0.05"/>
+  <rect x="66" y="16" width="24" height="12" rx="4" fill="#ef4444"/>
+  <circle cx="78" cy="21" r="2.2" fill="#ffffff"/>
+
+  <!-- document lines -->
+  <g stroke-linecap="round" stroke="#ef4444">
+    <line x1="61" y1="44" x2="95" y2="44" stroke-width="4" stroke-opacity="0.45"/>
+    <line x1="61" y1="56" x2="91" y2="56" stroke-width="4" stroke-opacity="0.35"/>
+    <line x1="61" y1="68" x2="86" y2="68" stroke-width="4" stroke-opacity="0.25"/>
+    <line x1="61" y1="80" x2="78" y2="80" stroke-width="4" stroke-opacity="0.18"/>
+  </g>
+
+  <!-- status badge -->
+  <circle cx="108" cy="86" r="21" fill="#ffffff"/>
+  <circle cx="108" cy="86" r="17.5" fill="#ef4444"/>
+  <path d="M101 79 l14 14 M115 79 l-14 14" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+
+  <!-- sparkles -->
+  <path d="M30 34 l2 5 l5 2 l-5 2 l-2 5 l-2-5 l-5-2 l5-2 Z" fill="#ef4444" fill-opacity="0.7"/>
+  <path d="M132 30 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5-3.5 l-3.5-1.5 l3.5-1.5 Z" fill="#ef4444"/>
+  <circle cx="38" cy="82" r="3" fill="#ef4444" fill-opacity="0.5"/>
+  <circle cx="136" cy="58" r="2.5" fill="#ef4444" fill-opacity="0.5"/>
+</svg>

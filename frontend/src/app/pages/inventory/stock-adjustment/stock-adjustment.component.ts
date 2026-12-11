@@ -149,8 +149,15 @@ export class StockAdjustmentComponent {
               {
                 buttonId: ActionConstant.APPROVE,
                 icon: 'pi pi-check',
-                severity: 'success',
+                severity: 'info',
                 tooltip: this.translate.instant('app.label.approve'),
+                type: 'BUTTON',
+              },
+              {
+                buttonId: ActionConstant.REJECT,
+                icon: 'pi pi-times',
+                severity: 'danger',
+                tooltip: this.translate.instant('app.label.reject'),
                 type: 'BUTTON',
               },
             ]
@@ -161,6 +168,8 @@ export class StockAdjustmentComponent {
   handleAction(event: { action: string; row: AdjustmentRow }): void {
     if (event.action === ActionConstant.APPROVE) {
       this.confirmApprove(event.row);
+    } else if (event.action === ActionConstant.REJECT) {
+      this.confirmReject(event.row);
     }
   }
 
@@ -276,10 +285,10 @@ export class StockAdjustmentComponent {
     this.appDialogService.open(
       ConfirmDialogComponent,
       {
-        styleClass: 'confirm-dialog success',
+        styleClass: 'confirm-dialog primary',
         data: {
           header: this.translate.instant('app.label.confirmation'),
-          headerIcon: 'fa-solid fa-circle-check',
+          image: 'assets/images/approve.svg',
           message: this.translate.instant('app.error.approve.confirm'),
           submitButton: this.translate.instant('app.label.approve'),
           submitIcon: 'pi pi-check',
@@ -289,6 +298,35 @@ export class StockAdjustmentComponent {
       },
       () => this.approve(row),
     );
+  }
+
+  confirmReject(row: StockAdjustment): void {
+    this.appDialogService.open(
+      ConfirmDialogComponent,
+      {
+        styleClass: 'confirm-dialog danger',
+        data: {
+          header: this.translate.instant('app.label.confirmation'),
+          image: 'assets/images/reject.svg',
+          message: this.translate.instant('app.error.reject.confirm'),
+          submitButton: this.translate.instant('app.label.reject'),
+          submitIcon: 'pi pi-times',
+          cancelButton: this.translate.instant('app.label.cancel'),
+          cancelIcon: 'fa-solid fa-times',
+        },
+      },
+      () => this.reject(row),
+    );
+  }
+
+  private reject(row: StockAdjustment): void {
+    this.service.rejectAdjustment(row.id);
+    this.adjustments.set(this.toRows(this.service.getAdjustments()));
+    this.messageService.add({
+      severity: 'info',
+      summary: this.translate.instant('app.title.stock.adjustment'),
+      detail: this.translate.instant('app.label.adjustment.rejected'),
+    });
   }
 
   private approve(row: StockAdjustment): void {

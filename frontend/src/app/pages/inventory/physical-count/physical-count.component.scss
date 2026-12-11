@@ -1,22 +1,53 @@
 .hint-text {
-  color: var(--app-text-muted, #64748b);
+  color: var(--app-text-muted);
 }
 
-// Count date in the page heading: label beside a compact date picker
-.count-date {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+/* The dialog is appended to <body>, so its styles must escape encapsulation. */
+::ng-deep .post-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  border-radius: 14px;
+
+  .p-dialog-header {
+    border-top: 4px solid var(--app-primary-dark);
+    border-radius: 14px 14px 0 0;
+  }
+
+  .post-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
+
+  .post-dialog__icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--app-primary) 16%, #ffffff);
+    color: var(--app-primary-dark);
+  }
 
   label {
+    display: block;
+    margin-bottom: 0.35rem;
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--app-text-sec);
-    white-space: nowrap;
   }
 
-  app-wrap-datepicker {
-    width: 11rem;
+  .post-dialog__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    background: var(--app-surface);
+    font-size: 0.9rem;
+    color: var(--app-text-dark);
   }
 }
-

@@ -189,12 +189,13 @@ export class DashboardComponent {
     'app.label.sat',
     'app.label.sun',
   ];
+  // Palette colours only: primary, accent, secondary, info, premium.
   private readonly categoryDefs = [
-    { key: 'app.label.antibiotics', value: 715380, color: '#14b8a6', hover: '#0d9488' },
-    { key: 'app.label.cardiac', value: 512420, color: '#6366f1', hover: '#4f46e5' },
-    { key: 'app.label.diabetes', value: 436190, color: '#f43f5e', hover: '#e11d48' },
-    { key: 'app.label.otc', value: 408600, color: '#0ea5e9', hover: '#0284c7' },
-    { key: 'app.label.wellness', value: 402310, color: '#a855f7', hover: '#9333ea' },
+    { key: 'app.label.antibiotics', value: 715380, color: '#14b8a6' },
+    { key: 'app.label.cardiac', value: 512420, color: '#6366f1' },
+    { key: 'app.label.diabetes', value: 436190, color: '#f43f5e' },
+    { key: 'app.label.otc', value: 408600, color: '#06b6d4' },
+    { key: 'app.label.wellness', value: 402310, color: '#8b5cf6' },
   ];
   private readonly inr = new Intl.NumberFormat('en-IN');
   /** Sum of all categories, shown in the doughnut's centre (₹ 24,76,900). */
@@ -277,7 +278,7 @@ export class DashboardComponent {
       {
         data: this.categoryDefs.map((c) => c.value),
         backgroundColor: this.categoryDefs.map((c) => c.color),
-        hoverBackgroundColor: this.categoryDefs.map((c) => c.hover),
+        hoverBackgroundColor: this.categoryDefs.map((c) => c.color),
         borderColor: '#ffffff',
         borderWidth: 3,
       },

@@ -206,7 +206,8 @@
       "project": "Project is required.",
       "mobile.number": "Mobile number is required.",
       "mobile.number.validation": "Mobile number must be 10 digits.",
-      "remarks": "Remarks are required."
+      "remarks": "Remarks are required.",
+      "reject.confirm": "Are you sure you want to reject this record?"
     }
   }
 }

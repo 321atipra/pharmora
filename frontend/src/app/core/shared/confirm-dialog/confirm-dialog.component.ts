@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 
 interface ConfirmDialogData {
   header?: string;
   headerIcon?: string;
+  /** Illustration shown instead of the icon, e.g. 'assets/images/approve.svg'. */
+  image?: string;
   message?: string;
   submitButton?: string;
   submitButtonClass?: string;
@@ -17,40 +18,37 @@ interface ConfirmDialogData {
   selector: 'app-confirm-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule],
+  imports: [],
   template: `
-    <div
-      class="confirm-dialog-body flex flex-column align-items-center text-center gap-3 py-3 px-2"
-    >
-      @if (data.headerIcon) {
-        <i
-          [class]="data.headerIcon + ' confirm-dialog-icon'"
-          style="font-size: 2.5rem;"
-        ></i>
+    <div class="confirm-dialog-body">
+      @if (data.image) {
+        <img class="confirm-image" [src]="data.image" alt="" />
+      } @else if (data.headerIcon) {
+        <span class="confirm-icon">
+          <i [class]="data.headerIcon"></i>
+        </span>
+      }
+      @if (data.header) {
+        <div class="confirm-title">{{ data.header }}</div>
       }
       @if (data.message) {
-        <p class="confirm-dialog-message m-0 text-700">{{ data.message }}</p>
+        <p class="confirm-message">{{ data.message }}</p>
       }
-      <div class="flex justify-content-center gap-3 mt-3 w-full">
-        <button
-          type="button"
-          pButton
-          class="p-button-outlined p-button-secondary"
-          (click)="cancel()"
-        >
+      <div class="confirm-actions">
+        <button type="button" class="confirm-cancel-btn" (click)="cancel()">
           @if (data.cancelIcon) {
-            <i [class]="data.cancelIcon" class="mr-2"></i>
+            <i [class]="data.cancelIcon"></i>
           }
           {{ data.cancelButton || 'Cancel' }}
         </button>
         <button
           type="button"
-          pButton
-          [class]="data.submitButtonClass || 'p-button-primary'"
+          class="confirm-submit-btn"
+          [class]="data.submitButtonClass || ''"
           (click)="submit()"
         >
           @if (data.submitIcon) {
-            <i [class]="data.submitIcon" class="mr-2"></i>
+            <i [class]="data.submitIcon"></i>
           }
           {{ data.submitButton || 'Confirm' }}
         </button>

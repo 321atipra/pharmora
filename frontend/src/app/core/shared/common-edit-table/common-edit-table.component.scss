@@ -7,40 +7,40 @@
 }
 
 .status-upcoming {
-  background: #fff7cc;
-  color: #5a4100; // Changed to a darker color for better contrast
+  background: color-mix(in srgb, var(--app-warning) 15%, #ffffff);
+  color: var(--app-text-dark); // Changed to a darker color for better contrast
 }
 
 .status-progress {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: color-mix(in srgb, var(--app-primary) 12%, #ffffff);
+  color: var(--app-primary-dark);
 }
 
 .status-completed {
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: color-mix(in srgb, var(--app-success) 12%, #ffffff);
+  color: var(--app-text-dark);
 }
 
 /* SAVE – Green */
 .action-save {
-  background-color: #e8f5e9 !important;
-  color: #2e7d32 !important;
+  background-color: color-mix(in srgb, var(--app-success) 12%, #ffffff) !important;
+  color: var(--app-text-dark) !important;
   border: none;
 }
 
 .action-save:hover {
-  background-color: #c8e6c9 !important;
+  background-color: color-mix(in srgb, var(--app-success) 25%, #ffffff) !important;
 }
 
 /* CANCEL – Red / Orange */
 .action-cancel {
-  background-color: #fbe9e7 !important;
-  color: #a31500 !important;
+  background-color: color-mix(in srgb, var(--app-danger) 10%, #ffffff) !important;
+  color: var(--app-danger) !important;
   border: none;
 }
 
 .action-cancel:hover {
-  background-color: #ffccbc !important;
+  background-color: color-mix(in srgb, var(--app-danger) 22%, #ffffff) !important;
 }
 
 /* `.my-table` skin moved to global src/assets/layout/_tables.scss */

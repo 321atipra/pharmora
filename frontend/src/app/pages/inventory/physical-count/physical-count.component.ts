@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { Location } from '@angular/common';
 import {
   FormArray,
@@ -13,6 +18,7 @@ import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
+import { DialogModule } from 'primeng/dialog';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonEditTableComponent } from '@/core/shared/common-edit-table/common-edit-table.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -35,6 +41,7 @@ type PhysicalCountRow = PhysicalCountLine & { id: number };
     ButtonModule,
     InputNumberModule,
     TagModule,
+    DialogModule,
     BreadcrumbsComponent,
     CommonEditTableComponent,
     WrapDatepickerComponent,
@@ -95,7 +102,11 @@ export class PhysicalCountComponent {
     return this.lineRows.filter((r) => r.variance !== 0).length;
   }
 
+  /** Whether the Post Reconciliation pop-up is open. */
+  readonly postOpen = signal(false);
+
   post(): void {
+    this.postOpen.set(false);
     this.messageService.add({
       severity: 'success',
       summary: this.translate.instant('app.title.physical.count'),

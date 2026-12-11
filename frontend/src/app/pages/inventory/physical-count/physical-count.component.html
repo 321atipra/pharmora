@@ -7,8 +7,30 @@
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
 >
-  <!-- Count date -->
-  <div class="count-date">
+  <button type="button" class="page-add-btn" (click)="postOpen.set(true)">
+    <i class="pi pi-check"></i>
+    {{ "app.label.post.reconciliation" | translate }}
+  </button>
+</app-breadcrumbs>
+
+<!-- Post Reconciliation pop-up: pick the count date, then post -->
+<p-dialog
+  [visible]="postOpen()"
+  (visibleChange)="postOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="post-dialog"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="post-dialog__head">
+      <span class="post-dialog__icon"><i class="pi pi-check-square"></i></span>
+      {{ "app.label.post.reconciliation" | translate }}
+    </div>
+  </ng-template>
+
+  <div class="field">
     <label for="countDate">
       {{ "app.label.count.date" | translate }}
     </label>
@@ -18,22 +40,34 @@
       [placeholder]="'app.placeholder.count.date' | translate"
     />
   </div>
-  <span class="page-head-sep"></span>
-  <p-button
-    type="button"
-    [label]="'app.label.reset' | translate"
-    icon="pi pi-refresh"
-    severity="secondary"
-    [outlined]="true"
-    (onClick)="reset()"
-  />
-  <button type="button" class="page-add-btn" (click)="post()">
-    <i class="pi pi-check"></i>
-    {{ "app.label.post.reconciliation" | translate }}
-  </button>
-</app-breadcrumbs>
 
-<form [formGroup]="form" (ngSubmit)="post()">
+  <div class="post-dialog__summary">
+    <span>{{ "app.title.count.sheet" | translate }}</span>
+    <p-tag
+      [value]="varianceCount() + ' ' + ('app.label.variance' | translate)"
+      [severity]="varianceCount() === 0 ? 'success' : 'warn'"
+    />
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      type="button"
+      [label]="'app.label.cancel' | translate"
+      icon="pi pi-times"
+      severity="secondary"
+      [text]="true"
+      (onClick)="postOpen.set(false)"
+    />
+    <p-button
+      type="button"
+      [label]="'app.label.post.reconciliation' | translate"
+      icon="pi pi-check"
+      (onClick)="post()"
+    />
+  </ng-template>
+</p-dialog>
+
+<form [formGroup]="form" (ngSubmit)="postOpen.set(true)">
   <div class="list-card">
     <div class="list-card-title">
       <i class="pi pi-list-check"></i>
