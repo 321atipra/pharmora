@@ -15,6 +15,7 @@ import { AppTopbarComponent } from './app.topbar';
 import { AppSidebarComponent } from './app.sidebar';
 import { AppFooterComponent } from './app.footer';
 import { AppProfileSidebarComponent } from './app.profilesidebar';
+import { AppBreadcrumbComponent } from './app.breadcrumb';
 import { LayoutService } from '../service/layout.service';
 
 @Component({
@@ -28,6 +29,7 @@ import { LayoutService } from '../service/layout.service';
     AppSidebarComponent,
     AppFooterComponent,
     AppProfileSidebarComponent,
+    AppBreadcrumbComponent,
   ],
   template: `
     <div class="layout-container" [ngClass]="containerClass">
@@ -35,6 +37,10 @@ import { LayoutService } from '../service/layout.service';
       <div class="layout-content-wrapper">
         <app-topbar></app-topbar>
         <div class="layout-content" [ngClass]="{ 'mb-7': !isDesktop }">
+          <!-- Top-menu layout: "Group › Page" trail above the page content -->
+          @if (layoutService.isHorizontal()) {
+            <nav app-breadcrumb class="page-trail"></nav>
+          }
           <router-outlet></router-outlet>
         </div>
         @if (isDesktop) {

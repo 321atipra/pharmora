@@ -42,6 +42,22 @@ import { AuthService } from '../../core/service/auth.service';
         <span class="text-500 font-medium mb-6">{{ userName }}</span>
 
         <ul class="list-none m-0 p-0">
+          <!-- Pages that are not in the main menu -->
+          @for (link of QUICK_LINKS; track link.route) {
+            <li>
+              <a
+                (click)="goTo(link.route)"
+                (keydown.enter)="goTo(link.route)"
+                tabindex="0"
+                class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
+              >
+                <span><i [class]="link.icon + ' text-xl text-primary'"></i></span>
+                <div class="ml-4">
+                  <span class="font-semibold">{{ link.label | translate }}</span>
+                </div>
+              </a>
+            </li>
+          }
           <li>
             <a
               (click)="viewProfile()"
@@ -168,6 +184,19 @@ export class AppProfileSidebarComponent {
       profileSidebarVisible: false,
     }));
   }
+  /** Pages removed from the main menu, kept reachable from here. */
+  readonly QUICK_LINKS = [
+    { route: '/notifications', label: 'app.title.alerts', icon: 'pi pi-bell' },
+    { route: '/report', label: 'app.title.report', icon: 'pi pi-chart-bar' },
+    { route: '/settings', label: 'app.title.settings', icon: 'pi pi-cog' },
+    { route: '/audit', label: 'app.title.audit', icon: 'pi pi-history' },
+  ];
+
+  goTo(route: string): void {
+    this.onDrawerHide();
+    void this.router.navigate([route]);
+  }
+
   viewProfile() {
     this.onDrawerHide();
   }

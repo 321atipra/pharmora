@@ -77,15 +77,18 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
       <div class="topbar-end">
         <ul class="topbar-menu">
           <li class="topbar-profile">
-            <img
-              src="assets/logo/app-logo.png"
-              alt="Medico Logo"
-              class="topbar-logo-badge mr-3"
-              (click)="onLogoClick()"
-              (keydown.enter)="onLogoClick()"
-              (keydown.space)="onLogoClick()"
-              tabindex="0"
-            />
+            <!-- Top-menu layout: logo and user live in the menu bar instead -->
+            @if (!(layoutService.isHorizontal() && !mobile)) {
+              <img
+                src="assets/logo/app-logo.png"
+                alt="Pharmora Logo"
+                class="topbar-logo-badge mr-3"
+                (click)="onLogoClick()"
+                (keydown.enter)="onLogoClick()"
+                (keydown.space)="onLogoClick()"
+                tabindex="0"
+              />
+            }
           </li>
         </ul>
       </div>
@@ -198,7 +201,7 @@ export class AppTopbarComponent {
 
   readonly userName = 'Admin User';
   readonly email = 'admin@medico.com';
-  readonly userId = 'MEDICO-001';
+  readonly userId = 'PHR-001';
   readonly lastLogin = new Date();
 
   private readonly translate = inject(TranslateService);

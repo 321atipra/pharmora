@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  appName: 'Medico',
+  appName: 'Pharmora',
   version: '1.0.0-proto',
 };

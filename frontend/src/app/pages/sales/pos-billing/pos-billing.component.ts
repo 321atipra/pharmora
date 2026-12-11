@@ -27,8 +27,12 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { TagModule } from 'primeng/tag';
 import { PopoverModule } from 'primeng/popover';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
+import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
+import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SalesService } from '@/core/service/sales.service';
 import { MedicineService } from '@/core/service/medicine.service';
@@ -100,6 +104,8 @@ interface DaySummary {
     TextareaModule,
     TagModule,
     PopoverModule,
+    IconFieldModule,
+    InputIconModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
   ],
@@ -115,6 +121,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
+  private readonly appDialogService = inject(AppDialogService);
   private readonly translate = inject(TranslateService);
   private readonly destroy$ = new Subject<void>();
 
@@ -151,7 +158,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   }[] = [
     { value: PaymentModeConstant.CASH, label: 'Cash', icon: 'pi pi-money-bill' },
     { value: PaymentModeConstant.CARD, label: 'Card', icon: 'pi pi-credit-card' },
-    { value: PaymentModeConstant.UPI, label: 'UPI', icon: 'pi pi-mobile' },
+    { value: PaymentModeConstant.UPI, label: 'UPI', icon: 'pi pi-qrcode' },
     { value: PaymentModeConstant.CREDIT, label: 'Credit', icon: 'pi pi-book' },
   ];
 
@@ -270,9 +277,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       F4: () => this.focusById('paidAmount'),
       F6: () => this.hold(),
       F7: () => this.recallLatest(),
-      F8: () => this.saveAndPrint(),
-      F9: () => this.save(),
-      F10: () => this.printOnly(),
+      F8: () => this.save(),
       Escape: () => this.clear(),
     };
     const action = actions[event.key];
@@ -799,32 +804,32 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     this.recompute();
   }
 
-  saveAndPrint(): void {
-    this.checkout(true);
-  }
-
+  /**
+   * Single checkout button: check the bill, then ask whether to print.
+   * Yes → save and print · No → save only · closing the dialog → keep editing.
+   */
   save(): void {
-    this.checkout(false);
-  }
-
-  printOnly(): void {
-    if (this.lineRows().length === 0) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: this.translate.instant('app.title.pos.billing'),
-        detail: this.translate.instant('app.error.no.items'),
-      });
-      return;
-    }
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.title.pos.billing'),
-      detail: this.translate.instant('app.label.print.queued'),
+    if (!this.canCheckout()) return;
+    const ref = this.appDialogService.open(ConfirmDialogComponent, {
+      styleClass: 'confirm-dialog primary',
+      header: this.translate.instant('app.label.confirmation'),
+      data: {
+        headerIcon: 'pi pi-print',
+        message: this.translate.instant('app.label.print.confirm'),
+        submitButton: this.translate.instant('app.label.yes.print'),
+        submitIcon: 'pi pi-print',
+        cancelButton: this.translate.instant('app.label.no.just.save'),
+        cancelIcon: 'pi pi-save',
+      },
+    });
+    ref.onClose.pipe(takeUntil(this.destroy$)).subscribe((print: unknown) => {
+      if (print === true || print === false) this.checkout(print);
     });
   }
 
-  private checkout(print: boolean): void {
-    if (!this.validForCheckout()) return;
+  /** All checkout rules, run before the print question is asked. */
+  private canCheckout(): boolean {
+    if (!this.validForCheckout()) return false;
 
     const mode = this.selectedPaymentMode;
     const grand = this.totals().grandTotal;
@@ -837,9 +842,13 @@ export class PosBillingComponent implements OnInit, OnDestroy {
         summary: this.translate.instant('app.title.pos.billing'),
         detail: this.translate.instant('app.error.payment.shortfall'),
       });
-      return;
+      return false;
     }
+    return true;
+  }
 
+  private checkout(print: boolean): void {
+    const mode = this.selectedPaymentMode;
     const status: SalesInvoiceStatus =
       mode === PaymentModeConstant.CREDIT
         ? InvoiceStatus.CREDIT

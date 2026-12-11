@@ -46,7 +46,7 @@ export class SettingsService {
   ]);
 
   private readonly _profile = signal<StoreProfile>({
-    storeName: 'MEDICO Pharmacy',
+    storeName: 'Pharmora Pharmacy',
     drugLicenseNo: 'MH-DL-20B-004521',
     gstin: '27AACCS4455G1Z2',
     address: '14 MG Road, Pune, Maharashtra 411001',

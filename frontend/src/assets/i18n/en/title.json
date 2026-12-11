@@ -122,6 +122,8 @@
       "return.items": "Return Items",
       "pos.billing": "POS Billing",
       "pos.billing.subtitle": "Counter billing and invoice generation",
+      "sell.medicines": "Sell Medicines",
+      "sell.medicines.subtitle": "Look up a customer, add medicines, and collect payment.",
       "invoice.details": "Invoice Details",
       "bill.items": "Bill Items",
       "prescription": "Prescription",

@@ -82,6 +82,8 @@
       "return.items": "वापसी वस्तुएँ",
       "pos.billing": "पीओएस बिलिंग",
       "pos.billing.subtitle": "काउंटर बिलिंग और चालान निर्माण",
+      "sell.medicines": "दवाइयाँ बेचें",
+      "sell.medicines.subtitle": "ग्राहक खोजें, दवाइयाँ जोड़ें और भुगतान लें।",
       "invoice.details": "चालान विवरण",
       "bill.items": "बिल वस्तुएँ",
       "prescription": "पर्चा",

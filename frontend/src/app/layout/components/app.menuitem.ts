@@ -26,7 +26,7 @@ import {
   trigger,
 } from '@angular/animations';
 import { filter } from 'rxjs/operators';
-import { NgClass } from '@angular/common';
+import { NgClass, TitleCasePipe } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
 import { RippleModule } from 'primeng/ripple';
 import { LayoutService } from '../service/layout.service';
@@ -36,11 +36,36 @@ import type { MenuItem } from '../../core/interface/menu.interface';
   selector: '[app-menuitem]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, RouterModule, RippleModule, TooltipModule],
+  imports: [NgClass, TitleCasePipe, RouterModule, RippleModule, TooltipModule],
   template: `
     <ng-container>
       @if (root && item.visible !== false) {
         <div class="layout-menuitem-root-text">{{ item.label }}</div>
+      }
+
+      <!-- Horizontal (desktop) menu: clickable group name that opens the dropdown -->
+      @if (
+        root &&
+        item.items &&
+        isHorizontal() &&
+        isDesktop &&
+        item.visible !== false
+      ) {
+        <a
+          (click)="itemClick($event)"
+          (keydown.enter)="itemClick($event)"
+          (mouseenter)="onMouseEnter()"
+          tabindex="0"
+          pRipple
+          [attr.aria-expanded]="active"
+          aria-haspopup="true"
+        >
+          <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
+          <span class="layout-menuitem-text">{{
+            item.label | titlecase
+          }}</span>
+          <i class="pi pi-fw pi-angle-down layout-submenu-toggler"></i>
+        </a>
       }
 
       @if (item.routerLink && !item.items && item.visible !== false) {
@@ -111,6 +136,9 @@ export class AppMenuitemComponent implements OnInit {
     return this.active;
   }
 
+  /** Root group that contains the current page (top-menu "you are here"). */
+  @HostBinding('class.active-group') groupActive = false;
+
   active = false;
   key = '';
 
@@ -160,8 +188,24 @@ export class AppMenuitemComponent implements OnInit {
         } else if (this.item.routerLink) {
           this.updateActiveStateFromRoute();
         }
+        this.updateGroupActive();
         this.cdr.markForCheck();
       });
+  }
+
+  /** Mark a root group when one of its links matches the current URL. */
+  private updateGroupActive(): void {
+    if (!this.root || !this.item.items) return;
+    this.groupActive = this.item.items.some(
+      (child) =>
+        !!child.routerLink &&
+        this.router.isActive(this.router.createUrlTree(child.routerLink), {
+          paths: 'subset',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'ignored',
+        }),
+    );
   }
 
   ngOnInit() {
@@ -174,6 +218,7 @@ export class AppMenuitemComponent implements OnInit {
     ) {
       this.updateActiveStateFromRoute();
     }
+    this.updateGroupActive();
   }
 
   updateActiveStateFromRoute() {

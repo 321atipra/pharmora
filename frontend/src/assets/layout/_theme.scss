@@ -466,6 +466,18 @@ p-radio-button {
   background: #94a3b8;
 }
 
+/* Hide the page-level scrollbar only; the page still scrolls (wheel,
+   touchpad, keyboard, touch). Tables, dropdowns and dialogs keep the thin
+   scrollbar above. */
+html,
+body {
+  scrollbar-width: none; /* Firefox */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Edge, Safari */
+}
+
 /* ── Mobile fixes (prototype has no bottom navbar) ───── */
 @media (max-width: 768px) {
   .layout-content {

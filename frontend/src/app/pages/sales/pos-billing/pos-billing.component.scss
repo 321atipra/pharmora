@@ -6,16 +6,131 @@
   padding: 1rem 1.25rem;
 }
 
+// Section titles: dark text with a green icon.
 .pos-card-title {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: var(--app-primary-dark);
+  color: var(--app-text-dark);
   margin-bottom: 0.75rem;
 
-  &.danger {
+  > i {
+    font-size: 1.15rem;
+    color: var(--app-primary-dark);
+  }
+
+  &.danger,
+  &.danger > i {
     color: var(--app-danger);
+  }
+}
+
+// ── Desktop page heading ────────────────────────────────
+// Mobile uses <app-breadcrumbs> (hidden ≥ 992px), so this shows only on
+// desktop, where the shared header has no page title.
+.pos-page-head {
+  display: none;
+
+  @media (min-width: 992px) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    // Soft wave shapes behind the heading.
+    background-image:
+      radial-gradient(
+        ellipse 40% 70% at 70% -10%,
+        color-mix(in srgb, var(--app-primary) 7%, transparent) 0 60%,
+        transparent 61%
+      ),
+      radial-gradient(
+        ellipse 30% 70% at 100% 115%,
+        color-mix(in srgb, var(--app-primary) 10%, transparent) 0 60%,
+        transparent 61%
+      );
+    background-repeat: no-repeat;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--app-text-dark);
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+    color: var(--app-text-sec);
+  }
+}
+
+.pos-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .pos-page-art {
+    width: 84px;
+    height: 56px;
+    margin-left: 0.25rem;
+  }
+}
+
+.cashier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-primary) 14%, white);
+  color: var(--app-primary-dark);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.new-sale-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--app-primary-dark);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--app-primary-dark);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--app-primary) 10%, white);
+  }
+}
+
+// ── Phone + search as one joined control ────────────────
+.lookup-group {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.lookup-btn {
+  flex-shrink: 0;
+  width: 42px;
+  border: none;
+  border-left: 1px solid var(--app-border);
+  background: var(--app-input-bg);
+  color: var(--app-primary-dark);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--app-primary) 14%, white);
   }
 }
 
@@ -239,23 +354,30 @@ kbd {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
+  align-items: center;
   margin-top: 0.85rem;
 }
 
+.quick-picks-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--app-text-dark);
+}
+
 .quick-chip {
-  background: var(--app-input-bg);
-  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--app-primary) 6%, white);
+  border: 1px solid color-mix(in srgb, var(--app-primary) 35%, white);
   border-radius: 20px;
   padding: 0.3rem 0.9rem;
   font-family: inherit;
   font-size: 0.8rem;
-  color: var(--app-text);
+  color: var(--app-primary-dark);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 
   &:hover {
     border-color: var(--app-primary);
-    color: var(--app-primary-dark);
+    background: color-mix(in srgb, var(--app-primary) 14%, white);
   }
 }
 
@@ -269,9 +391,10 @@ kbd {
   border-collapse: collapse;
   font-size: 0.84rem;
 
+  // Light mint header: calmer than a solid bar, keeps focus on the lines.
   th {
-    background: var(--app-primary);
-    color: #ffffff;
+    background: color-mix(in srgb, var(--app-primary) 14%, white);
+    color: var(--app-text-dark);
     font-weight: 600;
     padding: 0.6rem 0.6rem;
     text-align: center;
@@ -418,8 +541,8 @@ kbd {
   padding: 2.5rem 0 3rem;
 
   .empty-box {
-    width: 110px;
-    height: 92px;
+    width: 170px;
+    height: 117px;
     margin-bottom: 0.75rem;
   }
 
@@ -441,8 +564,10 @@ kbd {
 }
 
 // ── Bill summary ────────────────────────────────────────
+// Fixed width so the Bill Discount box stays inside the summary card.
 .summary-input {
-  max-width: 150px;
+  width: 120px;
+  flex-shrink: 0;
 }
 
 .totals-row {
@@ -452,27 +577,36 @@ kbd {
   font-size: 0.88rem;
 
   span {
-    color: var(--app-text-sec);
+    color: var(--app-text-dark);
   }
 
   .text-danger {
     color: var(--app-danger);
   }
 
+  // Grand total: solid dark-green bar so the amount to collect stands out.
   &.grand {
-    border-top: 1px solid var(--app-border);
-    margin-top: 0.35rem;
-    padding-top: 0.6rem;
+    align-items: center;
+    margin-top: 0.6rem;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    background-image: linear-gradient(
+      135deg,
+      var(--app-primary-dark),
+      color-mix(in srgb, var(--app-primary-dark) 80%, black)
+    );
+    box-shadow: 0 6px 16px
+      color-mix(in srgb, var(--app-primary-dark) 30%, transparent);
     font-size: 1.05rem;
 
     span {
-      color: var(--app-text-dark);
+      color: #ffffff;
       font-weight: 600;
     }
 
     strong {
-      color: var(--app-primary-dark);
-      font-size: 1.35rem;
+      color: #ffffff;
+      font-size: 1.45rem;
     }
   }
 
@@ -496,9 +630,9 @@ kbd {
 
 // ── Payment ─────────────────────────────────────────────
 .pay-modes {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
-  flex-wrap: wrap;
 }
 
 .pay-mode {
@@ -507,22 +641,23 @@ kbd {
   gap: 0.4rem;
   background: #ffffff;
   border: 1px solid var(--app-border);
+  justify-content: center;
   border-radius: 10px;
-  padding: 0.45rem 0.9rem;
+  padding: 0.5rem 0.5rem;
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--app-text);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 
   &:hover:not(:disabled) {
     border-color: var(--app-primary);
   }
 
   &.active {
-    background: var(--app-primary);
-    border-color: var(--app-primary);
+    background: var(--app-primary-dark);
+    border-color: var(--app-primary-dark);
     color: #ffffff;
   }
 
@@ -567,8 +702,12 @@ kbd {
   justify-content: center;
   gap: 0.5rem;
   width: 100%;
-  background: var(--app-primary);
-  border: 1px solid var(--app-primary);
+  background: linear-gradient(
+    135deg,
+    var(--app-primary-dark),
+    color-mix(in srgb, var(--app-primary-dark) 80%, black)
+  );
+  border: 1px solid var(--app-primary-dark);
   border-radius: 10px;
   padding: 0.7rem 1rem;
   font-family: inherit;
@@ -579,7 +718,7 @@ kbd {
   transition: background 0.15s;
 
   &:hover {
-    background: var(--app-primary-dark);
+    background: color-mix(in srgb, var(--app-primary-dark) 80%, black);
   }
 
   kbd {
@@ -590,6 +729,7 @@ kbd {
 
   &.secondary {
     background: #ffffff;
+    border-color: var(--app-primary-dark);
     color: var(--app-primary-dark);
 
     &:hover {
@@ -678,4 +818,70 @@ kbd {
 
 .hint-text {
   color: var(--app-text-muted);
+}
+
+// ── Mockup styling: white bordered fields, dark-green actions ──
+// Scoped to this page: the global grey-filled field style (_theme.scss)
+// uses !important, so these overrides must too.
+:host ::ng-deep .pos-card {
+  .p-inputtext,
+  .p-select {
+    background: #ffffff !important;
+    border: 1px solid var(--app-border) !important;
+    transition: border-color 0.15s;
+
+    &:focus,
+    &:focus-within,
+    &.p-focus {
+      border-color: var(--app-primary) !important;
+    }
+  }
+
+  // The joined phone + search box draws its own outer border.
+  .lookup-group .p-inputtext {
+    border: none !important;
+  }
+}
+
+.lookup-group {
+  border: 1px solid var(--app-border);
+}
+
+.lookup-btn {
+  background: #ffffff;
+}
+
+.add-item-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: var(--app-primary-dark);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 10px
+    color-mix(in srgb, var(--app-primary-dark) 25%, transparent);
+  transition: background 0.15s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--app-primary-dark) 85%, black);
+  }
+}
+
+// Compact field labels and Bill Discount box, as in the mockup.
+.pos-card .field > label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-text-dark);
+}
+
+:host ::ng-deep .summary-input .p-inputtext {
+  height: 32px !important;
 }

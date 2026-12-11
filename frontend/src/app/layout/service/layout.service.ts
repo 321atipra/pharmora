@@ -36,7 +36,7 @@ export class LayoutService {
     preset: 'Aura',
     primary: 'blue',
     darkTheme: false,
-    menuMode: 'static',
+    menuMode: 'horizontal',
     menuTheme: 'colorScheme',
   };
 

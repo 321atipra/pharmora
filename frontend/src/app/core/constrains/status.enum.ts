@@ -54,7 +54,7 @@ export enum ImageType {
 /* IMAGE TYPE LABEL CONFIG (SAME AS YOUR OBJECT) */
 /* ---------------------------------- */
 export const IMAGE_TYPE_CONFIG: Record<string, { label: string }> = {
-  [ImageType.MEDICO_WORKER]: { label: 'MEDICO Worker Attendance' },
+  [ImageType.MEDICO_WORKER]: { label: 'Worker Attendance' },
   [ImageType.CASH_WORKER]: { label: 'Cash Worker Attendance' },
   [ImageType.SUBLET_WORKER]: { label: 'Sublet Worker Attendance' },
   [ImageType.CONTRACT_WORKER]: { label: 'Contract Worker Attendance' },

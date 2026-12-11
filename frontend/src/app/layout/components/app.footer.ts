@@ -20,7 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
           class="col-12 md:col-12 text-center text-sm"
           [ngClass]="{ 'text-xs': isMobile }"
         >
-          {{ year }} &copy; Medico {{ 'app.label.rights.reserved' | translate }}
+          {{ year }} &copy; Pharmora {{ 'app.label.rights.reserved' | translate }}
         </div>
       </div>
     </footer>
