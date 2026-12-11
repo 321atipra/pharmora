@@ -177,6 +177,7 @@ export class PurchaseReturnFormComponent implements OnInit {
       },
       {
         field: 'lineTotal',
+        currency: true,
         header: 'app.label.line.total',
         type: 'number',
         readonly: true,
@@ -245,7 +246,8 @@ export class PurchaseReturnFormComponent implements OnInit {
     const qty = Number(row.qty) || 0;
     const rate = Number(row.rate) || 0;
     const gst = Number(row.gstSlab) || 0;
-    return qty * rate * (1 + gst / 100);
+    // round to paise so totals never show float noise like 1344.0000000000002
+    return Math.round(qty * rate * (1 + gst / 100) * 100) / 100;
   }
 
   private recompute(): void {

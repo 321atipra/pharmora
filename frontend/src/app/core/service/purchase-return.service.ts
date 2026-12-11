@@ -13,7 +13,7 @@ function lineTotalOf(item: {
   rate: number;
   gstSlab: number;
 }): number {
-  return item.qty * item.rate * (1 + item.gstSlab / 100);
+  return Math.round(item.qty * item.rate * (1 + item.gstSlab / 100) * 100) / 100;
 }
 
 function withComputed(

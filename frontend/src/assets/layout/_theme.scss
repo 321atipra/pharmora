@@ -838,3 +838,35 @@ body::-webkit-scrollbar {
     border-color: var(--app-danger);
   }
 }
+
+/* ── Button severities use the palette (PrimeNG's own info is a blue) ── */
+.p-button.p-button-info {
+  --p-button-info-background: var(--app-info);
+  --p-button-info-border-color: var(--app-info);
+  --p-button-outlined-info-color: var(--app-primary-dark);
+  --p-button-outlined-info-border-color: var(--app-primary);
+  --p-button-text-info-color: var(--app-primary-dark);
+}
+.p-button.p-button-info.p-button-outlined,
+.p-button.p-button-info.p-button-text {
+  color: var(--app-primary-dark) !important;
+  border-color: var(--app-primary) !important;
+}
+.p-button.p-button-danger.p-button-outlined,
+.p-button.p-button-danger.p-button-text {
+  color: var(--app-danger) !important;
+  border-color: color-mix(in srgb, var(--app-danger) 45%, #ffffff) !important;
+}
+.p-button.p-button-success.p-button-outlined,
+.p-button.p-button-success.p-button-text {
+  color: var(--app-success) !important;
+  border-color: color-mix(in srgb, var(--app-success) 45%, #ffffff) !important;
+}
+
+/* Field validation messages (PrimeNG 19 no longer styles .p-error). */
+.p-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--app-danger);
+}

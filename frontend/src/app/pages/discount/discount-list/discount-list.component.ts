@@ -185,7 +185,7 @@ export class DiscountListComponent {
       subTitle: 'app.label.role',
       icon: 'pi pi-shield',
       background: 'info',
-      color: 'text-blue-600',
+      color: 'text-teal-600',
       notify: true,
       notificationCount: this.roleCaps.length,
     },

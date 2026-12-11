@@ -13,17 +13,16 @@
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <!-- Header -->
-  <div class="request-header accent mb-3">
-    <i class="pi pi-file-edit"></i>
-    {{ "app.title.sales.return.details" | translate }}
-    @if (status()) {
-      <div class="request-action">
-        <p-tag [value]="status()!" severity="info" />
-      </div>
-    }
-  </div>
-
-  <div class="card mb-3">
+  <div class="list-card mb-3">
+    <div class="list-card-title">
+      <i class="pi pi-file-edit"></i>
+      {{ "app.title.sales.return.details" | translate }}
+      @if (status()) {
+        <div class="ml-auto">
+          <p-tag [value]="status()!" severity="info" />
+        </div>
+      }
+    </div>
     <div class="grid formgrid">
       <div class="col-12 md:col-3 field">
         <label class="required-field" for="invoiceId">
@@ -96,12 +95,11 @@
   </div>
 
   <!-- Return lines -->
-  <div class="request-header accent mb-3">
-    <i class="pi pi-list"></i>
-    {{ "app.title.return.items" | translate }}
-  </div>
-
-  <div class="card mb-3">
+  <div class="list-card mb-3">
+    <div class="list-card-title">
+      <i class="pi pi-list"></i>
+      {{ "app.title.return.items" | translate }}
+    </div>
     <app-common-edit-table
       [data]="lineRows()"
       [totalRecords]="lineRows().length"

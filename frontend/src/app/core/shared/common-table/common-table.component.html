@@ -223,7 +223,7 @@
                             <div class="grid mb-1 overflow-visible px-1">
                                 @for (item of mobileHeaders; track item) {
                                 <div class="col-6 py-2">
-                                    <div class="flex flex-column gap-1 px-3 py-2 border-round-xl bg-gray-50 border-1 border-transparent hover:border-blue-100 hover:bg-blue-50 transition-all h-full">
+                                    <div class="flex flex-column gap-1 px-3 py-2 border-round-xl bg-gray-50 border-1 border-transparent hover:border-teal-100 hover:bg-teal-50 transition-all h-full">
                                         <div class="text-xs font-bold text-500 uppercase tracking-wider mb-1 opacity-70">
                                             {{ config.mobileSubHeader?.[item] | translate }}
                                         </div>
@@ -236,7 +236,7 @@
                                         </div>
                                         @if (isLongValue(row, item)) {
                                         <div class="mt-1">
-                                            <button class="bg-transparent border-none p-0 text-blue-500 font-bold text-xs cursor-pointer hover:underline flex align-items-center gap-1"
+                                            <button class="bg-transparent border-none p-0 text-teal-600 font-bold text-xs cursor-pointer hover:underline flex align-items-center gap-1"
                                                 (click)="toggleValue(row, item, $event)">
                                                 {{ isExpanded(row, item) ? 'Show less' : 'Read more' }}
                                                 <i class="pi" [ngClass]="isExpanded(row, item) ? 'pi-chevron-up' : 'pi-chevron-right'" style="font-size: 0.6rem;"></i>

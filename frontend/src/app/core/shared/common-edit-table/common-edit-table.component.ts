@@ -1,4 +1,4 @@
-import { DatePipe, NgClass, TitleCasePipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgClass, TitleCasePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +34,7 @@ import { ActionConstant } from '@/core/constrains/action-constant';
     TagModule,
     TitleCasePipe,
     DatePipe,
+    DecimalPipe,
     BadgeModule,
     TranslatePipe,
     WrapDatepickerComponent,

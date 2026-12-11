@@ -409,7 +409,7 @@ export class CommonTableComponent<T = any> implements OnInit {
           .map((f) => row?.[f])
           .find((v) => v != null && v !== '');
 
-    if (!status) return 'bg-blue-50 text-blue-600';
+    if (!status) return 'bg-teal-50 text-teal-700';
 
     return getStatusColorClass(status);
   }

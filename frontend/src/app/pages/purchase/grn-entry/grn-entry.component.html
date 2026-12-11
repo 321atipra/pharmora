@@ -46,15 +46,14 @@
   </div>
 
   @if (selectedPo()) {
-    <div class="request-header accent mb-3">
-      <i class="pi pi-box"></i>
-      {{ "app.title.grn.lines" | translate }}
-      <div class="request-action">
-        <p-tag [value]="selectedPo()!.poNumber" severity="info" />
+    <div class="list-card mb-3">
+      <div class="list-card-title">
+        <i class="pi pi-box"></i>
+        {{ "app.title.grn.lines" | translate }}
+        <div class="ml-auto">
+          <p-tag [value]="selectedPo()!.poNumber" severity="info" />
+        </div>
       </div>
-    </div>
-
-    <div class="card mb-3">
       <p class="hint-text mb-3">
         <i class="pi pi-info-circle"></i>
         {{ "app.label.grn.stock.note" | translate }}

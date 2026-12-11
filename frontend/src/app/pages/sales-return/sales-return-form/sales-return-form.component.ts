@@ -196,6 +196,7 @@ export class SalesReturnFormComponent implements OnInit {
       },
       {
         field: 'refundAmount',
+        currency: true,
         header: 'app.label.refund.amount',
         readonly: true,
         align: 'right',

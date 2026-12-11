@@ -13,17 +13,16 @@
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <!-- Header -->
-  <div class="request-header accent mb-3">
-    <i class="pi pi-file-edit"></i>
-    {{ "app.title.purchase.order.details" | translate }}
-    @if (status()) {
-      <div class="request-action">
-        <p-tag [value]="status()!" severity="info" />
-      </div>
-    }
-  </div>
-
-  <div class="card mb-3">
+  <div class="list-card mb-3">
+    <div class="list-card-title">
+      <i class="pi pi-file-edit"></i>
+      {{ "app.title.purchase.order.details" | translate }}
+      @if (status()) {
+        <div class="ml-auto">
+          <p-tag [value]="status()!" severity="info" />
+        </div>
+      }
+    </div>
     <div class="grid formgrid">
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="supplierId">
@@ -91,22 +90,21 @@
   </div>
 
   <!-- Line items -->
-  <div class="request-header accent mb-3">
-    <i class="pi pi-list"></i>
-    {{ "app.title.line.items" | translate }}
-    <div class="request-action">
-      <p-button
-        type="button"
-        [label]="'app.label.add.line' | translate"
-        icon="pi pi-plus"
-        severity="secondary"
-        [outlined]="true"
-        (onClick)="addItem()"
-      />
+  <div class="list-card mb-3">
+    <div class="list-card-title">
+      <i class="pi pi-list"></i>
+      {{ "app.title.line.items" | translate }}
+      <div class="ml-auto">
+        <p-button
+          type="button"
+          [label]="'app.label.add.line' | translate"
+          icon="pi pi-plus"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="addItem()"
+        />
+      </div>
     </div>
-  </div>
-
-  <div class="card mb-3">
     <app-common-edit-table
       [data]="lineRows()"
       [totalRecords]="lineRows().length"

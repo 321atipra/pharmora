@@ -177,6 +177,7 @@ export class PurchaseFormComponent implements OnInit {
       },
       {
         field: 'lineTotal',
+        currency: true,
         header: 'app.label.line.total',
         type: 'tag',
         align: 'right',
@@ -264,7 +265,9 @@ export class PurchaseFormComponent implements OnInit {
     gst: number,
   ): number {
     return (
-      (Number(qty) || 0) * (Number(rate) || 0) * (1 + (Number(gst) || 0) / 100)
+      Math.round(
+        (Number(qty) || 0) * (Number(rate) || 0) * (1 + (Number(gst) || 0) / 100) * 100,
+      ) / 100
     );
   }
 
@@ -347,7 +350,7 @@ export class PurchaseFormComponent implements OnInit {
         packType: row.packType as POPackType,
         rate,
         gstSlab,
-        lineTotal: qty * rate * (1 + gstSlab / 100),
+        lineTotal: Math.round(qty * rate * (1 + gstSlab / 100) * 100) / 100,
       };
     });
     return {

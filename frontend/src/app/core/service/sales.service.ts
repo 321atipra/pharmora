@@ -14,7 +14,7 @@ function lineTotalOf(item: {
 }): number {
   const gross = item.qty * item.mrp;
   const net = gross * (1 - item.discountPct / 100);
-  return net * (1 + item.gstSlab / 100);
+  return Math.round(net * (1 + item.gstSlab / 100) * 100) / 100;
 }
 
 function withComputed(
