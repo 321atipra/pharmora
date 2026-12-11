@@ -5,11 +5,17 @@ import {
   ViewChild,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { NotificationService } from '../../core/service/notification.service';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AvatarModule } from 'primeng/avatar';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Popover, PopoverModule } from 'primeng/popover';
+import { DialogModule } from 'primeng/dialog';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AppDialogService } from '../../core/service/app-dialog.service';
+import { AuthService } from '../../core/service/auth.service';
+import { ConfirmDialogComponent } from '../../core/shared/confirm-dialog/confirm-dialog.component';
 import { AppMenuComponent } from './app.menu';
 import { LayoutService } from '../service/layout.service';
 import { environment } from '../../../environments/environment';
@@ -21,6 +27,8 @@ import { environment } from '../../../environments/environment';
   imports: [
     RouterModule,
     AvatarModule,
+    PopoverModule,
+    DialogModule,
     AppMenuComponent,
     TranslatePipe,
   ],
@@ -92,8 +100,8 @@ import { environment } from '../../../environments/environment';
           class="sidebar-footer"
           role="button"
           tabindex="0"
-          (click)="layoutService.showProfileSidebar()"
-          (keydown.enter)="layoutService.showProfileSidebar()"
+          (click)="openUserMenu($event)"
+          (keydown.enter)="openUserMenu($event)"
         >
           <p-avatar
             [label]="getUserInitials()"
@@ -114,13 +122,94 @@ import { environment } from '../../../environments/environment';
         </div>
       }
     </div>
+
+    <!-- User menu (top-menu layout): name, role and account actions -->
+    <p-popover #userMenu styleClass="user-menu-pop" appendTo="body">
+      <div class="user-menu-head">
+        <span class="user-menu-avatar">{{ getUserInitials() }}</span>
+        <div>
+          <div class="user-menu-name">{{ userName }}</div>
+          <div class="user-menu-role">
+            {{ 'app.label.administrator' | translate }}
+          </div>
+        </div>
+      </div>
+
+      <ul class="user-menu-list">
+        <li>
+          <button type="button" (click)="openProfile()">
+            <i class="pi pi-user"></i>
+            {{ 'app.label.my.profile' | translate }}
+          </button>
+        </li>
+        <li>
+          <button type="button" (click)="changePassword()">
+            <i class="pi pi-lock"></i>
+            {{ 'app.label.change.password' | translate }}
+          </button>
+        </li>
+      </ul>
+
+
+      <ul class="user-menu-list">
+        <li>
+          <button type="button" class="is-logout" (click)="confirmLogout()">
+            <i class="pi pi-sign-out"></i>
+            {{ 'app.label.logout' | translate }}
+          </button>
+        </li>
+      </ul>
+    </p-popover>
+
+    <!-- My Profile pop-up -->
+    <p-dialog
+      [visible]="profileOpen()"
+      (visibleChange)="profileOpen.set($event)"
+      [modal]="true"
+      [draggable]="false"
+      [resizable]="false"
+      [dismissableMask]="true"
+      styleClass="profile-dialog"
+      appendTo="body"
+    >
+      <ng-template #header>
+        <div class="profile-dialog__head">
+          <i class="pi pi-user"></i>
+          {{ 'app.label.my.profile' | translate }}
+        </div>
+      </ng-template>
+      <div class="profile-card">
+        <span class="profile-avatar">{{ getUserInitials() }}</span>
+        <div class="profile-name">{{ userName }}</div>
+        <div class="profile-role">{{ 'app.label.administrator' | translate }}</div>
+      </div>
+      <dl class="profile-details">
+        <dt>{{ 'app.label.user.code' | translate }}</dt>
+        <dd>{{ userId }}</dd>
+        <dt>{{ 'app.label.email' | translate }}</dt>
+        <dd>{{ userEmail }}</dd>
+        <dt>{{ 'app.label.role' | translate }}</dt>
+        <dd>{{ 'app.label.administrator' | translate }}</dd>
+      </dl>
+    </p-dialog>
   `,
 })
 export class AppSidebarComponent {
   @ViewChild('menuContainer') menuContainer!: ElementRef;
+  @ViewChild('userMenu') userMenu!: Popover;
   private timeout: ReturnType<typeof setTimeout> | null = null;
 
   readonly userName = 'Admin User';
+  readonly userId = 'PHR-001';
+  readonly userEmail = 'admin@pharmora.in';
+
+
+  readonly profileOpen = signal(false);
+
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly appDialogService = inject(AppDialogService);
+  private readonly auth = inject(AuthService);
   readonly appName = environment.appName;
 
   readonly layoutService = inject(LayoutService);
@@ -134,6 +223,48 @@ export class AppSidebarComponent {
   onLogoError(event: Event): void {
     const img = event.target as HTMLImageElement;
     img.style.display = 'none';
+  }
+
+  /** Top-menu layout: pop-up menu; other layouts keep the profile drawer. */
+  openUserMenu(event: Event): void {
+    if (this.layoutService.isHorizontal() && this.layoutService.isDesktop()) {
+      this.userMenu.toggle(event);
+    } else {
+      this.layoutService.showProfileSidebar();
+    }
+  }
+
+  openProfile(): void {
+    this.userMenu.hide();
+    this.profileOpen.set(true);
+  }
+
+  changePassword(): void {
+    this.userMenu.hide();
+    void this.router.navigate(['/auth/change-password']);
+  }
+
+  confirmLogout(): void {
+    this.userMenu.hide();
+    this.appDialogService.open(
+      ConfirmDialogComponent,
+      {
+        styleClass: 'confirm-dialog danger',
+        data: {
+          header: this.translate.instant('app.label.confirmation'),
+          headerIcon: 'fa-solid fa-right-from-bracket',
+          message: this.translate.instant('app.title.logout.confirm'),
+          submitButton: this.translate.instant('app.label.yes.sign.out'),
+          submitIcon: 'fa-solid fa-arrow-right-from-bracket',
+          cancelButton: this.translate.instant('app.label.cancel'),
+          cancelIcon: 'fa-solid fa-times',
+        },
+      },
+      () => {
+        this.auth.logout();
+        void this.router.navigate(['/auth/login']);
+      },
+    );
   }
 
   getUserInitials(): string {

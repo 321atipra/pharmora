@@ -749,7 +749,9 @@
       "this.month": "This Month",
       "completed": "Completed",
       "reject": "Reject",
-      "adjustment.rejected": "Stock adjustment rejected."
+      "adjustment.rejected": "Stock adjustment rejected.",
+      "my.profile": "My Profile",
+      "user.code": "User ID"
     }
   }
 }

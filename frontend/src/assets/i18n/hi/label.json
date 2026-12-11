@@ -721,7 +721,9 @@
       "this.month": "इस महीने",
       "completed": "पूर्ण",
       "reject": "अस्वीकार करें",
-      "adjustment.rejected": "स्टॉक समायोजन अस्वीकार किया गया।"
+      "adjustment.rejected": "स्टॉक समायोजन अस्वीकार किया गया।",
+      "my.profile": "मेरी प्रोफ़ाइल",
+      "user.code": "उपयोगकर्ता आईडी"
     }
   }
 }

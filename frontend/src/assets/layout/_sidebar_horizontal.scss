@@ -404,3 +404,157 @@
     }
   }
 }
+
+/* ── Header user menu (appended to <body>) ─────────────────────────────── */
+.user-menu-pop {
+  width: 17rem;
+  border-radius: 14px !important;
+  overflow: hidden;
+
+  .p-popover-content {
+    padding: 0 !important;
+  }
+
+  .user-menu-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--app-primary) 10%, #ffffff);
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .user-menu-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--app-primary-dark);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .user-menu-name {
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
+
+  .user-menu-role {
+    font-size: 0.8rem;
+    color: var(--app-text-sec);
+  }
+
+  .user-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+
+    & + .user-menu-list {
+      border-top: 1px solid var(--app-border);
+    }
+
+    button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--app-text);
+      text-align: left;
+      cursor: pointer;
+
+      i {
+        width: 1rem;
+        color: var(--app-primary-dark);
+      }
+
+      &:hover {
+        background: var(--app-surface);
+      }
+
+      &.is-logout,
+      &.is-logout i {
+        color: var(--app-danger);
+      }
+    }
+  }
+}
+
+/* ── My Profile dialog ─────────────────────────────────────────────────── */
+.profile-dialog {
+  width: min(24rem, calc(100vw - 2rem));
+  border-radius: 14px;
+  border-top: 4px solid var(--app-primary-dark);
+
+  .profile-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+
+    i {
+      color: var(--app-primary-dark);
+    }
+  }
+
+  .profile-card {
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .profile-avatar {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.6rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--app-primary-dark);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .profile-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
+
+  .profile-role {
+    font-size: 0.85rem;
+    color: var(--app-text-sec);
+  }
+
+  .profile-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem 1rem;
+    margin: 0;
+    padding: 1rem;
+    border-radius: 10px;
+    background: var(--app-surface);
+
+    dt {
+      font-size: 0.85rem;
+      color: var(--app-text-sec);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+      color: var(--app-text-dark);
+      text-align: right;
+    }
+  }
+}
