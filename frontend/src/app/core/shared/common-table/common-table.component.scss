@@ -172,13 +172,15 @@
     border: 1px solid transparent !important;
     color: #64748b !important;
 
-    &.p-highlight {
-      background: #14b8a6 !important;
+    /* PrimeNG 19 marks the current page with .p-paginator-page-selected */
+    &.p-highlight,
+    &.p-paginator-page-selected {
+      background: var(--app-primary-dark) !important;
       color: #ffffff !important;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3) !important;
     }
 
-    &:not(.p-highlight):hover {
+    &:not(.p-highlight):not(.p-paginator-page-selected):hover {
       background: #f1f5f9 !important;
       border-color: #e2e8f0 !important;
       color: #1e293b !important;
