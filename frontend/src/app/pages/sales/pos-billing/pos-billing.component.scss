@@ -27,70 +27,11 @@
   }
 }
 
-// ── Desktop page heading ────────────────────────────────
-// Mobile uses <app-breadcrumbs> (hidden ≥ 992px), so this shows only on
-// desktop, where the shared header has no page title.
-.pos-page-head {
-  display: none;
-
-  @media (min-width: 992px) {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-    // Soft wave shapes behind the heading.
-    background-image:
-      radial-gradient(
-        ellipse 40% 70% at 70% -10%,
-        color-mix(in srgb, var(--app-primary) 7%, transparent) 0 60%,
-        transparent 61%
-      ),
-      radial-gradient(
-        ellipse 30% 70% at 100% 115%,
-        color-mix(in srgb, var(--app-primary) 10%, transparent) 0 60%,
-        transparent 61%
-      );
-    background-repeat: no-repeat;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--app-text-dark);
-  }
-
-  p {
-    margin: 0.15rem 0 0;
-    font-size: 0.85rem;
-    color: var(--app-text-sec);
-  }
-}
-
-.pos-page-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  .pos-page-art {
-    width: 84px;
-    height: 56px;
-    margin-left: 0.25rem;
-  }
-}
-
-.cashier-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--app-primary) 14%, white);
-  color: var(--app-primary-dark);
-  font-size: 0.88rem;
-  font-weight: 600;
+// ── Page heading extras (projected into <app-breadcrumbs>) ──
+.pos-page-art {
+  width: 84px;
+  height: 56px;
+  margin-left: 0.25rem;
 }
 
 .new-sale-btn {
@@ -411,7 +352,7 @@ kbd {
 
   td {
     border-bottom: 1px solid var(--app-border);
-    padding: 0.55rem 0.6rem;
+    padding: 0.4rem 0.6rem;
     color: var(--app-text);
     white-space: nowrap;
   }
@@ -428,8 +369,8 @@ kbd {
 }
 
 .med-thumb {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   background: var(--app-surface);
   color: var(--app-primary);
@@ -538,11 +479,11 @@ kbd {
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  padding: 2.5rem 0 3rem;
+  padding: 1rem 0;
 
   .empty-box {
-    width: 170px;
-    height: 117px;
+    width: 150px;
+    height: 103px;
     margin-bottom: 0.75rem;
   }
 
@@ -884,4 +825,41 @@ kbd {
 
 :host ::ng-deep .summary-input .p-inputtext {
   height: 32px !important;
+}
+
+// ── Fixed page length (desktop) ─────────────────────────
+// The right column (summary, payment, Save) keeps its natural height and
+// sets the length of the row. The Bill Items card fills whatever is left
+// in the left column and scrolls its lines inside, so adding items never
+// makes the page longer and both columns always end on the same line.
+@media (min-width: 992px) {
+  .pos-main-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pos-bill-card {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    // The card takes exactly the height left beside the right column, so
+    // it ends level with Save; this is only a floor for short screens.
+    min-height: 260px;
+    overflow: hidden;
+    // Size as if empty, so the card never pushes the row taller.
+    contain: size;
+
+    .cart-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    // Keep the column headings in view while the lines scroll.
+    .pos-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+  }
 }

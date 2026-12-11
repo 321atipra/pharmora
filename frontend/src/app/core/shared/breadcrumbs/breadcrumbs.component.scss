@@ -9,13 +9,74 @@
   width: calc(100% + 2.7rem);
 }
 
-/* Mobile-only page header. On desktop (≥ 992px, the layout $breakpoint) the
-   topbar breadcrumb trail provides page context, so this in-content title/
-   subtitle block is hidden — mirroring the .topbar-breadcrumb (desktop) /
-   .content-breadcrumb (mobile) split in _responsive.scss. */
+/* Two layouts: .balance-header on mobile, .page-head on desktop (≥ 992px,
+   the layout $breakpoint). The desktop trail ("Group › Page") sits above
+   this heading, in app.layout. */
 @media screen and (min-width: 992px) {
   .balance-header {
     display: none;
+  }
+}
+
+/* ── Desktop page heading ───────────────────────────── */
+.page-head {
+  display: none;
+}
+
+@media screen and (min-width: 992px) {
+  .page-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    /* Soft wave shapes behind the heading. */
+    background-image:
+      radial-gradient(
+        ellipse 40% 70% at 70% -10%,
+        color-mix(in srgb, var(--app-primary) 7%, transparent) 0 60%,
+        transparent 61%
+      ),
+      radial-gradient(
+        ellipse 30% 70% at 100% 115%,
+        color-mix(in srgb, var(--app-primary) 10%, transparent) 0 60%,
+        transparent 61%
+      );
+    background-repeat: no-repeat;
+  }
+
+  .page-head-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .page-head-text {
+    margin-right: auto;
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--app-text-dark);
+    }
+
+    p {
+      margin: 0.15rem 0 0;
+      font-size: 0.85rem;
+      color: var(--app-text-sec);
+    }
+  }
+
+  .page-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    &:empty {
+      display: none;
+    }
   }
 }
 

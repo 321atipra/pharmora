@@ -1,3 +1,4 @@
+<!-- Mobile page header (hidden ≥ 992px) -->
 <div class="balance-header mb-3">
     <div class="back-slot">
         @if (backButton) {
@@ -14,5 +15,21 @@
         <div class="subtitle">
           {{ subtitle }}
         </div>
+    </div>
+</div>
+
+<!-- Desktop page heading (shown ≥ 992px): logo · title/subtitle · page actions.
+     No back arrow here: desktop forms have their own Cancel button. -->
+<div class="page-head">
+    <img src="assets/logo/logo.png" alt="" class="page-head-logo" />
+    <div class="page-head-text">
+        <h1>{{ title }}</h1>
+        @if (subtitle) {
+        <p>{{ subtitle }}</p>
+        }
+    </div>
+    <!-- Optional page actions/art, e.g. <button>New Sale</button> -->
+    <div class="page-head-actions">
+        <ng-content></ng-content>
     </div>
 </div>

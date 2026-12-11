@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  IsActiveMatchOptions,
   NavigationEnd,
   Router,
   RouterModule,
@@ -30,6 +29,7 @@ import { NgClass, TitleCasePipe } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
 import { RippleModule } from 'primeng/ripple';
 import { LayoutService } from '../service/layout.service';
+import { MenuService } from '../service/menu.service';
 import type { MenuItem } from '../../core/interface/menu.interface';
 
 @Component({
@@ -74,15 +74,7 @@ import type { MenuItem } from '../../core/interface/menu.interface';
           (mouseenter)="onMouseEnter()"
           [ngClass]="item.class"
           [routerLink]="item.routerLink"
-          routerLinkActive="active-route"
-          [routerLinkActiveOptions]="
-            item.routerLinkActiveOptions || {
-              paths: 'subset',
-              queryParams: 'ignored',
-              matrixParams: 'ignored',
-              fragment: 'ignored',
-            }
-          "
+          [class.active-route]="linkActive"
           tabindex="0"
           pRipple
           [pTooltip]="item.label"
@@ -141,6 +133,12 @@ export class AppMenuitemComponent implements OnInit {
 
   active = false;
   key = '';
+  /**
+   * This link is the menu page for the current URL. Uses the closest match
+   * (MenuService.findActive), so /sales/pos marks "Sell Medicines" only,
+   * not also "Invoices" at /sales.
+   */
+  linkActive = false;
 
   isSlim = computed(() => this.layoutService.isSlim());
   isSlimPlus = computed(() => this.layoutService.isSlimPlus());
@@ -153,6 +151,7 @@ export class AppMenuitemComponent implements OnInit {
   public readonly layoutService = inject(LayoutService);
   public readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly menuService = inject(MenuService);
 
   constructor() {
     this.layoutService.menuSource$
@@ -188,9 +187,20 @@ export class AppMenuitemComponent implements OnInit {
         } else if (this.item.routerLink) {
           this.updateActiveStateFromRoute();
         }
+        this.updateLinkActive();
         this.updateGroupActive();
         this.cdr.markForCheck();
       });
+  }
+
+  private updateLinkActive(): void {
+    const link = this.item.routerLink?.[0];
+    if (!link) {
+      this.linkActive = false;
+      return;
+    }
+    const path = this.router.url.split(/[?#]/)[0];
+    this.linkActive = this.menuService.findActive(path)?.link === link;
   }
 
   /** Mark a root group when one of its links matches the current URL. */
@@ -218,47 +228,16 @@ export class AppMenuitemComponent implements OnInit {
     ) {
       this.updateActiveStateFromRoute();
     }
+    this.updateLinkActive();
     this.updateGroupActive();
   }
 
   updateActiveStateFromRoute() {
     if (!this.item.routerLink) return;
-    // Honour a per-item match option (e.g. the root '/' link uses exact
-    // matching) so the custom active-state stays in sync with routerLinkActive.
-    const activeRoute = this.router.isActive(
-      this.router.createUrlTree(this.item.routerLink),
-      this.resolveMatchOptions(),
-    );
-    if (activeRoute)
+    // Same closest-match rule as the highlight, so only one group opens.
+    this.updateLinkActive();
+    if (this.linkActive)
       this.layoutService.onMenuStateChange({ key: this.key, routeEvent: true });
-  }
-
-  /** Resolve the item's match option to a full `IsActiveMatchOptions` object. */
-  private resolveMatchOptions(): IsActiveMatchOptions {
-    const opts = this.item.routerLinkActiveOptions;
-    if (opts && 'exact' in opts) {
-      return opts.exact
-        ? {
-            paths: 'exact',
-            queryParams: 'exact',
-            matrixParams: 'exact',
-            fragment: 'exact',
-          }
-        : {
-            paths: 'subset',
-            queryParams: 'subset',
-            matrixParams: 'ignored',
-            fragment: 'ignored',
-          };
-    }
-    return (
-      opts ?? {
-        paths: 'subset',
-        queryParams: 'ignored',
-        matrixParams: 'ignored',
-        fragment: 'ignored',
-      }
-    );
   }
 
   onSubmenuAnimated(event: AnimationEvent) {

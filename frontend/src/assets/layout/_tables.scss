@@ -12,9 +12,10 @@
 
   .p-datatable-thead {
     > tr {
+      /* Light mint header with dark text (matches the Sell Medicines grid). */
       > th {
-        background-color: var(--app-primary);
-        color: #ffffff;
+        background-color: color-mix(in srgb, var(--app-primary) 14%, white);
+        color: var(--app-text-dark);
       }
 
       > td {
@@ -30,8 +31,12 @@
   /* PrimeNG's treetable theme sets a surface header bg with higher specificity,
      so force the brand header to match common-table. */
   .p-treetable-thead > tr > th {
-    background-color: var(--app-primary) !important;
-    color: #ffffff !important;
+    background-color: color-mix(
+      in srgb,
+      var(--app-primary) 14%,
+      white
+    ) !important;
+    color: var(--app-text-dark) !important;
   }
 
   /* keep the tree toggler aligned with the cell text */

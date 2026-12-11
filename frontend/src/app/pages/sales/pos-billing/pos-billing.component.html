@@ -2,119 +2,101 @@
 
 <app-breadcrumbs
   [title]="
-    (viewMode() ? 'app.title.invoice.details' : 'app.title.pos.billing')
+    (viewMode() ? 'app.title.invoice.details' : 'app.title.sell.medicines')
       | translate
   "
-  [subtitle]="'app.title.pos.billing.subtitle' | translate"
+  [subtitle]="'app.title.sell.medicines.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
-/>
-
-<!-- Desktop page heading (app-breadcrumbs above is mobile-only) -->
-<div class="pos-page-head">
-  <div class="pos-page-text">
-    <h1>
-      {{
-        (viewMode() ? "app.title.invoice.details" : "app.title.sell.medicines")
-          | translate
-      }}
-    </h1>
-    <p>{{ "app.title.sell.medicines.subtitle" | translate }}</p>
-  </div>
-  <div class="pos-page-actions">
-    <span class="cashier-chip">
-      <i class="pi pi-desktop"></i>
-      {{ "app.label.cashier" | translate }}
-    </span>
-    @if (!viewMode()) {
-      <button
-        type="button"
-        class="new-sale-btn"
-        (click)="clear()"
-      >
-        <i class="pi pi-plus"></i>
-        {{ "app.label.new.sale" | translate }}
-      </button>
-    }
-    <!-- Decorative: medicine bottle, capsules and leaves -->
-    <svg
-      class="pos-page-art"
-      viewBox="0 0 150 100"
-      fill="none"
-      aria-hidden="true"
+>
+  @if (!viewMode()) {
+    <button
+      type="button"
+      class="new-sale-btn"
+      (click)="clear()"
     >
-      <ellipse
-        cx="82"
-        cy="88"
-        rx="58"
-        ry="9"
-        fill="var(--app-primary)"
-        fill-opacity="0.14"
-      />
-      <!-- leaves -->
-      <path
-        d="M112 78 C112 52 126 34 146 28 C144 52 132 70 112 78 Z"
-        fill="var(--app-success)"
-        fill-opacity="0.45"
-      />
-      <path
-        d="M106 80 C100 60 104 44 116 34 C122 52 118 68 106 80 Z"
-        fill="var(--app-success)"
-        fill-opacity="0.7"
-      />
-      <path
-        d="M40 80 C28 66 26 52 32 40 C44 52 46 66 40 80 Z"
-        fill="var(--app-success)"
-        fill-opacity="0.5"
-      />
-      <!-- bottle -->
-      <rect
-        x="54"
-        y="16"
-        width="44"
-        height="14"
-        rx="4"
-        fill="var(--app-info)"
-      />
-      <rect
-        x="50"
-        y="28"
-        width="52"
-        height="58"
-        rx="12"
-        fill="var(--app-info)"
-        fill-opacity="0.85"
-      />
-      <rect
-        x="56"
-        y="34"
-        width="8"
-        height="44"
-        rx="4"
-        fill="#ffffff"
-        fill-opacity="0.45"
-      />
-      <path
-        d="M70 50 h8 v-8 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 Z"
-        fill="#ffffff"
-      />
-      <!-- capsules -->
-      <g transform="rotate(-25 36 84)">
-        <rect x="20" y="78" width="32" height="12" rx="6" fill="#ffffff" stroke="var(--app-info)" stroke-width="2" />
-        <path d="M36 78 h10 a6 6 0 0 1 0 12 h-10 Z" fill="var(--app-info)" fill-opacity="0.6" />
-      </g>
-      <g transform="rotate(20 110 88)">
-        <rect x="96" y="82" width="28" height="11" rx="5.5" fill="#ffffff" stroke="var(--app-info)" stroke-width="2" />
-        <path d="M110 82 h8.5 a5.5 5.5 0 0 1 0 11 h-8.5 Z" fill="var(--app-info)" fill-opacity="0.6" />
-      </g>
-    </svg>
-  </div>
-</div>
+      <i class="pi pi-plus"></i>
+      {{ "app.label.new.sale" | translate }}
+    </button>
+  }
+  <!-- Decorative: medicine bottle, capsules and leaves -->
+  <svg
+    class="pos-page-art"
+    viewBox="0 0 150 100"
+    fill="none"
+    aria-hidden="true"
+  >
+    <ellipse
+      cx="82"
+      cy="88"
+      rx="58"
+      ry="9"
+      fill="var(--app-primary)"
+      fill-opacity="0.14"
+    />
+    <!-- leaves -->
+    <path
+      d="M112 78 C112 52 126 34 146 28 C144 52 132 70 112 78 Z"
+      fill="var(--app-success)"
+      fill-opacity="0.45"
+    />
+    <path
+      d="M106 80 C100 60 104 44 116 34 C122 52 118 68 106 80 Z"
+      fill="var(--app-success)"
+      fill-opacity="0.7"
+    />
+    <path
+      d="M40 80 C28 66 26 52 32 40 C44 52 46 66 40 80 Z"
+      fill="var(--app-success)"
+      fill-opacity="0.5"
+    />
+    <!-- bottle -->
+    <rect
+      x="54"
+      y="16"
+      width="44"
+      height="14"
+      rx="4"
+      fill="var(--app-info)"
+    />
+    <rect
+      x="50"
+      y="28"
+      width="52"
+      height="58"
+      rx="12"
+      fill="var(--app-info)"
+      fill-opacity="0.85"
+    />
+    <rect
+      x="56"
+      y="34"
+      width="8"
+      height="44"
+      rx="4"
+      fill="#ffffff"
+      fill-opacity="0.45"
+    />
+    <path
+      d="M70 50 h8 v-8 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 Z"
+      fill="#ffffff"
+    />
+    <!-- capsules -->
+    <g transform="rotate(-25 36 84)">
+      <rect x="20" y="78" width="32" height="12" rx="6" fill="#ffffff" stroke="var(--app-info)" stroke-width="2" />
+      <path d="M36 78 h10 a6 6 0 0 1 0 12 h-10 Z" fill="var(--app-info)" fill-opacity="0.6" />
+    </g>
+    <g transform="rotate(20 110 88)">
+      <rect x="96" y="82" width="28" height="11" rx="5.5" fill="#ffffff" stroke="var(--app-info)" stroke-width="2" />
+      <path d="M110 82 h8.5 a5.5 5.5 0 0 1 0 11 h-8.5 Z" fill="var(--app-info)" fill-opacity="0.6" />
+    </g>
+  </svg>
+</app-breadcrumbs>
 
 <form [formGroup]="form">
   <div class="grid">
     <!-- ── Left / centre: customer + cart ──────────────── -->
-    <div class="col-12 lg:col-8">
+    <div class="col-12 lg:col-8 pos-main-col">
       <!-- Customer -->
       <div class="pos-card mb-3">
         <div class="pos-card-title">
@@ -295,7 +277,7 @@
       }
 
       <!-- Bill Items -->
-      <div class="pos-card mb-3">
+      <div class="pos-card pos-bill-card mb-3">
         <div class="pos-card-title">
           <i class="pi pi-list"></i>
           {{ "app.title.bill.items" | translate }} ({{ lineRows().length }})

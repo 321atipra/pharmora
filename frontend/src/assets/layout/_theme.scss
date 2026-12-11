@@ -37,22 +37,44 @@
 }
 
 /* ── Input Controls ──────────────────────────────────── */
+/* White fields with a thin border; the border turns brand teal on focus.
+   Disabled fields keep a grey fill so read-only views stay distinct. */
 div .p-inputtext,
 div .p-select,
 div .p-multiselect {
-  background: #eef1f6;
-  border: none;
+  background: #ffffff;
+  border: 1px solid var(--app-border);
 }
 
 .p-inputtext,
 .p-select,
 .p-multiselect {
   height: 32px !important;
-  background: #eef1f6 !important;
-  border: none !important;
+  background: #ffffff !important;
+  border: 1px solid var(--app-border) !important;
   border-radius: 6px;
   display: flex;
   align-items: center;
+  transition: border-color 0.15s;
+}
+
+.p-inputtext:enabled:focus,
+.p-select.p-focus,
+.p-multiselect.p-focus {
+  border-color: var(--app-primary) !important;
+}
+
+/* Inputs nested inside a select/multiselect/number box: the outer box
+   already draws the border. */
+.p-select .p-inputtext,
+.p-multiselect .p-inputtext {
+  border: none !important;
+}
+
+.p-inputtext:disabled,
+.p-select.p-disabled,
+.p-multiselect.p-disabled {
+  background: var(--app-surface) !important;
 }
 
 @media (min-width: 768px) {
@@ -71,8 +93,8 @@ div .p-multiselect {
 
 .p-inputtextarea,
 div .p-textarea {
-  background: #eef1f6;
-  border: none;
+  background: #ffffff;
+  border: 1px solid var(--app-border);
   border-radius: 6px;
   min-height: 60px;
   padding: 6px 10px;

@@ -89,6 +89,18 @@ const MedicoPreset = definePreset(Aura, {
       900: '{teal.900}',
       950: '{teal.950}',
     },
+    // Filled primary controls (buttons, selected states) use the darker
+    // brand green (--app-primary-dark), matching the Sell Medicines design.
+    colorScheme: {
+      light: {
+        primary: {
+          color: '{primary.600}',
+          contrastColor: '#ffffff',
+          hoverColor: '{primary.700}',
+          activeColor: '{primary.800}',
+        },
+      },
+    },
   },
 });
 
