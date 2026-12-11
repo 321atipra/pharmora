@@ -12,10 +12,16 @@
 
   .p-datatable-thead {
     > tr {
-      /* Light mint header with dark text (matches the Sell Medicines grid). */
+      /* Solid dark teal header with white text. */
       > th {
-        background-color: color-mix(in srgb, var(--app-primary) 14%, white);
-        color: var(--app-text-dark);
+        background-color: var(--app-primary-dark);
+        color: #ffffff;
+        font-weight: 600;
+
+        .p-sortable-column-icon,
+        .p-datatable-sort-icon {
+          color: #ffffff;
+        }
       }
 
       > td {
@@ -31,12 +37,8 @@
   /* PrimeNG's treetable theme sets a surface header bg with higher specificity,
      so force the brand header to match common-table. */
   .p-treetable-thead > tr > th {
-    background-color: color-mix(
-      in srgb,
-      var(--app-primary) 14%,
-      white
-    ) !important;
-    color: var(--app-text-dark) !important;
+    background-color: var(--app-primary-dark) !important;
+    color: #ffffff !important;
   }
 
   /* keep the tree toggler aligned with the cell text */
@@ -58,7 +60,12 @@
 
   tbody tr td {
     border-color: var(--app-border);
-    padding: 0.75rem;
+    padding: 0.6rem 0.75rem;
+
+    &:first-child {
+      font-weight: 600;
+      color: var(--app-text-dark);
+    }
 
     &:first-child {
       border-top-left-radius: 0.5rem;
@@ -76,7 +83,7 @@
     transition: background-color 0.15s ease;
 
     &:nth-child(even) > td {
-      background-color: color-mix(in srgb, var(--app-surface) 45%, #ffffff);
+      background-color: color-mix(in srgb, var(--app-primary) 5%, #ffffff);
     }
 
     &:hover > td {
@@ -101,5 +108,34 @@
       height: 0;
       display: none; /* Chrome / Safari */
     }
+  }
+}
+
+/* Paginator (global: it is not always inside .my-table) */
+.p-paginator {
+  background: transparent;
+  padding-top: 0.75rem;
+
+  .p-paginator-current {
+    margin-right: auto;
+    color: var(--app-primary-dark);
+  }
+
+  .p-paginator-first,
+  .p-paginator-prev,
+  .p-paginator-next,
+  .p-paginator-last,
+  .p-paginator-page {
+    border-radius: 8px !important;
+    background: var(--app-surface) !important;
+    color: var(--app-text-dark) !important;
+    margin: 0 0.15rem;
+  }
+
+  .p-paginator-page.p-paginator-page-selected,
+  .p-paginator-page.p-paginator-page-selected * {
+    background: var(--app-primary-dark) !important;
+    color: #ffffff !important;
+    font-weight: 600;
   }
 }

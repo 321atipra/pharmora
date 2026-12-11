@@ -6,7 +6,6 @@ import {
 } from '@angular/core';
 import { DatePipe, Location } from '@angular/common';
 import {
-  AbstractControl,
   FormBuilder,
   FormGroup,
   FormsModule,
@@ -20,6 +19,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
+import { DialogModule } from 'primeng/dialog';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
@@ -65,6 +65,7 @@ type AdjustmentRow = StockAdjustment & {
     InputTextModule,
     InputNumberModule,
     TextareaModule,
+    DialogModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     WrapSelectComponent,
@@ -204,6 +205,14 @@ export class StockAdjustmentComponent {
       );
   }
 
+  /** Whether the New Adjustment pop-up is open. */
+  readonly entryOpen = signal(false);
+
+  openEntry(): void {
+    this.resetForm();
+    this.entryOpen.set(true);
+  }
+
   onSubmit(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
@@ -255,6 +264,7 @@ export class StockAdjustmentComponent {
       }),
     });
     this.resetForm();
+    this.entryOpen.set(false);
   }
 
   resetForm(): void {

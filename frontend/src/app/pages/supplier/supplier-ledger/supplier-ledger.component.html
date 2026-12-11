@@ -5,7 +5,8 @@
   [subtitle]="'app.title.supplier.ledger.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
-/>
+  icon="fa-solid fa-book-open"
+></app-breadcrumbs>
 
 <!-- Supplier picker -->
 <div class="card mb-3">
@@ -37,9 +38,9 @@
 
   <!-- Rounded list card: export/action bar + ledger table (CSS-05) -->
   <div
-    [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+    [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'"
   >
-    <app-common-export
+    <app-common-export [outlined]="true"
       [buttons]="buttons"
       [title]="'app.title.ledger.entries'"
       [count]="entries().length"

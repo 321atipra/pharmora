@@ -26,6 +26,8 @@ export class BreadcrumbsComponent {
   @Input() backButton: boolean = false;
   /** Show the decorative medicine-bottle picture at the right (desktop). */
   @Input() showArt = false;
+  /** Icon class for the tile beside the title (default: the app logo). */
+  @Input() icon?: string;
 
   @Output() actionClick: EventEmitter<any> = new EventEmitter<any>();
 

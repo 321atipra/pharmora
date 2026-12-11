@@ -3,26 +3,24 @@
 <app-breadcrumbs
   [title]="'app.title.customer' | translate"
   [subtitle]="'app.title.customer.subtitle' | translate"
-/>
-
-<!-- Filter bar (shared, collapsible) -->
-<app-common-filters
-  [fields]="FILTER_FIELDS"
-  [(value)]="filters"
-  (search)="search()"
-  (reset)="reset()"
-></app-common-filters>
-
-<div
-  [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+  icon="fa-solid fa-users"
 >
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
   <app-common-export
     [buttons]="buttons"
+    [outlined]="true"
     (action)="onExport($event)"
-    [title]="'app.title.customer'"
-    [count]="customers().length"
   />
+</app-breadcrumbs>
 
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
   <app-common-table
     [data]="customers()"
     [totalRecords]="customers().length"

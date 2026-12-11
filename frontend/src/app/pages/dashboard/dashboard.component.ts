@@ -14,12 +14,11 @@ import { ChartModule } from 'primeng/chart';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
-import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
-import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { SelectModule } from 'primeng/select';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { StatCard } from '@/core/interface/common-stat-config';
-import { FilterField } from '@/core/interface/common-filter-config';
-import { ExportAction } from '@/core/constrains/export.constant';
 import {
   RecentSale,
   NearExpiryItem,
@@ -36,8 +35,9 @@ import {
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonStatsComponent,
-    CommonFiltersComponent,
-    CommonExportComponent,
+    FormsModule,
+    RouterLink,
+    SelectModule,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -47,97 +47,64 @@ export class DashboardComponent {
   private readonly translate = inject(TranslateService);
   private readonly datePipe = new DatePipe('en-US');
 
-  /** Page-level export actions. */
-  readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV];
-
-  // ── Filter state (shared `app-common-filters` bar) ─
-  filters: Record<string, unknown> = {
-    selectedBranch: null,
-    fromDate: null,
-    toDate: null,
-  };
-
-  readonly branchOptions = [
-    { label: this.translate.instant('app.label.all.branches'), value: 'all' },
-    { label: this.translate.instant('app.label.main.store'), value: 'main' },
-    { label: this.translate.instant('app.label.city.branch'), value: 'city' },
-    {
-      label: this.translate.instant('app.label.highway.outlet'),
-      value: 'highway',
-    },
+  // ── Period picker (top right) ─────────────────────
+  readonly periodOptions = [
+    { label: 'app.label.today', value: 'today' },
+    { label: 'app.label.last.7.days', value: '7d' },
+    { label: 'app.label.last.30.days', value: '30d' },
+    { label: 'app.label.this.month', value: 'month' },
   ];
-
-  readonly FILTER_FIELDS: FilterField[] = [
-    {
-      key: 'selectedBranch',
-      label: 'app.label.branch',
-      type: 'select',
-      placeholder: 'app.label.all',
-      options: this.branchOptions,
-    },
-    {
-      key: 'fromDate',
-      label: 'app.label.from.date',
-      type: 'date',
-      placeholder: 'app.placeholder.from.date',
-    },
-    {
-      key: 'toDate',
-      label: 'app.label.to.date',
-      type: 'date',
-      placeholder: 'app.placeholder.to.date',
-    },
-  ];
+  period = '30d';
 
   // ── Stat cards (mock, INR) ────────────────────────
   readonly stats = signal<StatCard[]>([
     {
-      variant: 'primary',
-      icon: 'fa-solid fa-cash-register',
+      variant: 'success',
+      icon: 'fa-solid fa-sack-dollar',
       label: 'app.label.todays.sales',
       value: '₹ 84,250',
+      trend: 12.5,
+      trendLabel: 'app.label.vs.previous.day',
     },
     {
-      variant: 'success',
-      icon: 'fa-solid fa-indian-rupee-sign',
-      label: 'app.label.collections',
-      value: '₹ 76,900',
+      variant: 'info',
+      icon: 'fa-solid fa-coins',
+      label: 'app.label.total.sales',
+      value: '₹ 24,76,900',
+      trend: 8.2,
+      trendLabel: 'app.label.vs.last.30.days',
+    },
+    {
+      variant: 'premium',
+      icon: 'fa-solid fa-cube',
+      label: 'app.label.total.medicines',
+      value: '4,812',
+      trend: 1.4,
+      trendLabel: 'app.label.vs.last.30.days',
     },
     {
       variant: 'danger',
       icon: 'fa-solid fa-triangle-exclamation',
       label: 'app.label.low.stock',
       value: '23',
+      trend: -20.7,
+      trendLabel: 'app.label.vs.last.30.days',
     },
     {
-      variant: 'secondary',
+      variant: 'warning',
       icon: 'fa-solid fa-hourglass-half',
       label: 'app.label.near.expiry',
       value: '11',
-    },
-    {
-      variant: 'accent',
-      icon: 'fa-solid fa-clipboard-check',
-      label: 'app.label.pending.approvals',
-      value: '6',
-    },
-    {
-      variant: 'info',
-      icon: 'fa-solid fa-hand-holding-dollar',
-      label: 'app.label.outstanding.dues',
-      value: '₹ 1.2L',
-    },
-    {
-      variant: 'premium',
-      icon: 'fa-solid fa-pills',
-      label: 'app.label.total.medicines',
-      value: '4,812',
+      trend: -8.3,
+      trendLabel: 'app.label.vs.last.30.days',
     },
     {
       variant: 'primary',
-      icon: 'fa-solid fa-truck-medical',
+      icon: 'fa-solid fa-truck',
       label: 'app.label.suppliers',
       value: '58',
+      trend: 3.6,
+      trendLabel: 'app.label.vs.last.30.days',
     },
   ]);
 
@@ -155,7 +122,6 @@ export class DashboardComponent {
     },
     tagColumns: ['status'],
     formattedColumns: { currency: ['amount'] },
-    avatarKey: 'invoice',
     mobileHeader: [
       { key: 'invoice', position: 'left' },
       { key: 'customer', position: 'left' },
@@ -173,107 +139,40 @@ export class DashboardComponent {
     hasAccordian: false,
     desktopColumns: {
       medicine: 'app.label.medicine',
+      batch: 'app.label.batch.no',
       expiryDisplay: 'app.label.expiry.date',
       quantity: 'app.label.quantity',
-      status: 'app.label.status',
     },
-    tagColumns: ['status'],
-    avatarKey: 'medicine',
     mobileHeader: [
       { key: 'medicine', position: 'left' },
-      { key: 'status', position: 'right' },
+      { key: 'quantity', position: 'right' },
     ],
     mobileSubHeader: {
+      batch: 'app.label.batch.no',
       expiryDisplay: 'app.label.expiry.date',
-      quantity: 'app.label.quantity',
     },
   };
 
   // ── Recent sales table (mock) ─────────────────────
   readonly recentSales = signal<RecentSale[]>([
-    {
-      invoice: 'INV-20481',
-      customer: 'Ramesh Iyer',
-      medicine: 'Paracetamol 650mg',
-      amount: 1240,
-      date: '2026-07-08',
-      status: 'Paid',
-    },
-    {
-      invoice: 'INV-20480',
-      customer: 'Sunita Desai',
-      medicine: 'Amoxicillin 500mg',
-      amount: 860,
-      date: '2026-07-08',
-      status: 'Pending',
-    },
-    {
-      invoice: 'INV-20479',
-      customer: 'Vikram Rao',
-      medicine: 'Azithromycin 250mg',
-      amount: 2150,
-      date: '2026-07-07',
-      status: 'Paid',
-    },
-    {
-      invoice: 'INV-20478',
-      customer: 'Meena Kapoor',
-      medicine: 'Insulin Glargine',
-      amount: 3480,
-      date: '2026-07-07',
-      status: 'Paid',
-    },
-    {
-      invoice: 'INV-20477',
-      customer: 'Arjun Menon',
-      medicine: 'Cetirizine 10mg',
-      amount: 320,
-      date: '2026-07-06',
-      status: 'Refunded',
-    },
+    { invoice: 'INV-10056', customer: 'Ramesh Iyer', medicine: 'Paracetamol 500 mg', amount: 450, date: '2026-12-11', status: 'Completed' },
+    { invoice: 'INV-10055', customer: 'Sunita Sharma', medicine: 'Atorvastatin 10 mg', amount: 1250, date: '2026-12-11', status: 'Completed' },
+    { invoice: 'INV-10054', customer: 'Anil Deshmukh', medicine: 'Metformin 500 mg', amount: 880, date: '2026-12-10', status: 'Completed' },
+    { invoice: 'INV-10053', customer: 'Priya Nair', medicine: 'Omeprazole 20 mg', amount: 320, date: '2026-12-10', status: 'Completed' },
+    { invoice: 'INV-10052', customer: 'CareWell Clinic', medicine: 'Amoxicillin 500 mg', amount: 1980, date: '2026-12-09', status: 'Completed' },
   ]);
 
   // ── Near-expiry table (mock) ──────────────────────
   readonly nearExpiry = signal<NearExpiryItem[]>(
     [
-      {
-        medicine: 'Pantoprazole 40mg',
-        batch: 'PN-7741',
-        expiry: '2026-08-15',
-        quantity: 42,
-        status: 'Critical',
-      },
-      {
-        medicine: 'Metformin 500mg',
-        batch: 'MF-3320',
-        expiry: '2026-09-02',
-        quantity: 120,
-        status: 'Warning',
-      },
-      {
-        medicine: 'Cough Syrup 100ml',
-        batch: 'CS-1188',
-        expiry: '2026-09-20',
-        quantity: 30,
-        status: 'Warning',
-      },
-      {
-        medicine: 'Vitamin D3 60k',
-        batch: 'VD-9002',
-        expiry: '2026-08-28',
-        quantity: 18,
-        status: 'Critical',
-      },
-      {
-        medicine: 'ORS Sachets',
-        batch: 'OR-4510',
-        expiry: '2026-10-05',
-        quantity: 210,
-        status: 'Watch',
-      },
+      { medicine: 'Amoxicillin 500 mg', batch: 'AMX2401', expiry: '2026-12-30', quantity: 24, status: 'Near Expiry' },
+      { medicine: 'Cetirizine 10 mg', batch: 'CET2408', expiry: '2027-01-02', quantity: 36, status: 'Near Expiry' },
+      { medicine: 'Pantoprazole 40 mg', batch: 'PAN2403', expiry: '2027-01-05', quantity: 18, status: 'Near Expiry' },
+      { medicine: 'Azithromycin 500 mg', batch: 'AZI2407', expiry: '2027-01-07', quantity: 20, status: 'Near Expiry' },
+      { medicine: 'Montelukast 10 mg', batch: 'MON2406', expiry: '2027-01-10', quantity: 15, status: 'Near Expiry' },
     ].map((item) => ({
       ...item,
-      expiryDisplay: this.datePipe.transform(item.expiry, 'dd-MMM-yyyy'),
+      expiryDisplay: this.datePipe.transform(item.expiry, 'dd MMM yyyy'),
     })),
   );
 
@@ -291,12 +190,17 @@ export class DashboardComponent {
     'app.label.sun',
   ];
   private readonly categoryDefs = [
-    { key: 'app.label.antibiotics', value: 28, color: '#14b8a6', hover: '#0d9488' },
-    { key: 'app.label.cardiac', value: 22, color: '#8b5cf6', hover: '#7c3aed' },
-    { key: 'app.label.diabetes', value: 19, color: '#f43f5e', hover: '#e11d48' },
-    { key: 'app.label.otc', value: 18, color: '#06b6d4', hover: '#0891b2' },
-    { key: 'app.label.wellness', value: 13, color: '#a78bfa', hover: '#8b5cf6' },
+    { key: 'app.label.antibiotics', value: 715380, color: '#14b8a6', hover: '#0d9488' },
+    { key: 'app.label.cardiac', value: 512420, color: '#6366f1', hover: '#4f46e5' },
+    { key: 'app.label.diabetes', value: 436190, color: '#f43f5e', hover: '#e11d48' },
+    { key: 'app.label.otc', value: 408600, color: '#0ea5e9', hover: '#0284c7' },
+    { key: 'app.label.wellness', value: 402310, color: '#a855f7', hover: '#9333ea' },
   ];
+  private readonly inr = new Intl.NumberFormat('en-IN');
+  /** Sum of all categories, shown in the doughnut's centre (₹ 24,76,900). */
+  readonly categoryTotal = this.inr.format(
+    this.categoryDefs.reduce((sum, c) => sum + c.value, 0),
+  );
   private readonly labels = toSignal(
     this.translate.stream([
       ...this.dayKeys,
@@ -347,7 +251,11 @@ export class DashboardComponent {
     },
     scales: {
       x: { ticks: { color: '#6b7280' }, grid: { display: false } },
-      y: { ticks: { color: '#6b7280' }, grid: { color: '#eef1f6' } },
+      y: {
+        suggestedMin: 50,
+        ticks: { color: '#6b7280', stepSize: 10 },
+        grid: { color: '#eef1f6' },
+      },
     },
   };
 
@@ -358,7 +266,8 @@ export class DashboardComponent {
       key: c.key,
       label: this.label(c.key),
       color: c.color,
-      pct: Math.round((c.value / total) * 100),
+      amount: this.inr.format(c.value),
+      pct: ((c.value / total) * 100).toFixed(1),
     }));
   });
 
@@ -377,29 +286,16 @@ export class DashboardComponent {
 
   readonly categorySalesOptions = {
     maintainAspectRatio: false,
-    cutout: '62%',
+    cutout: '58%',
     // The custom legend beside the chart replaces Chart.js's own.
     plugins: { legend: { display: false } },
   };
 
   // ── Actions ───────────────────────────────────────
-  search(): void {
-    this.notify();
-  }
-
-  reset(): void {
-    // the shared filter bar clears `filters` via two-way binding before this fires
-    this.notify();
-  }
-
-  onExport(_action: string): void {
-    this.notify();
-  }
-
-  private notify(): void {
+  onPeriodChange(): void {
     this.messageService.add({
       severity: 'info',
-      summary: this.translate.instant('app.label.export'),
+      summary: this.translate.instant('app.label.filters'),
       detail: this.translate.instant('app.label.backend.pending'),
     });
   }

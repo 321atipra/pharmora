@@ -739,7 +739,15 @@
       "add.items.savings": "Add more items to increase savings",
       "apply.offers": "Apply offers or combo packs for more discounts",
       "no.items.added": "No items added yet",
-      "search.scan.hint": "Search medicine or scan barcode to add items"
+      "search.scan.hint": "Search medicine or scan barcode to add items",
+      "total.sales": "Total Sales",
+      "vs.previous.day": "vs. previous day",
+      "vs.last.30.days": "vs. last 30 days",
+      "today": "Today",
+      "last.7.days": "Last 7 Days",
+      "last.30.days": "Last 30 Days",
+      "this.month": "This Month",
+      "completed": "Completed"
     }
   }
 }

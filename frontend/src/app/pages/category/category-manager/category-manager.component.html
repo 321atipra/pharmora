@@ -3,26 +3,22 @@
 <app-breadcrumbs
   [title]="'app.title.category.manager' | translate"
   [subtitle]="'app.title.category.hierarchy.subtitle' | translate"
-/>
-
-<!-- Filter bar (shared, collapsible) -->
-<app-common-filters
-  [fields]="FILTER_FIELDS"
-  [(value)]="filters"
-  (search)="search()"
-  (reset)="reset()"
-></app-common-filters>
+  icon="fa-solid fa-tags"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
+</app-breadcrumbs>
 
 <div
-  [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+  [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'"
 >
-  <app-common-export
-    [buttons]="buttons"
-    (action)="onExport($event)"
-    [title]="'app.title.category.manager'"
-    [count]="categoryRows().length"
-  />
-
   <app-common-table
     [data]="categoryRows()"
     [totalRecords]="categoryRows().length"

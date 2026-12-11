@@ -55,6 +55,13 @@ export class CommonExportComponent {
   /** Optional record count rendered as a pill beside the title. */
   @Input() count?: number | null;
 
+  /** Create-type ids drawn as the dark filled "Add New" button when outlined. */
+  private static readonly CREATE_IDS = ['NEW', 'NEW_PO', 'POST_PAYABLE'];
+
+  isCreate(id: string): boolean {
+    return CommonExportComponent.CREATE_IDS.includes(id);
+  }
+
   /** Emits the clicked button's `id` (e.g. 'EXCEL', 'NEW'). */
   @Output() action = new EventEmitter<string>();
 

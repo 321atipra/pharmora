@@ -21,7 +21,11 @@
 <!-- Desktop page heading (shown ≥ 992px): logo · title/subtitle · page actions.
      No back arrow here: desktop forms have their own Cancel button. -->
 <div class="page-head">
+    @if (icon) {
+    <span class="page-head-icon" aria-hidden="true"><i [class]="icon"></i></span>
+    } @else {
     <img src="assets/logo/logo.png" alt="" class="page-head-logo" />
+    }
     <div class="page-head-text">
         <h1>{{ title }}</h1>
         @if (subtitle) {

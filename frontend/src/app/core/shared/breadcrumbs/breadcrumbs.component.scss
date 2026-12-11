@@ -19,13 +19,41 @@
 }
 
 /* ── Desktop page heading ───────────────────────────── */
+/* On mobile only the projected actions show (the title is in .balance-header). */
 .page-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+
+  .page-head-logo,
+  .page-head-icon,
+  .page-head-text,
+  .page-head-art {
+    display: none;
+  }
+}
+
+.page-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.page-head:has(.page-head-actions:empty) {
   display: none;
 }
 
 @media screen and (min-width: 992px) {
   .page-head {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.75rem;
@@ -42,6 +70,33 @@
         transparent 61%
       );
     background-repeat: no-repeat;
+  }
+
+  .page-head .page-head-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--app-primary) 30%, #ffffff),
+      color-mix(in srgb, var(--app-primary) 16%, #ffffff)
+    );
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--app-primary) 18%, transparent);
+
+    i {
+      font-size: 1.6rem;
+      color: var(--app-primary-dark);
+    }
+  }
+
+  .page-head .page-head-logo,
+  .page-head .page-head-text,
+  .page-head .page-head-art {
+    display: revert;
   }
 
   .page-head-logo {
@@ -69,14 +124,13 @@
     }
   }
 
-  .page-head-actions {
+  .page-head:has(.page-head-actions:empty) {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+  }
 
-    &:empty {
-      display: none;
-    }
+  /* many actions wrap onto a second line, still right-aligned */
+  .page-head .page-head-actions {
+    margin-left: auto;
   }
 
   .page-head-art {

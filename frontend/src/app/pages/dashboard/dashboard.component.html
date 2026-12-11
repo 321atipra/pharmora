@@ -3,41 +3,48 @@
 <app-breadcrumbs
   [title]="'app.title.dashboard' | translate"
   [subtitle]="'app.label.subtitle' | translate"
-  [showArt]="true"
+  icon="fa-solid fa-table-cells-large"
+>
+  <!-- Period picker -->
+  <p-select
+    class="period-select"
+    [options]="periodOptions"
+    [(ngModel)]="period"
+    optionValue="value"
+    (onChange)="onPeriodChange()"
+  >
+    <ng-template #selectedItem let-opt>
+      <span class="period-value">
+        <i class="pi pi-calendar"></i>
+        {{ opt.label | translate }}
+      </span>
+    </ng-template>
+    <ng-template #item let-opt>
+      {{ opt.label | translate }}
+    </ng-template>
+  </p-select>
+</app-breadcrumbs>
+
+<!-- Summary KPI cards with trend -->
+<app-common-stats
+  [stats]="stats()"
+  [soft]="true"
+  [colClass]="'col-12 sm:col-6 lg:col-4 xl:col-2'"
 />
-
-<!-- Exports, then the Filters button (opens a pop-up), all on the right -->
-<div class="dash-toolbar">
-  <app-common-export
-    [buttons]="buttons"
-    [outlined]="true"
-    (action)="onExport($event)"
-  />
-  <app-common-filters
-    mode="popup"
-    [fields]="FILTER_FIELDS"
-    [(value)]="filters"
-    (search)="search()"
-    (reset)="reset()"
-  ></app-common-filters>
-</div>
-
-<!-- Summary KPI cards (shared, config-driven) -->
-<app-common-stats [stats]="stats()" [colClass]="'col-12 md:col-6 lg:col-3'" />
 
 <!-- Charts -->
 <div class="grid">
   <div class="col-12 lg:col-7">
     <div class="dash-card">
       <div class="dash-card-title">
-        <i class="pi pi-chart-bar"></i>
+        <span class="title-icon"><i class="fa-solid fa-chart-line"></i></span>
         {{ "app.title.sales.trend" | translate }}
       </div>
       <p-chart
         type="line"
         [data]="salesTrendData()"
         [options]="salesTrendOptions"
-        height="17rem"
+        height="16rem"
       />
     </div>
   </div>
@@ -45,30 +52,32 @@
   <div class="col-12 lg:col-5">
     <div class="dash-card">
       <div class="dash-card-title">
-        <i class="pi pi-chart-pie"></i>
+        <span class="title-icon"><i class="fa-solid fa-chart-pie"></i></span>
         {{ "app.title.category.sales" | translate }}
       </div>
       <div class="donut-wrap">
+        <ul class="donut-legend">
+          @for (c of categories(); track c.key) {
+            <li>
+              <span class="swatch" [style.background-color]="c.color"></span>
+              <span class="name">{{ c.label }}</span>
+              <span class="amount">&#8377; {{ c.amount }}</span>
+              <span class="pct">{{ c.pct }}%</span>
+            </li>
+          }
+        </ul>
         <div class="donut">
           <p-chart
             type="doughnut"
             [data]="categorySalesData()"
             [options]="categorySalesOptions"
-            height="15rem"
+            height="14rem"
           />
-          <span class="donut-center" aria-hidden="true">
-            <i class="fa-solid fa-prescription-bottle-medical"></i>
+          <span class="donut-center">
+            <small>{{ "app.label.total.sales" | translate }}</small>
+            <strong>&#8377; {{ categoryTotal }}</strong>
           </span>
         </div>
-        <ul class="donut-legend">
-          @for (c of categories(); track c.key) {
-            <li>
-              <span class="dot" [style.background-color]="c.color"></span>
-              <span class="name">{{ c.label }}</span>
-              <strong>{{ c.pct }}%</strong>
-            </li>
-          }
-        </ul>
       </div>
     </div>
   </div>
@@ -76,32 +85,40 @@
 
 <!-- Tables -->
 <div class="grid">
-  <div class="col-12 lg:col-7">
+  <div class="col-12 lg:col-6">
     <div class="dash-card">
       <div class="dash-card-title">
-        <i class="pi pi-list"></i>
+        <span class="title-icon"><i class="fa-solid fa-receipt"></i></span>
         {{ "app.title.recent.sales" | translate }}
-        <span class="dash-count">{{ recentSales().length }}</span>
+        <a class="view-all" routerLink="/sales">
+          {{ "app.label.view.all" | translate }}
+          <i class="pi pi-arrow-right"></i>
+        </a>
       </div>
       <app-common-table
         [data]="recentSales()"
         [totalRecords]="recentSales().length"
         [config]="RECENT_SALES_CONFIG"
+        [paginator]="false"
       ></app-common-table>
     </div>
   </div>
 
-  <div class="col-12 lg:col-5">
+  <div class="col-12 lg:col-6">
     <div class="dash-card">
       <div class="dash-card-title">
-        <i class="pi pi-hourglass"></i>
+        <span class="title-icon"><i class="fa-solid fa-hourglass-half"></i></span>
         {{ "app.label.near.expiry" | translate }}
-        <span class="dash-count">{{ nearExpiry().length }}</span>
+        <a class="view-all" routerLink="/expiry">
+          {{ "app.label.view.all" | translate }}
+          <i class="pi pi-arrow-right"></i>
+        </a>
       </div>
       <app-common-table
         [data]="nearExpiry()"
         [totalRecords]="nearExpiry().length"
         [config]="NEAR_EXPIRY_CONFIG"
+        [paginator]="false"
       ></app-common-table>
     </div>
   </div>

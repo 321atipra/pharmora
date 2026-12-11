@@ -1,6 +1,6 @@
 @if (!isMobile) {
 <p-table styleClass="my-table" #dt [value]="data" [lazy]="true" [rows]="rows" [first]="first"
-    (onLazyLoad)="onLazyLoad($event)" [paginator]="true" [rowHover]="true" dataKey="{{config.dataKey}}"
+    (onLazyLoad)="onLazyLoad($event)" [paginator]="paginator" [rowHover]="true" dataKey="{{config.dataKey}}"
     [totalRecords]="totalRecords" [loading]="loading" [rowsPerPageOptions]="rowsPerPageOptions"
     [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
     [(selection)]="selectedRows" selectionMode="multiple" [expandedRowKeys]="expandedRows" responsiveLayout="scroll"
@@ -312,7 +312,7 @@
     </p-dataview>
     }
 
-    @if (data.length > 0) {
+    @if (paginator && data.length > 0) {
     <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
         [totalRecords]="totalRecords" [rowsPerPageOptions]="rowsPerPageOptions" dropdownAppendTo="body"
         [showFirstLastIcon]="true" [showCurrentPageReport]="true"

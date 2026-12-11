@@ -1,26 +1,43 @@
 <p-toast />
 
 <app-breadcrumbs
+  icon="fa-solid fa-sliders"
   [title]="'app.title.stock.adjustment' | translate"
   [subtitle]="'app.title.stock.adjustment.subtitle' | translate"
   [backButton]="true"
   (actionClick)="onBreadcrumbAction($event)"
-/>
+>
+  <button type="button" class="page-add-btn" (click)="openEntry()">
+    <i class="pi pi-plus"></i>
+    {{ "app.title.adjustment.entry" | translate }}
+  </button>
+</app-breadcrumbs>
 
-<!-- Adjustment entry form -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-sliders-v"></i>
-  {{ "app.title.adjustment.entry" | translate }}
-</div>
+<!-- New Adjustment pop-up -->
+<p-dialog
+  [visible]="entryOpen()"
+  (visibleChange)="entryOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="adjust-dialog"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="adjust-dialog__head">
+      <span class="adjust-dialog__icon"><i class="pi pi-sliders-v"></i></span>
+      {{ "app.title.adjustment.entry" | translate }}
+    </div>
+  </ng-template>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="card mb-3">
+  <div>
     <p class="hint-text mb-3">
       <i class="pi pi-info-circle"></i>
       {{ "app.label.adjustment.approval.note" | translate }}
     </p>
     <div class="grid formgrid align-items-start">
-      <div class="col-12 md:col-4 field mb-2">
+      <div class="col-12 md:col-6 field mb-2">
         <label class="required-field" for="medicineId">
           {{ "app.label.medicine" | translate }}
         </label>
@@ -37,7 +54,7 @@
           </small>
         }
       </div>
-      <div class="col-12 md:col-4 field mb-2">
+      <div class="col-12 md:col-6 field mb-2">
         <label class="required-field" for="batchNo">
           {{ "app.label.batch" | translate }}
         </label>
@@ -53,7 +70,7 @@
           </small>
         }
       </div>
-      <div class="col-12 md:col-4 field mb-2">
+      <div class="col-12 md:col-6 field mb-2">
         <label class="required-field" for="type">
           {{ "app.label.adjustment.type" | translate }}
         </label>
@@ -63,7 +80,7 @@
           [options]="typeOptions"
         />
       </div>
-      <div class="col-12 md:col-4 field mb-2">
+      <div class="col-12 md:col-6 field mb-2">
         <label class="required-field" for="qty">
           {{ "app.label.quantity" | translate }}
         </label>
@@ -84,7 +101,7 @@
           </small>
         }
       </div>
-      <div class="col-12 md:col-4 field mb-2">
+      <div class="col-12 md:col-6 field mb-2">
         <label class="required-field" for="reason">
           {{ "app.label.reason" | translate }}
         </label>
@@ -100,7 +117,7 @@
           </small>
         }
       </div>
-      <div class="col-12 md:col-4 field mb-2">
+      <div class="col-12 md:col-6 field mb-2">
         <label for="remarks">
           {{ "app.label.remarks" | translate }}
         </label>
@@ -108,7 +125,7 @@
           pTextarea
           id="remarks"
           formControlName="remarks"
-          rows="1"
+          rows="2"
           class="w-full"
           [placeholder]="'app.placeholder.remarks' | translate"
         ></textarea>
@@ -116,6 +133,14 @@
     </div>
 
     <div class="flex justify-content-end gap-2 mt-2">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [text]="true"
+        (onClick)="entryOpen.set(false)"
+      />
       <p-button
         type="button"
         [label]="'app.label.reset' | translate"
@@ -132,14 +157,14 @@
     </div>
   </div>
 </form>
+</p-dialog>
 
 <!-- Past adjustments -->
-<div class="request-header accent mb-3">
-  <i class="pi pi-history"></i>
-  {{ "app.title.adjustment.history" | translate }}
-</div>
-
-<div class="card">
+<div class="list-card">
+  <div class="list-card-title">
+    <i class="pi pi-history"></i>
+    {{ "app.title.adjustment.history" | translate }}
+  </div>
   <app-common-table
     [data]="adjustments()"
     [totalRecords]="adjustments().length"

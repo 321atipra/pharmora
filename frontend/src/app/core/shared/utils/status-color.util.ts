@@ -2,6 +2,10 @@ import { Status } from '@/core/constrains/status.enum';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 
 export const allottedStatusColorMap: { [key: string]: string } = {
+  // --- customer types ---
+  REGISTERED: 'bg-teal-100 text-teal-800',
+  WALK_IN: 'bg-blue-100 text-blue-800',
+  CREDIT: 'bg-purple-100 text-purple-800',
   // --- gray ---
   DRAFT: 'bg-gray-100 text-gray-800',
   NEW: 'bg-gray-100 text-gray-800',

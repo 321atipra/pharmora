@@ -711,7 +711,15 @@
       "grease": "ग्रीस",
       "reserve.for.project": "परियोजना के लिए आरक्षित",
       "search.option": "खोज विकल्प",
-      "search.value": "खोज मूल्य"
+      "search.value": "खोज मूल्य",
+      "total.sales": "कुल बिक्री",
+      "vs.previous.day": "पिछले दिन की तुलना में",
+      "vs.last.30.days": "पिछले 30 दिनों की तुलना में",
+      "today": "आज",
+      "last.7.days": "पिछले 7 दिन",
+      "last.30.days": "पिछले 30 दिन",
+      "this.month": "इस महीने",
+      "completed": "पूर्ण"
     }
   }
 }

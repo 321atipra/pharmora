@@ -6,7 +6,8 @@ export type StatVariant =
   | 'danger'
   | 'success'
   | 'accent'
-  | 'premium';
+  | 'premium'
+  | 'warning';
 
 /**
  * One summary/KPI card rendered by the shared `app-common-stats` component.
@@ -24,4 +25,8 @@ export interface StatCard {
   variant: StatVariant;
   /** When true, render `value` as ₹ currency with 2 decimals. */
   currency?: boolean;
+  /** Optional % change, shown as ▲/▼ under the value (green up, red down). */
+  trend?: number;
+  /** i18n key for the text after the trend, e.g. `app.label.vs.last.30.days`. */
+  trendLabel?: string;
 }

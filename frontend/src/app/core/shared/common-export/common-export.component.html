@@ -20,6 +20,13 @@
 
     <div class="flex align-items-center gap-2 flex-wrap justify-content-end">
       @for (btn of renderButtons(); track btn.id) {
+        @if (outlined && isCreate(btn.id)) {
+        <span class="page-head-sep"></span>
+        <button type="button" class="page-add-btn" (click)="action.emit(btn.id)">
+          <i [class]="btn.icon"></i>
+          {{ btn.label | translate }}
+        </button>
+        } @else {
         <button
           type="button"
           class="icon-btn"
@@ -39,6 +46,7 @@
             {{ btn.label | translate }}
           </span>
         </button>
+        }
       }
     </div>
   </div>

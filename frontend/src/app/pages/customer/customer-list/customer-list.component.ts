@@ -60,7 +60,6 @@ export class CustomerListComponent {
     ExportAction.EXCEL,
     ExportAction.PDF,
     ExportAction.CSV,
-    ExportAction.NEW,
   ];
 
   readonly typeOptions: SelectOption[] = [

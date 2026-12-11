@@ -1,5 +1,5 @@
 @if (cards().length) {
-  <div class="grid mb-2">
+  <div class="grid mb-2" [class.stats-soft]="soft">
     @for (s of cards(); track s.label) {
       <div [class]="colClass">
         <div class="common-card {{ s.variant }}">
@@ -18,6 +18,17 @@
                   {{ s.value }}
                 }
               </strong>
+              @if (s.trend !== undefined) {
+                <small class="stat-trend" [class.down]="s.trend < 0">
+                  <b>
+                    {{ s.trend < 0 ? '&#9660;' : '&#9650;' }}
+                    {{ s.trend > 0 ? '+' : '' }}{{ s.trend }}%
+                  </b>
+                  @if (s.trendLabel) {
+                    {{ s.trendLabel | translate }}
+                  }
+                </small>
+              }
             </div>
           </div>
         </div>

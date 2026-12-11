@@ -1,3 +1,60 @@
 .hint-text {
   color: var(--app-text-muted, #64748b);
 }
+
+.list-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0.25rem 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--app-text-dark);
+
+  i {
+    color: var(--app-primary-dark);
+  }
+}
+
+/* The dialog is appended to <body>, so its styles must escape encapsulation. */
+::ng-deep .adjust-dialog {
+  width: min(44rem, calc(100vw - 2rem));
+  border-radius: 14px;
+  overflow: hidden;
+
+  .p-dialog-header {
+    border-top: 4px solid var(--app-primary-dark);
+  }
+
+  .adjust-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
+
+  .adjust-dialog__icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--app-primary) 16%, #ffffff);
+    color: var(--app-primary-dark);
+  }
+
+  .hint-text {
+    color: var(--app-text-muted);
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--app-text-sec);
+  }
+}

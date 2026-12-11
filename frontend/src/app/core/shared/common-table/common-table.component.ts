@@ -75,6 +75,8 @@ export class CommonTableComponent<T = any> implements OnInit {
   @Input() data: T[] = [];
   allData: Record<string, any>[] = [];
   @Input() totalRecords = 0;
+  /** Show the paginator (default true); turn off for short preview tables. */
+  @Input() paginator = true;
   @Input() config!: CommonTableConfig;
   @Input() rowClassFn?: (
     row: T,

@@ -1,28 +1,19 @@
-.field label {
-  display: block;
-  margin-bottom: 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--app-text-sec);
+// ── Period picker in the page heading ───────────────────
+.period-select {
+  min-width: 11rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-// ── Filters + exports on one line ───────────────────────
-.dash-toolbar {
-  display: flex;
+.period-value {
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: var(--app-text-dark);
 
-  app-common-export {
-    flex: 0 1 auto;
-  }
-
-  /* the export row's own white strip isn't wanted here */
-  ::ng-deep app-common-export > div {
-    background: transparent !important;
-    margin-bottom: 0 !important;
+  i {
+    color: var(--app-primary-dark);
   }
 }
 
@@ -30,8 +21,9 @@
 .dash-card {
   height: 100%;
   background: #ffffff;
-  border-radius: 14px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  border: 1px solid color-mix(in srgb, var(--app-primary) 12%, #ffffff);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
   padding: 1rem 1.25rem;
 }
 
@@ -43,60 +35,49 @@
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--app-text-dark);
-
-  > i {
-    font-size: 1.15rem;
-    color: var(--app-primary-dark);
-  }
 }
 
-.dash-count {
-  min-width: 1.5rem;
-  height: 1.5rem;
-  padding: 0 0.45rem;
-  border-radius: 999px;
+.title-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--app-primary-dark);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
+  color: var(--app-primary-dark);
+  font-size: 0.95rem;
 }
 
-// ── Doughnut with centre icon and side legend ───────────
-.donut-wrap {
-  display: flex;
+.view-all {
+  margin-left: auto;
+  display: inline-flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--app-primary-dark);
+  text-decoration: none;
 
-  @media (max-width: 575px) {
-    flex-direction: column;
+  &:hover {
+    text-decoration: underline;
   }
 }
 
-.donut {
-  position: relative;
-  flex: 0 0 15rem;
-  max-width: 100%;
-}
-
-.donut-center {
-  position: absolute;
-  inset: 0;
+// ── Legend on the left, doughnut with total on the right ─
+.donut-wrap {
   display: flex;
   align-items: center;
-  justify-content: center;
-  pointer-events: none;
+  gap: 1.25rem;
 
-  i {
-    font-size: 2.2rem;
-    color: var(--app-primary);
+  @media (max-width: 575px) {
+    flex-direction: column-reverse;
   }
 }
 
 .donut-legend {
   flex: 1;
+  min-width: 0;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -104,10 +85,10 @@
   li {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.5rem 0;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
     border-bottom: 1px solid var(--app-surface);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--app-text-dark);
 
     &:last-child {
@@ -115,10 +96,10 @@
     }
   }
 
-  .dot {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
+  .swatch {
+    width: 1.5rem;
+    height: 0.7rem;
+    border-radius: 3px;
     flex-shrink: 0;
   }
 
@@ -126,18 +107,41 @@
     flex: 1;
   }
 
-  strong {
-    font-weight: 700;
+  .amount {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pct {
+    width: 3.2rem;
+    text-align: right;
+    color: var(--app-text-sec);
   }
 }
 
-// Solid teal table header with white text (dashboard tables only)
-.dash-card ::ng-deep .my-table .p-datatable-thead > tr > th {
-  background-color: var(--app-primary-dark);
-  color: #ffffff;
+.donut {
+  position: relative;
+  flex: 0 0 14rem;
+  max-width: 100%;
+}
 
-  .p-sortable-column-icon,
-  .p-datatable-sort-icon {
-    color: #ffffff;
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  small {
+    font-size: 0.78rem;
+    color: var(--app-text-sec);
+  }
+
+  strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--app-text-dark);
   }
 }

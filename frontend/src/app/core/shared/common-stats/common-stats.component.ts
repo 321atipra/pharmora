@@ -34,5 +34,8 @@ export class CommonStatsComponent {
    */
   @Input() colClass = 'col-12 sm:col-6 md:col-3';
 
+  /** Soft style: pale icon tile, normal-case label (used on the Dashboard). */
+  @Input() soft = false;
+
   readonly cards = signal<StatCard[]>([]);
 }

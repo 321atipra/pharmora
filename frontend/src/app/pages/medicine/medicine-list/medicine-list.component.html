@@ -3,30 +3,27 @@
 <app-breadcrumbs
   [title]="'app.label.medicine' | translate"
   [subtitle]="'app.title.medicine.subtitle' | translate"
-/>
+  icon="fa-solid fa-pills"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
+</app-breadcrumbs>
 
 <!-- Summary KPI cards (shared, config-driven) -->
 <app-common-stats [stats]="stats()" />
 
-<!-- Filter bar (shared, collapsible) -->
-<app-common-filters
-  [fields]="FILTER_FIELDS"
-  [(value)]="filters"
-  (search)="search()"
-  (reset)="reset()"
-></app-common-filters>
-
 <!-- Plain full-width card (spans the container edge-to-edge, so it lines up
      with the filter above — no grid/col negative-margin overflow). -->
 <div
-  [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
+  [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'"
 >
-  <app-common-export
-    [buttons]="buttons"
-    (action)="onExport($event)"
-    [title]="'app.title.medicine.catalog'"
-    [count]="medicines().length"
-  />
   <app-common-table
     [data]="medicines()"
     [totalRecords]="medicines().length"
