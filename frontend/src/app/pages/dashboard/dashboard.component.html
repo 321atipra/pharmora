@@ -3,48 +3,70 @@
 <app-breadcrumbs
   [title]="'app.title.dashboard' | translate"
   [subtitle]="'app.label.subtitle' | translate"
+  [showArt]="true"
 />
 
-<!-- Filter bar (shared, collapsible) -->
-<app-common-filters
-  [fields]="FILTER_FIELDS"
-  [(value)]="filters"
-  (search)="search()"
-  (reset)="reset()"
-></app-common-filters>
-
-<!-- Page-level export bar -->
-<app-common-export [buttons]="buttons" (action)="onExport($event)" />
+<!-- Filters on the left, exports on the right, one line -->
+<div class="dash-toolbar">
+  <app-common-filters
+    class="dash-filters"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    [startCollapsed]="true"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" />
+</div>
 
 <!-- Summary KPI cards (shared, config-driven) -->
 <app-common-stats [stats]="stats()" [colClass]="'col-12 md:col-6 lg:col-3'" />
 
 <!-- Charts -->
-<div class="grid mb-2">
+<div class="grid">
   <div class="col-12 lg:col-7">
-    <div
-      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
-    >
-      <app-common-export [buttons]="[]" [title]="'app.title.sales.trend'" />
+    <div class="dash-card">
+      <div class="dash-card-title">
+        <i class="pi pi-chart-bar"></i>
+        {{ "app.title.sales.trend" | translate }}
+      </div>
       <p-chart
         type="line"
-        [data]="salesTrendData"
+        [data]="salesTrendData()"
         [options]="salesTrendOptions"
-        height="20rem"
+        height="17rem"
       />
     </div>
   </div>
+
   <div class="col-12 lg:col-5">
-    <div
-      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
-    >
-      <app-common-export [buttons]="[]" [title]="'app.title.category.sales'" />
-      <p-chart
-        type="doughnut"
-        [data]="categorySalesData"
-        [options]="categorySalesOptions"
-        height="20rem"
-      />
+    <div class="dash-card">
+      <div class="dash-card-title">
+        <i class="pi pi-chart-pie"></i>
+        {{ "app.title.category.sales" | translate }}
+      </div>
+      <div class="donut-wrap">
+        <div class="donut">
+          <p-chart
+            type="doughnut"
+            [data]="categorySalesData()"
+            [options]="categorySalesOptions"
+            height="15rem"
+          />
+          <span class="donut-center" aria-hidden="true">
+            <i class="fa-solid fa-prescription-bottle-medical"></i>
+          </span>
+        </div>
+        <ul class="donut-legend">
+          @for (c of categories(); track c.key) {
+            <li>
+              <span class="dot" [style.background-color]="c.color"></span>
+              <span class="name">{{ c.label }}</span>
+              <strong>{{ c.pct }}%</strong>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
   </div>
 </div>
@@ -52,14 +74,12 @@
 <!-- Tables -->
 <div class="grid">
   <div class="col-12 lg:col-7">
-    <div
-      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
-    >
-      <app-common-export
-        [buttons]="[]"
-        [title]="'app.title.recent.sales'"
-        [count]="recentSales().length"
-      />
+    <div class="dash-card">
+      <div class="dash-card-title">
+        <i class="pi pi-list"></i>
+        {{ "app.title.recent.sales" | translate }}
+        <span class="dash-count">{{ recentSales().length }}</span>
+      </div>
       <app-common-table
         [data]="recentSales()"
         [totalRecords]="recentSales().length"
@@ -69,14 +89,12 @@
   </div>
 
   <div class="col-12 lg:col-5">
-    <div
-      [ngClass]="!isMobile ? 'border-round-xl shadow-3 bg-white p-2' : 'p-0 mt-2'"
-    >
-      <app-common-export
-        [buttons]="[]"
-        [title]="'app.label.near.expiry'"
-        [count]="nearExpiry().length"
-      />
+    <div class="dash-card">
+      <div class="dash-card-title">
+        <i class="pi pi-hourglass"></i>
+        {{ "app.label.near.expiry" | translate }}
+        <span class="dash-count">{{ nearExpiry().length }}</span>
+      </div>
       <app-common-table
         [data]="nearExpiry()"
         [totalRecords]="nearExpiry().length"

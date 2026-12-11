@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, NgClass } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -18,7 +20,6 @@ import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ExportAction } from '@/core/constrains/export.constant';
-import { LayoutService } from '@/layout/service/layout.service';
 import {
   RecentSale,
   NearExpiryItem,
@@ -29,7 +30,6 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgClass,
     TranslatePipe,
     ToastModule,
     ChartModule,
@@ -45,12 +45,7 @@ import {
 export class DashboardComponent {
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
-  private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
-
-  get isMobile(): boolean {
-    return this.layoutService.isMobile();
-  }
 
   /** Page-level export actions. */
   readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV];
@@ -283,72 +278,108 @@ export class DashboardComponent {
   );
 
   // ── Charts (mock) ─────────────────────────────────
-  readonly salesTrendData = {
-    labels: [
-      this.translate.instant('app.label.mon'),
-      this.translate.instant('app.label.tue'),
-      this.translate.instant('app.label.wed'),
-      this.translate.instant('app.label.thu'),
-      this.translate.instant('app.label.fri'),
-      this.translate.instant('app.label.sat'),
-      this.translate.instant('app.label.sun'),
-    ],
+  // Labels come from translate.stream so they update once the language
+  // files load (translate.instant in a field initialiser ran too early and
+  // showed raw keys such as "app.label.mon").
+  private readonly dayKeys = [
+    'app.label.mon',
+    'app.label.tue',
+    'app.label.wed',
+    'app.label.thu',
+    'app.label.fri',
+    'app.label.sat',
+    'app.label.sun',
+  ];
+  private readonly categoryDefs = [
+    { key: 'app.label.antibiotics', value: 28, color: '#14b8a6', hover: '#0d9488' },
+    { key: 'app.label.cardiac', value: 22, color: '#8b5cf6', hover: '#7c3aed' },
+    { key: 'app.label.diabetes', value: 19, color: '#f43f5e', hover: '#e11d48' },
+    { key: 'app.label.otc', value: 18, color: '#06b6d4', hover: '#0891b2' },
+    { key: 'app.label.wellness', value: 13, color: '#a78bfa', hover: '#8b5cf6' },
+  ];
+  private readonly labels = toSignal(
+    this.translate.stream([
+      ...this.dayKeys,
+      ...this.categoryDefs.map((c) => c.key),
+      'app.label.sales.thousands',
+    ]),
+    { initialValue: {} as Record<string, string> },
+  );
+  private label(key: string): string {
+    return (this.labels() as Record<string, string>)[key] ?? '';
+  }
+
+  readonly salesTrendData = computed(() => ({
+    labels: this.dayKeys.map((k) => this.label(k)),
     datasets: [
       {
-        label: this.translate.instant('app.label.sales.thousands'),
+        label: this.label('app.label.sales.thousands'),
         data: [62, 78, 55, 84, 91, 120, 76],
         fill: true,
         borderColor: '#14b8a6',
-        backgroundColor: 'rgba(20, 184, 166, 0.12)',
-        tension: 0.4,
+        borderWidth: 3,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#14b8a6',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        tension: 0.45,
+        // Teal fill fading to transparent towards the x-axis.
+        backgroundColor: (ctx: {
+          chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } };
+        }) => {
+          const area = ctx.chart.chartArea;
+          if (!area) return 'rgba(20, 184, 166, 0.15)';
+          const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+          g.addColorStop(0, 'rgba(20, 184, 166, 0.30)');
+          g.addColorStop(1, 'rgba(20, 184, 166, 0.02)');
+          return g;
+        },
       },
     ],
-  };
+  }));
 
   readonly salesTrendOptions = {
     maintainAspectRatio: false,
-    aspectRatio: 0.7,
-    plugins: { legend: { labels: { color: '#6b7280' } } },
+    plugins: {
+      legend: {
+        labels: { color: '#6b7280', usePointStyle: true, boxHeight: 8 },
+      },
+    },
     scales: {
-      x: { ticks: { color: '#6b7280' }, grid: { color: '#eef1f6' } },
+      x: { ticks: { color: '#6b7280' }, grid: { display: false } },
       y: { ticks: { color: '#6b7280' }, grid: { color: '#eef1f6' } },
     },
   };
 
-  readonly categorySalesData = {
-    labels: [
-      this.translate.instant('app.label.antibiotics'),
-      this.translate.instant('app.label.cardiac'),
-      this.translate.instant('app.label.diabetes'),
-      this.translate.instant('app.label.otc'),
-      this.translate.instant('app.label.wellness'),
-    ],
+  /** Legend rows beside the doughnut, with each slice's share in %. */
+  readonly categories = computed(() => {
+    const total = this.categoryDefs.reduce((sum, c) => sum + c.value, 0);
+    return this.categoryDefs.map((c) => ({
+      key: c.key,
+      label: this.label(c.key),
+      color: c.color,
+      pct: Math.round((c.value / total) * 100),
+    }));
+  });
+
+  readonly categorySalesData = computed(() => ({
+    labels: this.categoryDefs.map((c) => this.label(c.key)),
     datasets: [
       {
-        data: [28, 22, 19, 18, 13],
-        backgroundColor: [
-          '#14b8a6',
-          '#6366f1',
-          '#f43f5e',
-          '#06b6d4',
-          '#8b5cf6',
-        ],
-        hoverBackgroundColor: [
-          '#0d9488',
-          '#4f46e5',
-          '#e11d48',
-          '#0891b2',
-          '#7c3aed',
-        ],
+        data: this.categoryDefs.map((c) => c.value),
+        backgroundColor: this.categoryDefs.map((c) => c.color),
+        hoverBackgroundColor: this.categoryDefs.map((c) => c.hover),
+        borderColor: '#ffffff',
+        borderWidth: 3,
       },
     ],
-  };
+  }));
 
   readonly categorySalesOptions = {
     maintainAspectRatio: false,
-    aspectRatio: 0.7,
-    cutout: '58%',
-    plugins: { legend: { labels: { color: '#6b7280' } } },
+    cutout: '62%',
+    // The custom legend beside the chart replaces Chart.js's own.
+    plugins: { legend: { display: false } },
   };
 
   // ── Actions ───────────────────────────────────────

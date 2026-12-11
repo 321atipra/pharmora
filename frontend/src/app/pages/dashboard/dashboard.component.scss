@@ -5,3 +5,126 @@
   font-weight: 500;
   color: var(--app-text-sec);
 }
+
+// ── Filters + exports on one line ───────────────────────
+.dash-toolbar {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+
+  .dash-filters {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  @media (max-width: 991px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+// ── Chart / table cards ─────────────────────────────────
+.dash-card {
+  height: 100%;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  padding: 1rem 1.25rem;
+}
+
+.dash-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--app-text-dark);
+
+  > i {
+    font-size: 1.15rem;
+    color: var(--app-primary-dark);
+  }
+}
+
+.dash-count {
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-primary-dark);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+// ── Doughnut with centre icon and side legend ───────────
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  @media (max-width: 575px) {
+    flex-direction: column;
+  }
+}
+
+.donut {
+  position: relative;
+  flex: 0 0 15rem;
+  max-width: 100%;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  i {
+    font-size: 2.2rem;
+    color: var(--app-primary);
+  }
+}
+
+.donut-legend {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--app-surface);
+    font-size: 0.9rem;
+    color: var(--app-text-dark);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .name {
+    flex: 1;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}

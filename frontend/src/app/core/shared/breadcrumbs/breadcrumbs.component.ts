@@ -24,6 +24,8 @@ export class BreadcrumbsComponent {
   @Input() title?: string;
   @Input() subtitle?: string;
   @Input() backButton: boolean = false;
+  /** Show the decorative medicine-bottle picture at the right (desktop). */
+  @Input() showArt = false;
 
   @Output() actionClick: EventEmitter<any> = new EventEmitter<any>();
 

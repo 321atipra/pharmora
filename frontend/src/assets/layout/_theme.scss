@@ -197,11 +197,33 @@ div .p-textarea {
   display: flex;
   align-items: center;
   gap: 1rem;
+  /* Soft wash of the card's accent colour fading in from the right. */
+  --card-tint: var(--app-primary);
   background: #ffffff;
+  background-image:
+    radial-gradient(
+      ellipse 55% 90% at 100% 100%,
+      color-mix(in srgb, var(--card-tint) 12%, transparent) 0 55%,
+      transparent 56%
+    ),
+    linear-gradient(
+      120deg,
+      #ffffff 50%,
+      color-mix(in srgb, var(--card-tint) 6%, #ffffff)
+    );
   border-radius: 18px;
   padding: 1rem 1.25rem;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
   margin-bottom: 0;
+
+  &.primary { --card-tint: var(--app-primary); }
+  &.secondary { --card-tint: var(--app-secondary); }
+  &.info { --card-tint: var(--app-info); }
+  &.danger { --card-tint: var(--app-danger); }
+  &.success { --card-tint: var(--app-success); }
+  &.accent { --card-tint: var(--app-accent); }
+  &.premium { --card-tint: var(--app-premium); }
+  &.warning { --card-tint: var(--app-warning); }
 
   .icon {
     width: 42px;
