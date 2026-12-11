@@ -246,7 +246,14 @@
       "severity": "Select Severity",
       "supplier": "Select Supplier",
       "search.medicine.full": "Search medicine by name, brand or composition...",
-      "note": "Add a note for this bill..."
+      "note": "Add a note for this bill...",
+      "pan": "e.g. ABCDE1234F",
+      "aadhaar.number": "12-digit Aadhaar number",
+      "house.street": "e.g. 12, MG Road",
+      "area.locality": "Enter area or locality",
+      "landmark": "Near…",
+      "enter.city": "Enter city",
+      "pincode": "6-digit PIN code"
     }
   }
 }

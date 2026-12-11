@@ -9,18 +9,27 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="card mb-3">
+  <div class="form-card">
     <div class="grid formgrid">
+      <div class="col-12">
+        <div class="form-section">
+          <span class="form-section__icon"><i class="pi pi-chart-bar"></i></span>
+          {{ "app.label.report.details" | translate }}
+        </div>
+      </div>
       <div class="col-12 md:col-6 field">
         <label class="required-field" for="reportType">
           {{ "app.label.report.type" | translate }}
         </label>
-        <app-wrap-select
-          id="reportType"
-          formControlName="reportType"
-          [options]="reportOptions"
-          [placeholder]="'app.placeholder.report.type' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-chart-bar" aria-hidden="true"></i>
+          <app-wrap-select
+            id="reportType"
+            formControlName="reportType"
+            [options]="reportOptions"
+            [placeholder]="'app.placeholder.report.type' | translate"
+          />
+        </div>
         @if (hasError("reportType")) {
           <small class="p-error">
             {{ "app.error.report.type" | translate }}
@@ -32,12 +41,15 @@
         <label class="required-field" for="format">
           {{ "app.label.format" | translate }}
         </label>
-        <app-wrap-select
-          id="format"
-          formControlName="format"
-          [options]="formatOptions"
-          [placeholder]="'app.placeholder.format' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-file" aria-hidden="true"></i>
+          <app-wrap-select
+            id="format"
+            formControlName="format"
+            [options]="formatOptions"
+            [placeholder]="'app.placeholder.format' | translate"
+          />
+        </div>
         @if (hasError("format")) {
           <small class="p-error">
             {{ "app.error.format" | translate }}
@@ -49,11 +61,14 @@
         <label class="required-field" for="dateFrom">
           {{ "app.label.from.date" | translate }}
         </label>
-        <app-wrap-datepicker
-          inputId="dateFrom"
-          formControlName="dateFrom"
-          [placeholder]="'app.placeholder.from.date' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          <app-wrap-datepicker
+            inputId="dateFrom"
+            formControlName="dateFrom"
+            [placeholder]="'app.placeholder.from.date' | translate"
+          />
+        </div>
         @if (hasError("dateFrom")) {
           <small class="p-error">
             {{ "app.error.date.from" | translate }}
@@ -65,11 +80,14 @@
         <label class="required-field" for="dateTo">
           {{ "app.label.to.date" | translate }}
         </label>
-        <app-wrap-datepicker
-          inputId="dateTo"
-          formControlName="dateTo"
-          [placeholder]="'app.placeholder.to.date' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          <app-wrap-datepicker
+            inputId="dateTo"
+            formControlName="dateTo"
+            [placeholder]="'app.placeholder.to.date' | translate"
+          />
+        </div>
         @if (hasError("dateTo")) {
           <small class="p-error">
             {{ "app.error.date.to" | translate }}
@@ -77,21 +95,21 @@
         }
       </div>
     </div>
+    <div class="form-card__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()"
+      />
+      <p-button
+        type="submit"
+        [label]="'app.label.generate' | translate"
+        icon="pi pi-play"
+      />
+    </div>
   </div>
 
-  <div class="flex justify-content-end gap-2">
-    <p-button
-      type="button"
-      [label]="'app.label.cancel' | translate"
-      icon="pi pi-times"
-      severity="secondary"
-      [outlined]="true"
-      (onClick)="cancel()"
-    />
-    <p-button
-      type="submit"
-      [label]="'app.label.generate' | translate"
-      icon="pi pi-play"
-    />
-  </div>
 </form>

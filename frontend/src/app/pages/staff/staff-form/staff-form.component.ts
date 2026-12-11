@@ -1,22 +1,27 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnInit,
+ChangeDetectionStrategy,
+Component,
+DestroyRef,
+OnInit,
+inject,
 } from '@angular/core';
 import { Location } from '@angular/common';
 import {
+  AbstractControl,
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
@@ -25,6 +30,37 @@ import { ActionConstant } from '@/core/constrains/action-constant';
 import { StaffService } from '@/core/service/staff.service';
 import { CreateStaffRequest } from '@/core/interface/staff.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
+import { INDIA_STATES } from '@/core/constrains/india-states.constant';
+
+/** Controls for one Indian postal address. */
+function buildAddressGroup(fb: FormBuilder): FormGroup {
+  return fb.group({
+    houseStreet: ['', [Validators.required, Validators.maxLength(150)]],
+    areaLocality: ['', Validators.maxLength(100)],
+    landmark: ['', Validators.maxLength(100)],
+    city: ['', [Validators.required, Validators.maxLength(60)]],
+    district: ['', Validators.maxLength(60)],
+    state: [null, Validators.required],
+    pincode: ['', [Validators.required, Validators.pattern(/^[1-9]\d{5}$/)]],
+  });
+}
+
+/** Whole years between a date and today. */
+function yearsSince(d: Date): number {
+  const now = new Date();
+  let years = now.getFullYear() - d.getFullYear();
+  const beforeBirthday =
+    now.getMonth() < d.getMonth() ||
+    (now.getMonth() === d.getMonth() && now.getDate() < d.getDate());
+  if (beforeBirthday) years--;
+  return years;
+}
+
+/** Date of Birth is optional, but when given the person must be 18+. */
+function adultValidator(c: AbstractControl): ValidationErrors | null {
+  const v = c.value as Date | null;
+  return v && yearsSince(v) < 18 ? { underage: true } : null;
+}
 
 @Component({
   selector: 'app-staff-form',
@@ -36,6 +72,7 @@ import { SelectOption } from '@/core/interface/select-option.interface';
     ToastModule,
     ButtonModule,
     InputTextModule,
+    CheckboxModule,
     InputNumberModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
@@ -52,23 +89,59 @@ export class StaffFormComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   editId: number | null = null;
 
-  readonly statusOptions: SelectOption[] = [
-    { label: this.translate.instant('app.label.active'), value: 'Active' },
-    { label: this.translate.instant('app.label.inactive'), value: 'Inactive' },
-  ];
 
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
-    // optional: generated (EMP-0001…) when left blank
-    employeeId: [''],
     phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
     email: ['', Validators.email],
     joiningDate: [new Date(), Validators.required],
-    status: ['Active', Validators.required],
+    gender: [null, Validators.required],
+    dateOfBirth: [null, adultValidator],
+    permanentAddress: buildAddressGroup(this.fb),
+    sameAsPermanent: [true],
+    communicationAddress: buildAddressGroup(this.fb),
+    pan: ['', Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)],
+    aadhaar: ['', Validators.pattern(/^[2-9]\d{11}$/)],
   });
+
+  readonly stateOptions: SelectOption[] = INDIA_STATES.map((st) => ({
+    label: st,
+    value: st,
+  }));
+
+  readonly genderOptions: SelectOption[] = [
+    { label: this.translate.instant('app.label.male'), value: 'Male' },
+    { label: this.translate.instant('app.label.female'), value: 'Female' },
+    { label: this.translate.instant('app.label.other'), value: 'Other' },
+  ];
+
+  /** Age in whole years from the Date of Birth field (null when empty). */
+  get age(): number | null {
+    const dob = this.form.get('dateOfBirth')?.value as Date | null;
+    return dob ? yearsSince(dob) : null;
+  }
+
+  /** Upper-case PAN and strip spaces from Aadhaar as the user types. */
+  normalise(field: 'pan' | 'aadhaar'): void {
+    const c = this.form.get(field);
+    const v = (c?.value as string) ?? '';
+    const next = field === 'pan' ? v.toUpperCase().trim() : v.replace(/\s+/g, '');
+    if (next !== v) c?.setValue(next);
+  }
+
+  /** Communication address is skipped (and not validated) while it mirrors the permanent one. */
+  private syncCommunicationAddress(same: boolean): void {
+    const group = this.form.get('communicationAddress');
+    if (same) {
+      group?.disable({ emitEvent: false });
+    } else {
+      group?.enable({ emitEvent: false });
+    }
+  }
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -78,12 +151,22 @@ export class StaffFormComponent implements OnInit {
       if (existing) {
         this.form.patchValue({
           ...existing,
+          sameAsPermanent: existing.sameAsPermanent ?? true,
           joiningDate: existing.joiningDate
             ? new Date(existing.joiningDate)
+            : null,
+          dateOfBirth: existing.dateOfBirth
+            ? new Date(existing.dateOfBirth)
             : null,
         });
       }
     }
+
+    this.syncCommunicationAddress(this.form.get('sameAsPermanent')?.value);
+    this.form
+      .get('sameAsPermanent')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((same: boolean) => this.syncCommunicationAddress(same));
   }
 
   get isEdit(): boolean {
@@ -115,30 +198,26 @@ export class StaffFormComponent implements OnInit {
     }
 
     const raw = this.form.getRawValue();
-    if (!raw.employeeId?.trim()) {
-      raw.employeeId = this.nextEmployeeId();
-    }
-
-    // Employee ID must be unique across staff records.
-    if (
-      this.service.isEmployeeIdTaken(raw.employeeId, this.editId ?? undefined)
-    ) {
-      this.form.get('employeeId')?.setErrors({ duplicate: true });
-      this.messageService.add({
-        severity: 'error',
-        summary: this.translate.instant('app.title.staff'),
-        detail: this.translate.instant('app.error.employee.id.duplicate'),
-      });
-      return;
-    }
+    const existing =
+      this.editId !== null ? this.service.getById(this.editId) : undefined;
 
     const payload: CreateStaffRequest = {
       name: raw.name,
-      employeeId: raw.employeeId,
+      // Employee ID is generated; status starts Active (editing keeps both)
+      employeeId: existing?.employeeId ?? this.nextEmployeeId(),
       phone: raw.phone,
       email: raw.email,
       joiningDate: this.toIso(raw.joiningDate),
-      status: raw.status,
+      status: existing?.status ?? 'Active',
+      gender: raw.gender,
+      dateOfBirth: raw.dateOfBirth ? this.toIso(raw.dateOfBirth) : undefined,
+      permanentAddress: raw.permanentAddress,
+      sameAsPermanent: raw.sameAsPermanent,
+      communicationAddress: raw.sameAsPermanent
+        ? raw.permanentAddress
+        : raw.communicationAddress,
+      pan: raw.pan || undefined,
+      aadhaar: raw.aadhaar || undefined,
     };
 
     if (this.isEdit && this.editId !== null) {

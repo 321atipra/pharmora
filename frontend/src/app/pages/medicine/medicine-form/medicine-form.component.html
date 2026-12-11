@@ -11,20 +11,28 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="card mb-3">
+  <div class="form-card">
     <div class="grid formgrid">
-      <!-- Identity -->
+      <div class="col-12">
+        <div class="form-section">
+          <span class="form-section__icon"><i class="pi pi-tag"></i></span>
+          {{ "app.label.basic.details" | translate }}
+        </div>
+      </div>
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="genericName">
           {{ "app.label.generic.name" | translate }}
         </label>
-        <input
-          pInputText
-          id="genericName"
-          formControlName="genericName"
-          class="w-full"
-          [placeholder]="'app.placeholder.generic.name' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-tag" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="genericName"
+            formControlName="genericName"
+            class="w-full"
+            [placeholder]="'app.placeholder.generic.name' | translate"
+          />
+        </div>
         @if (hasError("genericName")) {
           <small class="p-error">
             {{ "app.error.generic.name" | translate }}
@@ -36,13 +44,16 @@
         <label class="required-field" for="brandName">
           {{ "app.label.brand.name" | translate }}
         </label>
-        <input
-          pInputText
-          id="brandName"
-          formControlName="brandName"
-          class="w-full"
-          [placeholder]="'app.placeholder.brand.name' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-bookmark" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="brandName"
+            formControlName="brandName"
+            class="w-full"
+            [placeholder]="'app.placeholder.brand.name' | translate"
+          />
+        </div>
         @if (hasError("brandName")) {
           <small class="p-error">
             {{ "app.error.brand.name" | translate }}
@@ -54,13 +65,16 @@
         <label for="manufacturer">
           {{ "app.label.manufacturer" | translate }}
         </label>
-        <input
-          pInputText
-          id="manufacturer"
-          formControlName="manufacturer"
-          class="w-full"
-          [placeholder]="'app.placeholder.manufacturer' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-building" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="manufacturer"
+            formControlName="manufacturer"
+            class="w-full"
+            [placeholder]="'app.placeholder.manufacturer' | translate"
+          />
+        </div>
         @if (hasError("manufacturer")) {
           <small class="p-error">
             {{ "app.error.manufacturer" | translate }}
@@ -68,17 +82,25 @@
         }
       </div>
 
-      <!-- Classification -->
+      <div class="col-12">
+        <div class="form-section">
+          <span class="form-section__icon"><i class="pi pi-sitemap"></i></span>
+          {{ "app.label.classification" | translate }}
+        </div>
+      </div>
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="category">
           {{ "app.label.category" | translate }}
         </label>
-        <app-wrap-select
-          id="category"
-          formControlName="category"
-          [options]="categoryOptions"
-          [placeholder]="'app.placeholder.category' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-sitemap" aria-hidden="true"></i>
+          <app-wrap-select
+            id="category"
+            formControlName="category"
+            [options]="categoryOptions"
+            [placeholder]="'app.placeholder.category' | translate"
+          />
+        </div>
         @if (hasError("category")) {
           <small class="p-error">
             {{ "app.error.category" | translate }}
@@ -90,25 +112,31 @@
         <label for="subCategory">
           {{ "app.label.sub.category" | translate }}
         </label>
-        <input
-          pInputText
-          id="subCategory"
-          formControlName="subCategory"
-          class="w-full"
-          [placeholder]="'app.placeholder.sub.category' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-sitemap" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="subCategory"
+            formControlName="subCategory"
+            class="w-full"
+            [placeholder]="'app.placeholder.sub.category' | translate"
+          />
+        </div>
       </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="scheduleType">
           {{ "app.label.schedule.type" | translate }}
         </label>
-        <app-wrap-select
-          id="scheduleType"
-          formControlName="scheduleType"
-          [options]="scheduleOptions"
-          [placeholder]="'app.placeholder.schedule.type' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-shield" aria-hidden="true"></i>
+          <app-wrap-select
+            id="scheduleType"
+            formControlName="scheduleType"
+            [options]="scheduleOptions"
+            [placeholder]="'app.placeholder.schedule.type' | translate"
+          />
+        </div>
         @if (hasError("scheduleType")) {
           <small class="p-error">
             {{ "app.error.schedule.type" | translate }}
@@ -120,29 +148,40 @@
         <label for="prescriptionRequired">
           {{ "app.label.prescription.required" | translate }}
         </label>
-        <app-wrap-select
-          id="prescriptionRequired"
-          formControlName="prescriptionRequired"
-          [options]="prescriptionOptions"
-          [placeholder]="'app.placeholder.select' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-file-edit" aria-hidden="true"></i>
+          <app-wrap-select
+            id="prescriptionRequired"
+            formControlName="prescriptionRequired"
+            [options]="prescriptionOptions"
+            [placeholder]="'app.placeholder.select' | translate"
+          />
+        </div>
         <small class="hint-text">
           {{ "app.label.prescription.hint" | translate }}
         </small>
       </div>
 
-      <!-- Tax -->
+      <div class="col-12">
+        <div class="form-section">
+          <span class="form-section__icon"><i class="pi pi-percentage"></i></span>
+          {{ "app.label.tax.details" | translate }}
+        </div>
+      </div>
       <div class="col-12 md:col-4 field">
         <label for="hsnCode">
           {{ "app.label.hsn.code" | translate }}
         </label>
-        <input
-          pInputText
-          id="hsnCode"
-          formControlName="hsnCode"
-          class="w-full"
-          [placeholder]="'app.placeholder.hsn.code' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-hashtag" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="hsnCode"
+            formControlName="hsnCode"
+            class="w-full"
+            [placeholder]="'app.placeholder.hsn.code' | translate"
+          />
+        </div>
         @if (hasError("hsnCode", "required")) {
           <small class="p-error">
             {{ "app.error.hsn.code" | translate }}
@@ -158,12 +197,15 @@
         <label class="required-field" for="gstSlab">
           {{ "app.label.gst.slab" | translate }}
         </label>
-        <app-wrap-select
-          id="gstSlab"
-          formControlName="gstSlab"
-          [options]="gstOptions"
-          [placeholder]="'app.placeholder.gst.slab' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-percentage" aria-hidden="true"></i>
+          <app-wrap-select
+            id="gstSlab"
+            formControlName="gstSlab"
+            [options]="gstOptions"
+            [placeholder]="'app.placeholder.gst.slab' | translate"
+          />
+        </div>
         @if (hasError("gstSlab")) {
           <small class="p-error">
             {{ "app.error.gst.slab" | translate }}
@@ -171,17 +213,25 @@
         }
       </div>
 
-      <!-- Pack configuration -->
+      <div class="col-12">
+        <div class="form-section">
+          <span class="form-section__icon"><i class="pi pi-box"></i></span>
+          {{ "app.label.pack.configuration" | translate }}
+        </div>
+      </div>
       <div class="col-12 md:col-4 field">
         <label for="unitOfMeasure">
           {{ "app.label.unit.of.measure" | translate }}
         </label>
-        <app-wrap-select
-          id="unitOfMeasure"
-          formControlName="unitOfMeasure"
-          [options]="uomOptions"
-          [placeholder]="'app.placeholder.unit.of.measure' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-box" aria-hidden="true"></i>
+          <app-wrap-select
+            id="unitOfMeasure"
+            formControlName="unitOfMeasure"
+            [options]="uomOptions"
+            [placeholder]="'app.placeholder.unit.of.measure' | translate"
+          />
+        </div>
         @if (hasError("unitOfMeasure")) {
           <small class="p-error">
             {{ "app.error.unit.of.measure" | translate }}
@@ -193,12 +243,15 @@
         <label class="required-field" for="packType">
           {{ "app.label.pack.type" | translate }}
         </label>
-        <app-wrap-select
-          id="packType"
-          formControlName="packType"
-          [options]="packOptions"
-          [placeholder]="'app.placeholder.pack.type' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-box" aria-hidden="true"></i>
+          <app-wrap-select
+            id="packType"
+            formControlName="packType"
+            [options]="packOptions"
+            [placeholder]="'app.placeholder.pack.type' | translate"
+          />
+        </div>
         @if (hasError("packType")) {
           <small class="p-error">
             {{ "app.error.pack.type" | translate }}
@@ -210,13 +263,16 @@
         <label for="baseUnitConversionFactor">
           {{ "app.label.conversion.factor" | translate }}
         </label>
-        <p-inputNumber
-          inputId="baseUnitConversionFactor"
-          formControlName="baseUnitConversionFactor"
-          class="w-full"
-          [min]="1"
-          [showButtons]="true"
-        />
+        <div class="field-icon">
+          <i class="pi pi-sort-alt" aria-hidden="true"></i>
+          <p-inputNumber
+            inputId="baseUnitConversionFactor"
+            formControlName="baseUnitConversionFactor"
+            class="w-full"
+            [min]="1"
+            [showButtons]="true"
+          />
+        </div>
         @if (hasError("baseUnitConversionFactor", "required")) {
           <small class="p-error">
             {{ "app.error.conversion.factor" | translate }}
@@ -228,17 +284,25 @@
         }
       </div>
 
-      <!-- Stock control -->
+      <div class="col-12">
+        <div class="form-section">
+          <span class="form-section__icon"><i class="pi pi-chart-bar"></i></span>
+          {{ "app.label.stock.control" | translate }}
+        </div>
+      </div>
       <div class="col-12 md:col-4 field">
         <label for="reorderLevel">
           {{ "app.label.reorder.level" | translate }}
         </label>
-        <p-inputNumber
-          inputId="reorderLevel"
-          formControlName="reorderLevel"
-          class="w-full"
-          [min]="0"
-        />
+        <div class="field-icon">
+          <i class="pi pi-refresh" aria-hidden="true"></i>
+          <p-inputNumber
+            inputId="reorderLevel"
+            formControlName="reorderLevel"
+            class="w-full"
+            [min]="0"
+          />
+        </div>
         @if (hasError("reorderLevel")) {
           <small class="p-error">
             {{ "app.error.reorder.level" | translate }}
@@ -250,26 +314,32 @@
         <label for="rackLocation">
           {{ "app.label.rack.location" | translate }}
         </label>
-        <input
-          pInputText
-          id="rackLocation"
-          formControlName="rackLocation"
-          class="w-full"
-          [placeholder]="'app.placeholder.rack.location' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="rackLocation"
+            formControlName="rackLocation"
+            class="w-full"
+            [placeholder]="'app.placeholder.rack.location' | translate"
+          />
+        </div>
       </div>
 
       <div class="col-12 md:col-4 field">
         <label for="barcode">
           {{ "app.label.barcode" | translate }}
         </label>
-        <input
-          pInputText
-          id="barcode"
-          formControlName="barcode"
-          class="w-full"
-          [placeholder]="'app.placeholder.barcode' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-barcode" aria-hidden="true"></i>
+          <input
+            pInputText
+            id="barcode"
+            formControlName="barcode"
+            class="w-full"
+            [placeholder]="'app.placeholder.barcode' | translate"
+          />
+        </div>
         @if (hasError("barcode", "required")) {
           <small class="p-error">
             {{ "app.error.barcode" | translate }}
@@ -285,14 +355,17 @@
         <label class="required-field" for="mrp">
           {{ "app.label.mrp" | translate }}
         </label>
-        <p-inputNumber
-          inputId="mrp"
-          formControlName="mrp"
-          class="w-full"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-        />
+        <div class="field-icon">
+          <i class="pi pi-indian-rupee" aria-hidden="true"></i>
+          <p-inputNumber
+            inputId="mrp"
+            formControlName="mrp"
+            class="w-full"
+            mode="currency"
+            currency="INR"
+            locale="en-IN"
+          />
+        </div>
         @if (hasError("mrp")) {
           <small class="p-error">
             {{ "app.error.mrp" | translate }}
@@ -304,12 +377,15 @@
         <label for="status">
           {{ "app.label.status" | translate }}
         </label>
-        <app-wrap-select
-          id="status"
-          formControlName="status"
-          [options]="statusOptions"
-          [placeholder]="'app.placeholder.status' | translate"
-        />
+        <div class="field-icon">
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
+          <app-wrap-select
+            id="status"
+            formControlName="status"
+            [options]="statusOptions"
+            [placeholder]="'app.placeholder.status' | translate"
+          />
+        </div>
         @if (hasError("status")) {
           <small class="p-error">
             {{ "app.error.status" | translate }}
@@ -317,21 +393,21 @@
         }
       </div>
     </div>
+    <div class="form-card__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()"
+      />
+      <p-button
+        type="submit"
+        [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
+        icon="pi pi-save"
+      />
+    </div>
   </div>
 
-  <div class="flex justify-content-end gap-2">
-    <p-button
-      type="button"
-      [label]="'app.label.cancel' | translate"
-      icon="pi pi-times"
-      severity="secondary"
-      [outlined]="true"
-      (onClick)="cancel()"
-    />
-    <p-button
-      type="submit"
-      [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
-      icon="pi pi-check"
-    />
-  </div>
 </form>

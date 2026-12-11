@@ -723,7 +723,27 @@
       "reject": "अस्वीकार करें",
       "adjustment.rejected": "स्टॉक समायोजन अस्वीकार किया गया।",
       "my.profile": "मेरी प्रोफ़ाइल",
-      "user.code": "उपयोगकर्ता आईडी"
+      "user.code": "उपयोगकर्ता आईडी",
+      "male": "पुरुष",
+      "female": "महिला",
+      "other": "अन्य",
+      "identity.documents": "पहचान दस्तावेज़",
+      "years": "वर्ष",
+      "house.street": "मकान नं. / गली",
+      "area.locality": "क्षेत्र / मोहल्ला",
+      "landmark": "लैंडमार्क",
+      "pincode": "पिन कोड",
+      "basic.details": "मूल विवरण",
+      "classification": "वर्गीकरण",
+      "tax.details": "कर विवरण",
+      "pack.configuration": "पैक विन्यास",
+      "stock.control": "स्टॉक नियंत्रण",
+      "commercial.terms": "व्यावसायिक शर्तें",
+      "other.settings": "अन्य सेटिंग्स",
+      "store.details": "स्टोर विवरण",
+      "defaults": "डिफ़ॉल्ट",
+      "category.details": "श्रेणी विवरण",
+      "report.details": "रिपोर्ट विवरण"
     }
   }
 }

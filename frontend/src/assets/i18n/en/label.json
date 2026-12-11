@@ -751,7 +751,27 @@
       "reject": "Reject",
       "adjustment.rejected": "Stock adjustment rejected.",
       "my.profile": "My Profile",
-      "user.code": "User ID"
+      "user.code": "User ID",
+      "male": "Male",
+      "female": "Female",
+      "other": "Other",
+      "identity.documents": "Identity Documents",
+      "years": "years",
+      "house.street": "House No. / Street",
+      "area.locality": "Area / Locality",
+      "landmark": "Landmark",
+      "pincode": "PIN Code",
+      "basic.details": "Basic Details",
+      "classification": "Classification",
+      "tax.details": "Tax Details",
+      "pack.configuration": "Pack Configuration",
+      "stock.control": "Stock Control",
+      "commercial.terms": "Commercial Terms",
+      "other.settings": "Other Settings",
+      "store.details": "Store Details",
+      "defaults": "Defaults",
+      "category.details": "Category Details",
+      "report.details": "Report Details"
     }
   }
 }

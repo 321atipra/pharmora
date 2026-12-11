@@ -207,7 +207,15 @@
       "mobile.number": "Mobile number is required.",
       "mobile.number.validation": "Mobile number must be 10 digits.",
       "remarks": "Remarks are required.",
-      "reject.confirm": "Are you sure you want to reject this record?"
+      "reject.confirm": "Are you sure you want to reject this record?",
+      "pan.invalid": "Enter a valid PAN (e.g. ABCDE1234F).",
+      "aadhaar.invalid": "Enter a valid 12-digit Aadhaar number.",
+      "address": "Address is required.",
+      "dob.invalid": "Staff must be at least 18 years old.",
+      "house.street": "House No. / Street is required.",
+      "state": "State is required.",
+      "pincode": "PIN code is required.",
+      "pincode.invalid": "Enter a valid 6-digit PIN code."
     }
   }
 }

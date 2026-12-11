@@ -751,7 +751,27 @@
       "reject": "ପ୍ରତ୍ୟାଖ୍ୟାନ",
       "adjustment.rejected": "ଷ୍ଟକ ସମାୟୋଜନ ପ୍ରତ୍ୟାଖ୍ୟାନ ହେଲା।",
       "my.profile": "ମୋ ପ୍ରୋଫାଇଲ୍",
-      "user.code": "ଉପଯୋଗକର୍ତ୍ତା ଆଇଡି"
+      "user.code": "ଉପଯୋଗକର୍ତ୍ତା ଆଇଡି",
+      "male": "ପୁରୁଷ",
+      "female": "ମହିଳା",
+      "other": "ଅନ୍ୟ",
+      "identity.documents": "ପରିଚୟ ଦସ୍ତାବିଜ",
+      "years": "ବର୍ଷ",
+      "house.street": "ଘର ନଂ. / ରାସ୍ତା",
+      "area.locality": "ଅଞ୍ଚଳ / ପଡ଼ା",
+      "landmark": "ଚିହ୍ନଟ ସ୍ଥାନ",
+      "pincode": "ପିନ କୋଡ୍",
+      "basic.details": "ମୂଳ ବିବରଣୀ",
+      "classification": "ବର୍ଗୀକରଣ",
+      "tax.details": "କର ବିବରଣୀ",
+      "pack.configuration": "ପ୍ୟାକ୍ ବିନ୍ୟାସ",
+      "stock.control": "ଷ୍ଟକ୍ ନିୟନ୍ତ୍ରଣ",
+      "commercial.terms": "ବାଣିଜ୍ୟିକ ସର୍ତ୍ତାବଳୀ",
+      "other.settings": "ଅନ୍ୟ ସେଟିଂସ",
+      "store.details": "ଷ୍ଟୋର ବିବରଣୀ",
+      "defaults": "ଡିଫଲ୍ଟ",
+      "category.details": "ବର୍ଗ ବିବରଣୀ",
+      "report.details": "ରିପୋର୍ଟ ବିବରଣୀ"
     }
   }
 }
