@@ -9,7 +9,6 @@ import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
@@ -38,7 +37,6 @@ type StockLedgerRow = StockLedgerEntry & { dateDisplay: string };
   imports: [
     TranslatePipe,
     ToastModule,
-    ButtonModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,

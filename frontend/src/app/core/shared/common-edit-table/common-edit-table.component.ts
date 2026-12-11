@@ -8,16 +8,14 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DataViewModule } from 'primeng/dataview';
-import { DatePickerModule } from 'primeng/datepicker';
 import { FileUploadModule } from 'primeng/fileupload';
 import { InputTextModule } from 'primeng/inputtext';
 import { Table, TableModule } from 'primeng/table';
-import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { TableCellComponent } from '../table-cell/table-cell.component';
@@ -34,7 +32,6 @@ import { ActionConstant } from '@/core/constrains/action-constant';
     TableModule,
     NgClass,
     TagModule,
-    ReactiveFormsModule,
     TitleCasePipe,
     DatePipe,
     BadgeModule,
@@ -46,8 +43,6 @@ import { ActionConstant } from '@/core/constrains/action-constant';
     ButtonModule,
     InputTextModule,
     CheckboxModule,
-    TextareaModule,
-    DatePickerModule,
     TooltipModule,
     WrapSelectComponent,
     TableCellComponent,

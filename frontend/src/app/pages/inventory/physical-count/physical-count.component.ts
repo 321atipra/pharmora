@@ -16,7 +16,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
@@ -39,7 +38,6 @@ type PhysicalCountRow = PhysicalCountLine & { id: number };
     TranslatePipe,
     ToastModule,
     ButtonModule,
-    InputNumberModule,
     TagModule,
     DialogModule,
     BreadcrumbsComponent,

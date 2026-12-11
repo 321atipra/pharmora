@@ -26,7 +26,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { TagModule } from 'primeng/tag';
-import { PopoverModule } from 'primeng/popover';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
@@ -103,7 +102,6 @@ interface DaySummary {
     InputNumberModule,
     TextareaModule,
     TagModule,
-    PopoverModule,
     IconFieldModule,
     InputIconModule,
     BreadcrumbsComponent,

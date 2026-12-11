@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
@@ -59,7 +58,6 @@ type MedicineRow = {
   imports: [
     TranslatePipe,
     ToastModule,
-    ButtonModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,

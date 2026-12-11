@@ -10,7 +10,6 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
@@ -38,7 +37,6 @@ import { LayoutService } from '@/layout/service/layout.service';
   imports: [
     TranslatePipe,
     ToastModule,
-    ButtonModule,
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,

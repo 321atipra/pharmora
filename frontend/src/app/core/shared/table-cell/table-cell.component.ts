@@ -18,7 +18,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TagModule } from 'primeng/tag';
@@ -31,7 +30,6 @@ import { CommentHistoryComponent } from '../comment-history/comment-history.comp
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    AvatarModule,
     TooltipModule,
     BadgeModule,
     CheckboxModule,

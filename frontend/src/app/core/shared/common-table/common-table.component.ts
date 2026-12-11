@@ -18,7 +18,6 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { MenuItem } from 'primeng/api';
-import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { ContextMenuModule } from 'primeng/contextmenu';
 import { DataViewModule } from 'primeng/dataview';
@@ -30,14 +29,12 @@ import {
   TableRowCollapseEvent,
   TableRowExpandEvent,
 } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { FileUploadModule } from 'primeng/fileupload';
 import { CheckboxChangeEvent, CheckboxModule } from 'primeng/checkbox';
 import { FormsModule } from '@angular/forms';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { getStatusColorClass } from '@/core/shared/utils/status-color.util';
-import { AvatarModule } from 'primeng/avatar';
 import { TableCellComponent } from '../table-cell/table-cell.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { RadioButtonModule } from 'primeng/radiobutton';
@@ -52,14 +49,11 @@ import { TranslatePipe } from '@ngx-translate/core';
     NgClass,
     NgTemplateOutlet,
     RadioButtonModule,
-    AvatarModule,
     PaginatorModule,
     TableCellComponent,
     ContextMenuModule,
     FormsModule,
     CheckboxModule,
-    TagModule,
-    BadgeModule,
     DataViewModule,
     MenuModule,
     ButtonModule,
