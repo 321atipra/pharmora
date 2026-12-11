@@ -252,7 +252,7 @@ export class AppSidebarComponent {
         styleClass: 'confirm-dialog danger',
         data: {
           header: this.translate.instant('app.label.confirmation'),
-          headerIcon: 'fa-solid fa-right-from-bracket',
+          image: 'assets/images/logout.svg',
           message: this.translate.instant('app.title.logout.confirm'),
           submitButton: this.translate.instant('app.label.yes.sign.out'),
           submitIcon: 'fa-solid fa-arrow-right-from-bracket',

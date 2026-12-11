@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
+  <!-- Logout illustration: palette danger colour only (#ef4444) -->
+  <circle cx="80" cy="62" r="56" fill="#ef4444" fill-opacity="0.10"/>
+  <ellipse cx="80" cy="120" rx="44" ry="5" fill="#ef4444" fill-opacity="0.15"/>
+
+  <!-- door frame -->
+  <rect x="46" y="18" width="52" height="96" rx="6" fill="#ef4444"/>
+  <rect x="51" y="23" width="42" height="91" rx="3" fill="#ffffff"/>
+  <rect x="51" y="23" width="42" height="91" rx="3" fill="#ef4444" fill-opacity="0.08"/>
+
+  <!-- open door leaf -->
+  <path d="M51 23 L80 31 L80 112 L51 114 Z" fill="#ef4444"/>
+  <path d="M51 23 L80 31 L80 112 L51 114 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <circle cx="74" cy="72" r="2.6" fill="#ffffff"/>
+
+  <!-- exit arrow badge -->
+  <circle cx="112" cy="72" r="21" fill="#ffffff"/>
+  <circle cx="112" cy="72" r="17.5" fill="#ef4444"/>
+  <path d="M103 72 h17 M114 65.5 l6.5 6.5 l-6.5 6.5" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- sparkles -->
+  <path d="M28 36 l2 5 l5 2 l-5 2 l-2 5 l-2-5 l-5-2 l5-2 Z" fill="#ef4444" fill-opacity="0.7"/>
+  <path d="M134 30 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5-3.5 l-3.5-1.5 l3.5-1.5 Z" fill="#ef4444"/>
+  <circle cx="34" cy="86" r="3" fill="#ef4444" fill-opacity="0.5"/>
+  <circle cx="138" cy="100" r="2.5" fill="#ef4444" fill-opacity="0.5"/>
+</svg>
