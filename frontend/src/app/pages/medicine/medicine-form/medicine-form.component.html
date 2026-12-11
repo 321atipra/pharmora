@@ -101,6 +101,49 @@
               </small>
             }
           </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="medicineType">
+              {{ "app.label.medicine.type" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-box" aria-hidden="true"></i>
+              <app-wrap-select
+                id="medicineType"
+                formControlName="medicineType"
+                [options]="typeOptions"
+                [placeholder]="'app.placeholder.medicine.type' | translate"
+              />
+            </div>
+            @if (hasError("medicineType")) {
+              <small class="p-error">
+                {{ "app.error.medicine.type" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="gst">
+              {{ "app.label.gst" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-percentage" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="gst"
+                class="w-full"
+                readonly
+                [value]="gstInfo ? gstInfo.rate + '%' : ''"
+                [placeholder]="'app.placeholder.gst.from.sub.category' | translate"
+              />
+            </div>
+            <small class="hint-text">
+              @if (gstInfo?.since) {
+                {{ "app.label.from" | translate }} {{ gstInfo?.since }} ·
+              }
+              {{ "app.label.gst.from.sub.category" | translate }}
+            </small>
+          </div>
         </div>
       </div>
     </div>

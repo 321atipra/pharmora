@@ -226,7 +226,10 @@
       "units.per.pack": "ପ୍ରତି ପ୍ୟାକ୍ ୟୁନିଟ୍ ଲେଖନ୍ତୁ (ଅନ୍ତତଃ 1)",
       "medicine.name": "ଔଷଧ ନାମ ଆବଶ୍ୟକ",
       "medicine.name.duplicate": "ଏହି ଔଷଧ ଏହି ଉପ-ବର୍ଗରେ ପୂର୍ବରୁ ଅଛି",
-      "sub.category": "ଉପ-ବର୍ଗ ଆବଶ୍ୟକ"
+      "sub.category": "ଉପ-ବର୍ଗ ଆବଶ୍ୟକ",
+      "effective.from": "ପ୍ରଭାବୀ ତାରିଖ ଆବଶ୍ୟକ",
+      "effective.from.before": "ବର୍ତ୍ତମାନ ହାରର ଆରମ୍ଭ ତାରିଖ ପରେ ହେବା ଆବଶ୍ୟକ",
+      "medicine.type": "ଔଷଧ ପ୍ରକାର ଆବଶ୍ୟକ"
     }
   }
 }

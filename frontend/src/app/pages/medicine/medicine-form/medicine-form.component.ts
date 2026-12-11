@@ -36,6 +36,7 @@ import {
   MedicinePackType,
   MedicinePrescriptionRequired,
   MedicineScheduleType,
+  MEDICINE_TYPES,
 } from '@/core/constrains/medicine.constant';
 
 /** The three fields this form edits. */
@@ -43,10 +44,11 @@ interface MedicineFormValue {
   category: string;
   subCategory: string;
   name: string;
+  medicineType: string;
 }
 
 /**
- * Add / Edit Medicine — Category → Sub-Category → Medicine Name.
+ * Add / Edit Medicine — Category → Sub-Category → Medicine Name → Type.
  * GST comes from the sub-category; schedule, pack, batch, expiry, MRP and
  * barcodes are captured later (at stock-in). Categories are stored by name.
  */
@@ -94,7 +96,15 @@ export class MedicineFormComponent implements OnInit {
     category: [null as string | null, Validators.required],
     subCategory: [{ value: null as string | null, disabled: true }, Validators.required],
     name: ['', [Validators.required, Validators.maxLength(120)]],
+    medicineType: [null as string | null, Validators.required],
   });
+
+  readonly typeOptions: SelectOption<string | number>[] = MEDICINE_TYPES.map(
+    (t) => ({ label: t, value: t }),
+  );
+
+  /** GST in force today for the chosen sub-category (read-only on this form). */
+  gstInfo: { rate: number; since: string } | null = null;
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -106,6 +116,7 @@ export class MedicineFormComponent implements OnInit {
           category: existing.category,
           subCategory: existing.subCategory || null,
           name: existing.brandName,
+          medicineType: existing.unitOfMeasure || null,
         });
         // keep an existing medicine's category visible even if it left the master
         if (!this.categoryOptions.some((o) => o.value === existing.category)) {
@@ -122,6 +133,12 @@ export class MedicineFormComponent implements OnInit {
       .get('category')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.loadSubCategories(true));
+
+    this.refreshGst();
+    this.form
+      .get('subCategory')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refreshGst());
   }
 
   private findCategory(): Category | undefined {
@@ -160,6 +177,25 @@ export class MedicineFormComponent implements OnInit {
     } else {
       sub?.disable({ emitEvent: false });
     }
+    this.cdr.markForCheck();
+  }
+
+  /** Show the sub-category's current GST and the date it started. */
+  private refreshGst(): void {
+    const sub = this.findSubCategory();
+    const rate = sub ? this.categoryService.gstOn(sub) : null;
+    this.gstInfo = rate
+      ? {
+          rate: rate.rate,
+          since: rate.effectiveFrom
+            ? new Date(`${rate.effectiveFrom}T00:00:00`).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })
+            : '',
+        }
+      : null;
     this.cdr.markForCheck();
   }
 
@@ -210,8 +246,9 @@ export class MedicineFormComponent implements OnInit {
     }
 
     const existing = this.editId !== null ? this.service.getById(this.editId) : undefined;
-    // GST lives on the sub-category
-    const gstSlab = (this.findSubCategory()?.defaultGstSlab ??
+    // GST lives on the sub-category — the rate in force today
+    const sub = this.findSubCategory();
+    const gstSlab = ((sub ? this.categoryService.gstOn(sub)?.rate : undefined) ??
       existing?.gstSlab ??
       0) as GstSlab;
     const fields = {
@@ -220,6 +257,7 @@ export class MedicineFormComponent implements OnInit {
       // one name for now; it is shown and searched as both brand and generic
       brandName: name,
       genericName: name,
+      unitOfMeasure: value.medicineType,
       gstSlab,
     };
 
@@ -233,7 +271,6 @@ export class MedicineFormComponent implements OnInit {
         scheduleType: MedicineScheduleType.OTC,
         prescriptionRequired: MedicinePrescriptionRequired.NO,
         hsnCode: '3004',
-        unitOfMeasure: '',
         packType: MedicinePackType.STRIP,
         baseUnitConversionFactor: 1,
         reorderLevel: 0,

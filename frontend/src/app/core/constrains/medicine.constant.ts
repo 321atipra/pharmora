@@ -30,3 +30,22 @@ export enum MedicineUnitOfMeasure {
   BOTTLE = 'Bottle',
   TUBE = 'Tube',
 }
+
+/** Medicine type (dosage form) choices — stored in Medicine.unitOfMeasure. */
+export const MEDICINE_TYPES: readonly string[] = [
+  'Tablet',
+  'Capsule',
+  'Syrup',
+  'Suspension',
+  'Injection',
+  'Drops',
+  'Cream',
+  'Ointment',
+  'Gel',
+  'Lotion',
+  'Powder',
+  'Sachet',
+  'Inhaler',
+  'Spray',
+  'Other',
+];

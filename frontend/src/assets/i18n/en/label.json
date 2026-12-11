@@ -790,7 +790,12 @@
       "units.per.pack.hint": "e.g. 10 tablets in a strip",
       "hsn.hint": "Medicines are usually 3004",
       "pack.tax": "Pack, Tax & Price",
-      "medicine.details": "Medicine Details"
+      "medicine.details": "Medicine Details",
+      "effective.from": "Effective From",
+      "gst.history": "GST history",
+      "from": "from",
+      "medicine.type": "Medicine Type",
+      "gst.from.sub.category": "set on the sub-category"
     }
   }
 }

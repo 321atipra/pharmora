@@ -762,7 +762,12 @@
       "units.per.pack.hint": "जैसे एक स्ट्रिप में 10 गोलियाँ",
       "hsn.hint": "दवाइयाँ प्रायः 3004 होती हैं",
       "pack.tax": "पैक, कर और मूल्य",
-      "medicine.details": "दवा विवरण"
+      "medicine.details": "दवा विवरण",
+      "effective.from": "प्रभावी तिथि",
+      "gst.history": "जीएसटी इतिहास",
+      "from": "से",
+      "medicine.type": "दवा का प्रकार",
+      "gst.from.sub.category": "उप-श्रेणी पर निर्धारित"
     }
   }
 }

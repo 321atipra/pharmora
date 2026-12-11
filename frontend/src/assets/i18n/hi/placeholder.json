@@ -258,7 +258,10 @@
       "select.category.first": "पहले श्रेणी चुनें",
       "gst": "जीएसटी चुनें",
       "dosage.form": "खुराक का रूप चुनें",
-      "medicine.name": "दवा का नाम दर्ज करें"
+      "medicine.name": "दवा का नाम दर्ज करें",
+      "effective.from": "तिथि चुनें",
+      "medicine.type": "प्रकार चुनें",
+      "gst.from.sub.category": "उप-श्रेणी चुनें"
     }
   }
 }

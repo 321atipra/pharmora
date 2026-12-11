@@ -260,7 +260,10 @@
       "select.category.first": "ପ୍ରଥମେ ବର୍ଗ ବାଛନ୍ତୁ",
       "gst": "ଜିଏସଟି ବାଛନ୍ତୁ",
       "dosage.form": "ଡୋଜ୍ ଫର୍ମ ବାଛନ୍ତୁ",
-      "medicine.name": "ଔଷଧ ନାମ ଲେଖନ୍ତୁ"
+      "medicine.name": "ଔଷଧ ନାମ ଲେଖନ୍ତୁ",
+      "effective.from": "ତାରିଖ ବାଛନ୍ତୁ",
+      "medicine.type": "ପ୍ରକାର ବାଛନ୍ତୁ",
+      "gst.from.sub.category": "ଉପ-ବର୍ଗ ବାଛନ୍ତୁ"
     }
   }
 }

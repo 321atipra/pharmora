@@ -790,7 +790,12 @@
       "units.per.pack.hint": "ଯେପରି ଗୋଟିଏ ଷ୍ଟ୍ରିପ୍‌ରେ 10 ଟାବଲେଟ୍",
       "hsn.hint": "ଔଷଧ ସାଧାରଣତଃ 3004",
       "pack.tax": "ପ୍ୟାକ୍, କର ଓ ମୂଲ୍ୟ",
-      "medicine.details": "ଔଷଧ ବିବରଣୀ"
+      "medicine.details": "ଔଷଧ ବିବରଣୀ",
+      "effective.from": "ପ୍ରଭାବୀ ତାରିଖ",
+      "gst.history": "ଜିଏସଟି ଇତିହାସ",
+      "from": "ଠାରୁ",
+      "medicine.type": "ଔଷଧ ପ୍ରକାର",
+      "gst.from.sub.category": "ଉପ-ବର୍ଗରେ ସ୍ଥିର"
     }
   }
 }

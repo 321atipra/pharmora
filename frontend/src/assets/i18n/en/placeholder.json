@@ -260,7 +260,10 @@
       "select.category.first": "Select a category first",
       "gst": "Select GST",
       "dosage.form": "Select dosage form",
-      "medicine.name": "Enter medicine name"
+      "medicine.name": "Enter medicine name",
+      "effective.from": "Select date",
+      "medicine.type": "Select type",
+      "gst.from.sub.category": "Select a sub-category"
     }
   }
 }
