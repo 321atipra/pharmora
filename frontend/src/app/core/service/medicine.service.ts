@@ -243,6 +243,26 @@ export class MedicineService {
     ]);
   }
 
+  /**
+   * Apply a category / sub-category change to every medicine under it
+   * (medicines store both by name and take GST from the sub-category).
+   * subCategory null = all medicines of the category.
+   */
+  cascadeCategory(
+    category: string,
+    subCategory: string | null,
+    changes: Partial<Pick<Medicine, 'category' | 'subCategory' | 'gstSlab'>>,
+  ): void {
+    this._items.update((items) =>
+      items.map((m) =>
+        m.category === category &&
+        (subCategory === null || m.subCategory === subCategory)
+          ? { ...m, ...changes }
+          : m,
+      ),
+    );
+  }
+
   update(id: number, payload: Partial<CreateMedicineRequest>): void {
     this._items.update((items) =>
       items.map((i) => (i.id === id ? { ...i, ...payload } : i)),

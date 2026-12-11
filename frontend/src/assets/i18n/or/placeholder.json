@@ -253,7 +253,14 @@
       "area.locality": "ଅଞ୍ଚଳ ବା ପଡ଼ା ଦିଅନ୍ତୁ",
       "landmark": "ନିକଟରେ…",
       "enter.city": "ସହର ଦିଅନ୍ତୁ",
-      "pincode": "6 ଅଙ୍କ ବିଶିଷ୍ଟ ପିନ କୋଡ୍"
+      "pincode": "6 ଅଙ୍କ ବିଶିଷ୍ଟ ପିନ କୋଡ୍",
+      "short.code": "ଯେପରି ANLG",
+      "hsn.example": "ଯେପରି 3004",
+      "category.description": "ଏହି ବର୍ଗ ବିଷୟରେ ଛୋଟ ଟିପ୍ପଣୀ",
+      "select.category.first": "ପ୍ରଥମେ ବର୍ଗ ବାଛନ୍ତୁ",
+      "gst": "ଜିଏସଟି ବାଛନ୍ତୁ",
+      "dosage.form": "ଡୋଜ୍ ଫର୍ମ ବାଛନ୍ତୁ",
+      "medicine.name": "ଔଷଧ ନାମ ଲେଖନ୍ତୁ"
     }
   }
 }

@@ -215,7 +215,18 @@
       "house.street": "House No. / Street is required.",
       "state": "State is required.",
       "pincode": "PIN code is required.",
-      "pincode.invalid": "Enter a valid 6-digit PIN code."
+      "pincode.invalid": "Enter a valid 6-digit PIN code.",
+      "parent.category": "Parent category is required",
+      "sub.category.name": "Sub-category name is required",
+      "sub.category.has.medicines": "This sub-category has medicines; deactivate it from the list instead",
+      "short.code.invalid": "Use 2–10 letters, digits or -",
+      "short.code.duplicate": "This code is already used",
+      "hsn.invalid": "HSN code must be 4–8 digits",
+      "dosage.form": "Dosage form is required",
+      "units.per.pack": "Enter units per pack (at least 1)",
+      "medicine.name": "Medicine name is required",
+      "medicine.name.duplicate": "This medicine already exists in this sub-category",
+      "sub.category": "Sub-category is required"
     }
   }
 }

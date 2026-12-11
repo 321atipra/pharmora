@@ -771,7 +771,26 @@
       "store.details": "ଷ୍ଟୋର ବିବରଣୀ",
       "defaults": "ଡିଫଲ୍ଟ",
       "category.details": "ବର୍ଗ ବିବରଣୀ",
-      "report.details": "ରିପୋର୍ଟ ବିବରଣୀ"
+      "report.details": "ରିପୋର୍ଟ ବିବରଣୀ",
+      "back": "ପଛକୁ",
+      "categories": "ବର୍ଗଗୁଡ଼ିକ",
+      "sub.categories": "ଉପ-ବର୍ଗଗୁଡ଼ିକ",
+      "medicines.mapped": "ମ୍ୟାପ୍ ହୋଇଥିବା ଔଷଧ",
+      "sub.category.details": "ଉପ-ବର୍ଗ ବିବରଣୀ",
+      "no.sub.categories": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଉପ-ବର୍ଗ ନାହିଁ",
+      "remove": "ହଟାନ୍ତୁ",
+      "short.code": "ସଂକ୍ଷିପ୍ତ କୋଡ୍",
+      "short.code.hint": "ଇଚ୍ଛାଧୀନ, 2–10 ଅକ୍ଷର/ଅଙ୍କ, ରିପୋର୍ଟରେ ବ୍ୟବହୃତ",
+      "default.gst.hint": "ଏହି ବର୍ଗର ନୂଆ ଔଷଧ ପାଇଁ ପରାମର୍ଶିତ",
+      "default.hsn": "ଡିଫଲ୍ଟ HSN କୋଡ୍",
+      "add": "ଯୋଡନ୍ତୁ",
+      "pack.pricing": "ପ୍ୟାକ୍ ଓ ମୂଲ୍ୟ",
+      "dosage.form": "ଡୋଜ୍ ଫର୍ମ",
+      "units.per.pack": "ପ୍ରତି ପ୍ୟାକ୍ ୟୁନିଟ୍",
+      "units.per.pack.hint": "ଯେପରି ଗୋଟିଏ ଷ୍ଟ୍ରିପ୍‌ରେ 10 ଟାବଲେଟ୍",
+      "hsn.hint": "ଔଷଧ ସାଧାରଣତଃ 3004",
+      "pack.tax": "ପ୍ୟାକ୍, କର ଓ ମୂଲ୍ୟ",
+      "medicine.details": "ଔଷଧ ବିବରଣୀ"
     }
   }
 }

@@ -18,9 +18,14 @@
     </div>
 </div>
 
-<!-- Desktop page heading (shown ≥ 992px): logo · title/subtitle · page actions.
-     No back arrow here: desktop forms have their own Cancel button. -->
+<!-- Desktop page heading (shown ≥ 992px): back · logo · title/subtitle · page actions. -->
 <div class="page-head">
+    @if (backButton) {
+    <button type="button" class="page-head-back" (click)="backToPrevious()"
+        [attr.aria-label]="'app.label.back' | translate">
+        <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    </button>
+    }
     @if (icon) {
     <span class="page-head-icon" aria-hidden="true"><i [class]="icon"></i></span>
     } @else {

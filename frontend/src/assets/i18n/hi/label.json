@@ -743,7 +743,26 @@
       "store.details": "स्टोर विवरण",
       "defaults": "डिफ़ॉल्ट",
       "category.details": "श्रेणी विवरण",
-      "report.details": "रिपोर्ट विवरण"
+      "report.details": "रिपोर्ट विवरण",
+      "back": "वापस",
+      "categories": "श्रेणियाँ",
+      "sub.categories": "उप-श्रेणियाँ",
+      "medicines.mapped": "मैप की गई दवाइयाँ",
+      "sub.category.details": "उप-श्रेणी विवरण",
+      "no.sub.categories": "अभी कोई उप-श्रेणी नहीं",
+      "remove": "हटाएँ",
+      "short.code": "संक्षिप्त कोड",
+      "short.code.hint": "वैकल्पिक, 2–10 अक्षर/अंक, रिपोर्ट में उपयोग",
+      "default.gst.hint": "इस श्रेणी की नई दवाइयों के लिए सुझाया गया",
+      "default.hsn": "डिफ़ॉल्ट HSN कोड",
+      "add": "जोड़ें",
+      "pack.pricing": "पैक और मूल्य",
+      "dosage.form": "खुराक का रूप",
+      "units.per.pack": "प्रति पैक इकाइयाँ",
+      "units.per.pack.hint": "जैसे एक स्ट्रिप में 10 गोलियाँ",
+      "hsn.hint": "दवाइयाँ प्रायः 3004 होती हैं",
+      "pack.tax": "पैक, कर और मूल्य",
+      "medicine.details": "दवा विवरण"
     }
   }
 }

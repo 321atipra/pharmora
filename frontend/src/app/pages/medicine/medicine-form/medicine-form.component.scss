@@ -11,3 +11,10 @@
   font-size: 0.72rem;
   color: var(--app-danger);
 }
+
+.inline-link {
+  color: var(--app-primary-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

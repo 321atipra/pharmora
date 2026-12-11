@@ -771,7 +771,26 @@
       "store.details": "Store Details",
       "defaults": "Defaults",
       "category.details": "Category Details",
-      "report.details": "Report Details"
+      "report.details": "Report Details",
+      "back": "Back",
+      "categories": "Categories",
+      "sub.categories": "Sub-Categories",
+      "medicines.mapped": "Medicines Mapped",
+      "sub.category.details": "Sub-Category Details",
+      "no.sub.categories": "No sub-categories yet",
+      "remove": "Remove",
+      "short.code": "Short Code",
+      "short.code.hint": "Optional, 2–10 letters/digits, used in reports",
+      "default.gst.hint": "Suggested for new medicines in this category",
+      "default.hsn": "Default HSN Code",
+      "add": "Add",
+      "pack.pricing": "Pack & Pricing",
+      "dosage.form": "Dosage Form",
+      "units.per.pack": "Units per Pack",
+      "units.per.pack.hint": "e.g. 10 tablets in a strip",
+      "hsn.hint": "Medicines are usually 3004",
+      "pack.tax": "Pack, Tax & Price",
+      "medicine.details": "Medicine Details"
     }
   }
 }

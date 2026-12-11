@@ -215,7 +215,18 @@
       "house.street": "ଘର ନଂ. / ରାସ୍ତା ଆବଶ୍ୟକ।",
       "state": "ରାଜ୍ୟ ଆବଶ୍ୟକ।",
       "pincode": "ପିନ କୋଡ୍ ଆବଶ୍ୟକ।",
-      "pincode.invalid": "ବୈଧ 6 ଅଙ୍କ ବିଶିଷ୍ଟ ପିନ କୋଡ୍ ଦିଅନ୍ତୁ।"
+      "pincode.invalid": "ବୈଧ 6 ଅଙ୍କ ବିଶିଷ୍ଟ ପିନ କୋଡ୍ ଦିଅନ୍ତୁ।",
+      "parent.category": "ମୂଳ ବର୍ଗ ଆବଶ୍ୟକ",
+      "sub.category.name": "ଉପ-ବର୍ଗ ନାମ ଆବଶ୍ୟକ",
+      "sub.category.has.medicines": "ଏହି ଉପ-ବର୍ଗରେ ଔଷଧ ଅଛି; ତାଲିକାରୁ ନିଷ୍କ୍ରିୟ କରନ୍ତୁ",
+      "short.code.invalid": "2–10 ଅକ୍ଷର, ଅଙ୍କ କିମ୍ବା - ବ୍ୟବହାର କରନ୍ତୁ",
+      "short.code.duplicate": "ଏହି କୋଡ୍ ପୂର୍ବରୁ ବ୍ୟବହୃତ",
+      "hsn.invalid": "HSN କୋଡ୍ 4–8 ଅଙ୍କ ହେବା ଆବଶ୍ୟକ",
+      "dosage.form": "ଡୋଜ୍ ଫର୍ମ ଆବଶ୍ୟକ",
+      "units.per.pack": "ପ୍ରତି ପ୍ୟାକ୍ ୟୁନିଟ୍ ଲେଖନ୍ତୁ (ଅନ୍ତତଃ 1)",
+      "medicine.name": "ଔଷଧ ନାମ ଆବଶ୍ୟକ",
+      "medicine.name.duplicate": "ଏହି ଔଷଧ ଏହି ଉପ-ବର୍ଗରେ ପୂର୍ବରୁ ଅଛି",
+      "sub.category": "ଉପ-ବର୍ଗ ଆବଶ୍ୟକ"
     }
   }
 }

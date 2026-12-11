@@ -1,10 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -20,8 +21,12 @@ import { Category } from '@/core/interface/category.interface';
 import { Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { FilterField } from '@/core/interface/common-filter-config';
+import { StatCard } from '@/core/interface/common-stat-config';
+import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+import { CommonTabViewComponent } from '@/core/shared/common-tab-view/common-tab-view.component';
 import {
   CommonTableConfig,
+  TabItem,
   TableAction,
 } from '@/core/interface/common-table-config';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
@@ -33,6 +38,10 @@ import { LayoutService } from '@/layout/service/layout.service';
 /** A category enriched with the display fields + row actions the table renders. */
 type CategoryRow = Category & {
   defaultGstDisplay: string;
+  /** Number of sub-categories under a top-level category. */
+  subCount: number;
+  /** Parent category name ('—' for a top-level category). */
+  parentName: string;
   actions: TableAction[];
 };
 
@@ -60,6 +69,8 @@ type MedicineRow = {
     CommonTableComponent,
     CommonFiltersComponent,
     CommonExportComponent,
+    CommonStatsComponent,
+    CommonTabViewComponent,
     NgClass,
   ],
   templateUrl: './category-manager.component.html',
@@ -112,20 +123,119 @@ export class CategoryManagerComponent {
     this.buildMedicineMap(),
   );
 
-  /** Parent (category) grid — each row expands to its medicines. */
+  /** Active tab: 0 = Categories, 1 = Sub-Categories (`?tab=sub` opens the second). */
+  readonly activeTab = signal(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('tab') === 'sub' ? 1 : 0,
+  );
+
+  /** Top-level categories (tab 0) — each expands to its sub-categories. */
+  readonly parentRows = computed(() =>
+    this.categoryRows().filter((c) => c.parentId === null),
+  );
+  /** Sub-categories (tab 1) — each expands to its medicines. */
+  readonly subRows = computed(() =>
+    this.categoryRows().filter((c) => c.parentId !== null),
+  );
+
+  readonly tabData = computed<Record<string, unknown>[]>(
+    () =>
+      (this.activeTab() === 1
+        ? this.subRows()
+        : this.parentRows()) as unknown as Record<string, unknown>[],
+  );
+  readonly tabTableConfig = computed<CommonTableConfig>(() =>
+    this.activeTab() === 1 ? this.SUB_TABLE_CONFIG : this.CATEGORY_TABLE_CONFIG,
+  );
+
+  readonly tabList = computed<TabItem[]>(() => [
+    {
+      value: 0,
+      theme: 'teal',
+      title: this.translate.instant('app.label.categories'),
+      icon: 'pi pi-folder',
+      background: 'primary',
+      color: 'text-primary',
+      notify: true,
+      notificationCount: this.parentRows().length,
+    },
+    {
+      value: 1,
+      theme: 'blue',
+      title: this.translate.instant('app.label.sub.categories'),
+      icon: 'pi pi-sitemap',
+      background: 'info',
+      color: 'text-teal-600',
+      notify: true,
+      notificationCount: this.subRows().length,
+    },
+  ]);
+
+  /** Categories grid — each row expands to the sub-categories under it. */
   readonly CATEGORY_TABLE_CONFIG: CommonTableConfig = {
     tableId: 'CATEGORIES',
     dataKey: 'id',
     hasAccordian: true,
     desktopColumns: {
       name: 'app.label.category.name',
-      defaultGstDisplay: 'app.label.default.gst',
+      subCount: 'app.label.sub.categories',
       medicineCount: 'app.label.medicine.count',
       status: 'app.label.status',
     },
     iconToHeader: { name: 'pi pi-folder' }, // folder glyph before the category name
     initialSortField: ['status'], // renders status as a coloured dot pill
   };
+
+  /** Sub-categories grid — each row expands to its medicines. */
+  readonly SUB_TABLE_CONFIG: CommonTableConfig = {
+    tableId: 'SUB_CATEGORIES',
+    dataKey: 'id',
+    hasAccordian: true,
+    desktopColumns: {
+      name: 'app.label.sub.category.name',
+      parentName: 'app.label.parent.category',
+      defaultGstDisplay: 'app.label.gst',
+      medicineCount: 'app.label.medicine.count',
+      status: 'app.label.status',
+    },
+    iconToHeader: { name: 'pi pi-folder-open' },
+    initialSortField: ['status'],
+  };
+
+  /** Sub-categories listed inside an expanded category (no paging, no expansion). */
+  readonly CHILD_TABLE_CONFIG: CommonTableConfig = {
+    tableId: 'CATEGORY_CHILDREN',
+    dataKey: 'id',
+    hasAccordian: false,
+    desktopColumns: {
+      name: 'app.label.sub.category.name',
+      defaultGstDisplay: 'app.label.gst',
+      medicineCount: 'app.label.medicine.count',
+      status: 'app.label.status',
+    },
+    iconToHeader: { name: 'pi pi-folder-open' },
+    initialSortField: ['status'],
+  };
+
+  private readonly EMPTY_CHILDREN: CategoryRow[] = [];
+
+  /** Sub-categories of a category (all of them, not only the filtered ones). */
+  private readonly childMap = computed(() => {
+    this.categoryRows(); // refresh with the list
+    const all = this.service.getAll();
+    const names = new Map(all.map((c) => [c.id, c.name]));
+    const map = new Map<number, CategoryRow[]>();
+    for (const c of all) {
+      if (c.parentId === null) continue;
+      const bucket = map.get(c.parentId) ?? [];
+      bucket.push(this.toRowData(c, names));
+      map.set(c.parentId, bucket);
+    }
+    return map;
+  });
+
+  childrenFor(row: { id: number }): CategoryRow[] {
+    return this.childMap().get(row.id) ?? this.EMPTY_CHILDREN;
+  }
 
   /** Child (medicine) sub-table shown inside a category's expansion panel. */
   readonly MEDICINE_SUB_CONFIG: CommonTableConfig = {
@@ -155,11 +265,49 @@ export class CategoryManagerComponent {
       .trim()
       .toLowerCase();
     const status = (this.filters['selectedStatus'] as string | null) ?? null;
-    return this.service
-      .getAll()
+    const all = this.service.getAll();
+    const byName = new Map(all.map((c) => [c.id, c.name]));
+    // each top-level category followed by its sub-categories
+    const ordered = all
+      .filter((c) => c.parentId === null)
+      .flatMap((p) => [p, ...all.filter((c) => c.parentId === p.id)]);
+    const orphans = all.filter((c) => !ordered.includes(c));
+    return [...ordered, ...orphans]
       .filter((c) => this.matches(c, name, status))
-      .map((c) => this.toRowData(c));
+      .map((c) => this.toRowData(c, byName));
   }
+
+  /** KPI cards — always over the full list, not the filtered view. */
+  readonly stats = computed<StatCard[]>(() => {
+    this.categoryRows(); // re-run after add/delete/refresh
+    const all = this.service.getAll();
+    return [
+      {
+        label: 'app.label.categories',
+        value: all.filter((c) => c.parentId === null).length,
+        icon: 'pi pi-folder',
+        variant: 'primary',
+      },
+      {
+        label: 'app.label.sub.categories',
+        value: all.filter((c) => c.parentId !== null).length,
+        icon: 'pi pi-sitemap',
+        variant: 'info',
+      },
+      {
+        label: 'app.label.medicines.mapped',
+        value: this.medicineService.getAll().filter((m) => !!m.category).length,
+        icon: 'pi pi-box',
+        variant: 'accent',
+      },
+      {
+        label: 'app.label.inactive',
+        value: all.filter((c) => c.status === 'Inactive').length,
+        icon: 'pi pi-ban',
+        variant: 'warning',
+      },
+    ];
+  });
 
   private buildMedicineMap(): Map<string, MedicineRow[]> {
     const map = new Map<string, MedicineRow[]>();
@@ -175,7 +323,7 @@ export class CategoryManagerComponent {
   }
 
   /** Enrich a category with the precomputed display strings + applicable row actions. */
-  private toRowData(c: Category): CategoryRow {
+  private toRowData(c: Category, names: Map<number, string>): CategoryRow {
     const actions: TableAction[] = [];
     if (c.parentId === null) {
       actions.push({
@@ -202,6 +350,8 @@ export class CategoryManagerComponent {
     );
     return {
       ...c,
+      subCount: c.parentId === null ? this.service.getAll().filter((x) => x.parentId === c.id).length : 0,
+      parentName: c.parentId === null ? '—' : (names.get(c.parentId) ?? '—'),
       defaultGstDisplay: this.gstLabel(c.defaultGstSlab),
       actions,
     };
@@ -250,16 +400,26 @@ export class CategoryManagerComponent {
     };
   }
 
-  handleAction(event: { action: string; row: CategoryRow }): void {
+  handleAction(event: {
+    action: string;
+    tab?: number | Partial<TabItem>;
+    row: unknown;
+  }): void {
+    if (event.action === ActionConstant.TAB_CHANGE) {
+      this.activeTab.set(typeof event.tab === 'number' ? event.tab : 0);
+      return;
+    }
+    const row = event.row as unknown as CategoryRow | null;
+    if (!row) return;
     switch (event.action) {
       case 'ADD_SUB':
-        this.addSubCategory(event.row);
+        this.addSubCategory(row);
         break;
       case ActionConstant.EDIT:
-        this.editCategory(event.row);
+        this.editCategory(row);
         break;
       case ActionConstant.DELETE:
-        this.confirmRemove(event.row);
+        this.confirmRemove(row);
         break;
     }
   }
@@ -312,9 +472,10 @@ export class CategoryManagerComponent {
     this.router.navigate(['/category/create']);
   }
 
+  /** Sub-categories are added on their category's form (a new empty row). */
   addSubCategory(row: Category): void {
-    this.router.navigate(['/category/create'], {
-      queryParams: { parentId: row.id },
+    this.router.navigate(['/category/edit', row.id], {
+      queryParams: { addSub: 1 },
     });
   }
 

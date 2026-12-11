@@ -2,7 +2,15 @@ import { Injectable, signal } from '@angular/core';
 import {
   Category,
   CreateCategoryRequest,
+  GstRate,
 } from '../interface/category.interface';
+
+/** Local date as yyyy-MM-dd. */
+export function toIsoDate(date: Date): string {
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${m}-${d}`;
+}
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
@@ -181,6 +189,25 @@ export class CategoryService {
     return this._items().filter((i) => i.parentId === parentId);
   }
 
+  /** All GST rates of a sub-category, oldest first (legacy data → one open entry). */
+  gstHistory(item: Category): GstRate[] {
+    if (item.gstHistory?.length) {
+      return [...item.gstHistory].sort((a, b) =>
+        a.effectiveFrom.localeCompare(b.effectiveFrom),
+      );
+    }
+    return item.defaultGstSlab === null
+      ? []
+      : [{ rate: item.defaultGstSlab, effectiveFrom: '' }];
+  }
+
+  /** The GST rate in force on a date: the latest entry that has started. */
+  gstOn(item: Category, date: Date = new Date()): GstRate | null {
+    const day = toIsoDate(date);
+    const started = this.gstHistory(item).filter((r) => r.effectiveFrom <= day);
+    return started.at(-1) ?? null;
+  }
+
   hasChildren(id: number): boolean {
     return this._items().some((i) => i.parentId === id);
   }
@@ -200,11 +227,10 @@ export class CategoryService {
     );
   }
 
-  create(payload: CreateCategoryRequest): void {
-    this._items.update((items) => [
-      ...items,
-      { ...payload, id: this.nextId++, medicineCount: 0 },
-    ]);
+  create(payload: CreateCategoryRequest): Category {
+    const created: Category = { ...payload, id: this.nextId++, medicineCount: 0 };
+    this._items.update((items) => [...items, created]);
+    return created;
   }
 
   update(id: number, payload: Partial<CreateCategoryRequest>): void {

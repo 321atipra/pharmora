@@ -253,7 +253,14 @@
       "area.locality": "Enter area or locality",
       "landmark": "Near…",
       "enter.city": "Enter city",
-      "pincode": "6-digit PIN code"
+      "pincode": "6-digit PIN code",
+      "short.code": "e.g. ANLG",
+      "hsn.example": "e.g. 3004",
+      "category.description": "Short note about this category",
+      "select.category.first": "Select a category first",
+      "gst": "Select GST",
+      "dosage.form": "Select dosage form",
+      "medicine.name": "Enter medicine name"
     }
   }
 }

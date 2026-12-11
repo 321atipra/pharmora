@@ -13,38 +13,22 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="form-card form-card--stack">
     <div class="grid formgrid">
+      <!-- Category -->
       <div class="col-12 form-split">
         <div class="grid formgrid">
           <div class="col-12">
             <div class="form-section">
-              <span class="form-section__icon"><i class="pi pi-sitemap"></i></span>
+              <span class="form-section__icon"><i class="pi pi-folder"></i></span>
               {{ "app.label.category.details" | translate }}
             </div>
           </div>
-          <div class="col-12 md:col-6 field">
-            <label for="parentId">
-              {{ "app.label.parent.category" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-sitemap" aria-hidden="true"></i>
-              <app-wrap-select
-                id="parentId"
-                formControlName="parentId"
-                [options]="parentOptions"
-                [placeholder]="'app.placeholder.parent.category' | translate"
-              />
-            </div>
-            <small class="hint-text">
-              {{ "app.label.parent.category.hint" | translate }}
-            </small>
-          </div>
 
-          <div class="col-12 md:col-6 field">
+          <div class="col-12 md:col-8 field">
             <label class="required-field" for="name">
               {{ "app.label.category.name" | translate }}
             </label>
             <div class="field-icon">
-              <i class="pi pi-user" aria-hidden="true"></i>
+              <i class="pi pi-tag" aria-hidden="true"></i>
               <input
                 pInputText
                 id="name"
@@ -65,42 +49,145 @@
           </div>
 
           <div class="col-12 md:col-4 field">
-            <label for="defaultGstSlab">
-              {{ "app.label.default.gst" | translate }}
+            <label for="code">
+              {{ "app.label.short.code" | translate }}
             </label>
             <div class="field-icon">
-              <i class="pi pi-percentage" aria-hidden="true"></i>
-              <app-wrap-select
-                id="defaultGstSlab"
-                formControlName="defaultGstSlab"
-                [options]="gstOptions"
-                [placeholder]="'app.placeholder.default.gst' | translate"
+              <i class="pi pi-hashtag" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="code"
+                formControlName="code"
+                class="w-full uppercase"
+                maxlength="10"
+                [placeholder]="'app.placeholder.short.code' | translate"
+              />
+            </div>
+            @if (hasError("code", "pattern")) {
+              <small class="p-error">
+                {{ "app.error.short.code.invalid" | translate }}
+              </small>
+            } @else if (hasError("code", "duplicate")) {
+              <small class="p-error">
+                {{ "app.error.short.code.duplicate" | translate }}
+              </small>
+            } @else {
+              <small class="hint-text">
+                {{ "app.label.short.code.hint" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 field">
+            <label for="description">
+              {{ "app.label.description" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-align-left" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="description"
+                formControlName="description"
+                class="w-full"
+                maxlength="250"
+                [placeholder]="'app.placeholder.category.description' | translate"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-categories: any number, saved with the category -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-sitemap"></i></span>
+              {{ "app.label.sub.categories" | translate }}
+              <span class="sub-count">{{ subCategories.length }}</span>
+              <p-button
+                type="button"
+                class="sub-add-btn"
+                icon="pi pi-plus"
+                size="small"
+                [label]="'app.label.add' | translate"
+                [attr.aria-label]="'app.label.new.sub.category' | translate"
+                (onClick)="addSubCategory()"
               />
             </div>
           </div>
 
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="status">
-              {{ "app.label.status" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-check-circle" aria-hidden="true"></i>
-              <app-wrap-select
-                id="status"
-                formControlName="status"
-                [options]="statusOptions"
-                [placeholder]="'app.placeholder.status' | translate"
-              />
-            </div>
-            @if (hasError("status")) {
-              <small class="p-error">
-                {{ "app.error.status" | translate }}
-              </small>
+          <div class="col-12" formArrayName="subCategories">
+            @for (row of subCategories.controls; track row; let i = $index) {
+              <div class="sub-row" [formGroupName]="i">
+                <span class="sub-row__index">{{ i + 1 }}</span>
+
+                <div class="sub-row__field sub-row__field--name">
+                  <label class="required-field" [for]="'sub-name-' + i">
+                    {{ "app.label.sub.category.name" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-folder-open" aria-hidden="true"></i>
+                    <input
+                      pInputText
+                      [id]="'sub-name-' + i"
+                      formControlName="name"
+                      class="w-full"
+                      [placeholder]="'app.placeholder.sub.category.name' | translate"
+                    />
+                  </div>
+                  @if (rowError(i, "name")) {
+                    <small class="p-error">
+                      {{ "app.error.sub.category.name" | translate }}
+                    </small>
+                  } @else if (rowError(i, "name", "duplicate")) {
+                    <small class="p-error">
+                      {{ "app.error.category.name.duplicate" | translate }}
+                    </small>
+                  }
+                </div>
+
+                <div class="sub-row__field">
+                  <label class="required-field" [for]="'sub-gst-' + i">
+                    {{ "app.label.gst" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-percentage" aria-hidden="true"></i>
+                    <app-wrap-select
+                      [id]="'sub-gst-' + i"
+                      formControlName="defaultGstSlab"
+                      [options]="gstOptions"
+                      [placeholder]="'app.placeholder.gst' | translate"
+                    />
+                  </div>
+                  @if (rowError(i, "defaultGstSlab")) {
+                    <small class="p-error">
+                      {{ "app.error.gst.slab" | translate }}
+                    </small>
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  class="sub-row__remove"
+                  [pTooltip]="'app.label.remove' | translate"
+                  tooltipPosition="top"
+                  [attr.aria-label]="'app.label.remove' | translate"
+                  (click)="removeSubCategory(i)"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            } @empty {
+              <div class="sub-empty">
+                {{ "app.label.no.sub.categories" | translate }}
+              </div>
             }
           </div>
         </div>
       </div>
     </div>
+
     <div class="form-card__actions">
       <p-button
         type="button"
@@ -117,5 +204,4 @@
       />
     </div>
   </div>
-
 </form>

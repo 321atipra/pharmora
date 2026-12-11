@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   inject,
-  OnDestroy,
   OnInit,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
 import {
   FormBuilder,
@@ -13,30 +15,41 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { MedicineService } from '@/core/service/medicine.service';
+import { CategoryService } from '@/core/service/category.service';
 import {
   CreateMedicineRequest,
-  ScheduleType,
+  GstSlab,
 } from '@/core/interface/medicine.interface';
+import { Category } from '@/core/interface/category.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import {
   MedicinePackType,
   MedicinePrescriptionRequired,
   MedicineScheduleType,
-  MedicineUnitOfMeasure,
 } from '@/core/constrains/medicine.constant';
 
+/** The three fields this form edits. */
+interface MedicineFormValue {
+  category: string;
+  subCategory: string;
+  name: string;
+}
+
+/**
+ * Add / Edit Medicine — Category → Sub-Category → Medicine Name.
+ * GST comes from the sub-category; schedule, pack, batch, expiry, MRP and
+ * barcodes are captured later (at stock-in). Categories are stored by name.
+ */
 @Component({
   selector: 'app-medicine-form',
   standalone: true,
@@ -47,95 +60,40 @@ import {
     ToastModule,
     ButtonModule,
     InputTextModule,
-    InputNumberModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
   ],
   templateUrl: './medicine-form.component.html',
   styleUrl: './medicine-form.component.scss',
 })
-export class MedicineFormComponent implements OnInit, OnDestroy {
+export class MedicineFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(MedicineService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
-  private readonly destroy$ = new Subject<void>();
 
   editId: number | null = null;
+  /** Errors show only after the first Save attempt. */
+  submitted = false;
 
-  private readonly scheduleLocked: ScheduleType[] = [
-    MedicineScheduleType.H,
-    MedicineScheduleType.H1,
-    MedicineScheduleType.X,
-  ];
-
-  readonly categoryOptions: SelectOption<string | number>[] = [
-    { label: 'Analgesics', value: 'Analgesics' },
-    { label: 'Antibiotics', value: 'Antibiotics' },
-    { label: 'Antacids', value: 'Antacids' },
-    { label: 'Antihistamines', value: 'Antihistamines' },
-    { label: 'Antidiabetics', value: 'Antidiabetics' },
-    { label: 'Vitamins', value: 'Vitamins' },
-    { label: 'Psychotropics', value: 'Psychotropics' },
-    { label: 'Electrolytes', value: 'Electrolytes' },
-  ];
-  readonly scheduleOptions: SelectOption<string | number>[] = [
-    { label: 'OTC', value: MedicineScheduleType.OTC },
-    { label: 'H', value: MedicineScheduleType.H },
-    { label: 'H1', value: MedicineScheduleType.H1 },
-    { label: 'X', value: MedicineScheduleType.X },
-  ];
-  readonly prescriptionOptions: SelectOption<string | number>[] = [
-    { label: 'Yes', value: MedicinePrescriptionRequired.YES },
-    { label: 'No', value: MedicinePrescriptionRequired.NO },
-  ];
-  readonly gstOptions: SelectOption<string | number>[] = [
-    { label: '0%', value: 0 },
-    { label: '5%', value: 5 },
-    { label: '12%', value: 12 },
-    { label: '18%', value: 18 },
-    { label: '28%', value: 28 },
-  ];
-  readonly uomOptions: SelectOption<string | number>[] = [
-    { label: 'Tablet', value: MedicineUnitOfMeasure.TABLET },
-    { label: 'Capsule', value: MedicineUnitOfMeasure.CAPSULE },
-    { label: 'Vial', value: MedicineUnitOfMeasure.VIAL },
-    { label: 'Sachet', value: MedicineUnitOfMeasure.SACHET },
-    { label: 'Bottle', value: MedicineUnitOfMeasure.BOTTLE },
-    { label: 'Tube', value: MedicineUnitOfMeasure.TUBE },
-  ];
-  readonly packOptions: SelectOption<string | number>[] = [
-    { label: 'Strip', value: MedicinePackType.STRIP },
-    { label: 'Box', value: MedicinePackType.BOX },
-    { label: 'Loose', value: MedicinePackType.LOOSE },
-  ];
-  readonly statusOptions: SelectOption<string | number>[] = [
-    { label: 'Active', value: StatusConstant.ACTIVE },
-    { label: 'Inactive', value: StatusConstant.INACTIVE },
-  ];
+  /** Active top-level categories from the Category master. */
+  categoryOptions: SelectOption<string | number>[] = this.categoryService
+    .getCategories()
+    .filter((c) => c.status === StatusConstant.ACTIVE)
+    .map((c) => ({ label: c.name, value: c.name }));
+  /** Active sub-categories of the chosen category. */
+  subCategoryOptions: SelectOption<string | number>[] = [];
 
   readonly form: FormGroup = this.fb.group({
-    genericName: ['', Validators.required],
-    brandName: ['', Validators.required],
-    manufacturer: [''],
-    category: [null, Validators.required],
-    subCategory: [''],
-    scheduleType: [null, Validators.required],
-    prescriptionRequired: [MedicinePrescriptionRequired.NO],
-    hsnCode: ['', Validators.pattern(/^\d{4,8}$/)],
-    gstSlab: [null, Validators.required],
-    unitOfMeasure: [null],
-    packType: [null, Validators.required],
-    baseUnitConversionFactor: [1, Validators.min(1)],
-    reorderLevel: [0, Validators.min(0)],
-    rackLocation: [''],
-    // optional: barcodes differ by pack, batch and manufacturer
-    barcode: [''],
-    mrp: [null, [Validators.required, Validators.min(0)]],
-    status: [StatusConstant.ACTIVE],
+    category: [null as string | null, Validators.required],
+    subCategory: [{ value: null as string | null, disabled: true }, Validators.required],
+    name: ['', [Validators.required, Validators.maxLength(120)]],
   });
 
   ngOnInit(): void {
@@ -144,49 +102,105 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
       this.editId = Number(idParam);
       const existing = this.service.getById(this.editId);
       if (existing) {
-        this.form.patchValue(existing);
+        this.form.patchValue({
+          category: existing.category,
+          subCategory: existing.subCategory || null,
+          name: existing.brandName,
+        });
+        // keep an existing medicine's category visible even if it left the master
+        if (!this.categoryOptions.some((o) => o.value === existing.category)) {
+          this.categoryOptions = [
+            ...this.categoryOptions,
+            { label: existing.category, value: existing.category },
+          ];
+        }
       }
     }
-
-    this.applyScheduleLock(this.form.get('scheduleType')?.value);
+    this.loadSubCategories(false);
 
     this.form
-      .get('scheduleType')
-      ?.valueChanges.pipe(takeUntil(this.destroy$))
-      .subscribe((value: ScheduleType) => this.applyScheduleLock(value));
+      .get('category')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadSubCategories(true));
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+  private findCategory(): Category | undefined {
+    const name = this.form.get('category')?.value as string | null;
+    return this.categoryService.getCategories().find((c) => c.name === name);
   }
 
-  /** BR-MED-03 — H/H1/X force Prescription Required = Yes and lock the field. */
-  private applyScheduleLock(schedule: ScheduleType | null): void {
-    const control = this.form.get('prescriptionRequired');
-    if (!control) return;
-    if (schedule && this.scheduleLocked.includes(schedule)) {
-      control.setValue(MedicinePrescriptionRequired.YES);
-      control.disable();
-    } else {
-      control.enable();
+  private findSubCategory(): Category | undefined {
+    const category = this.findCategory();
+    const name = this.form.get('subCategory')?.value as string | null;
+    return category
+      ? this.categoryService.getChildren(category.id).find((c) => c.name === name)
+      : undefined;
+  }
+
+  /** Fill the Sub-Category list for the chosen category (clearing it on a change). */
+  private loadSubCategories(userChange: boolean): void {
+    const sub = this.form.get('subCategory');
+    const category = this.findCategory();
+    const options = category
+      ? this.categoryService
+          .getChildren(category.id)
+          .filter((c) => c.status === StatusConstant.ACTIVE)
+          .map((c) => ({ label: c.name, value: c.name }))
+      : [];
+    const current = sub?.value as string | null;
+    if (!userChange && current && !options.some((o) => o.value === current)) {
+      options.push({ label: current, value: current });
     }
+    this.subCategoryOptions = options;
+    if (userChange) {
+      sub?.setValue(null);
+    }
+    if (this.form.get('category')?.value) {
+      sub?.enable({ emitEvent: false });
+    } else {
+      sub?.disable({ emitEvent: false });
+    }
+    this.cdr.markForCheck();
   }
 
   get isEdit(): boolean {
     return this.editId !== null;
   }
 
-  hasError(field: string, error: string = 'required'): boolean {
-    const control = this.form.get(field);
-    return (
-      !!control && control.hasError(error) && (control.dirty || control.touched)
-    );
+  /** A category with no sub-categories yet — the user must add one first. */
+  get noSubCategories(): boolean {
+    return !!this.form.get('category')?.value && this.subCategoryOptions.length === 0;
+  }
+
+  hasError(field: string, error = 'required'): boolean {
+    return this.submitted && !!this.form.get(field)?.hasError(error);
   }
 
   onSubmit(): void {
+    this.submitted = true;
+    const value = this.form.getRawValue() as MedicineFormValue;
+    const name = (value.name ?? '').trim();
+
+    // same medicine name twice in one sub-category is a duplicate
+    const nameControl = this.form.get('name');
+    if (
+      name &&
+      this.service
+        .getAll()
+        .some(
+          (m) =>
+            m.id !== this.editId &&
+            m.category === value.category &&
+            m.subCategory === value.subCategory &&
+            m.brandName.trim().toLowerCase() === name.toLowerCase(),
+        )
+    ) {
+      nameControl?.setErrors({ ...(nameControl.errors ?? {}), duplicate: true });
+    }
+
     this.form.markAllAsTouched();
     if (this.form.invalid) {
+      this.cdr.markForCheck();
       this.messageService.add({
         severity: 'error',
         summary: this.translate.instant('app.label.medicine'),
@@ -195,27 +209,41 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload = this.form.getRawValue() as CreateMedicineRequest;
+    const existing = this.editId !== null ? this.service.getById(this.editId) : undefined;
+    // GST lives on the sub-category
+    const gstSlab = (this.findSubCategory()?.defaultGstSlab ??
+      existing?.gstSlab ??
+      0) as GstSlab;
+    const fields = {
+      category: value.category,
+      subCategory: value.subCategory,
+      // one name for now; it is shown and searched as both brand and generic
+      brandName: name,
+      genericName: name,
+      gstSlab,
+    };
 
-    // BR-MED-04 — barcode must be unique across Active medicines.
-    if (
-      payload.status === StatusConstant.ACTIVE &&
-      !!payload.barcode &&
-      this.service.isBarcodeTaken(payload.barcode, this.editId ?? undefined)
-    ) {
-      this.form.get('barcode')?.setErrors({ duplicate: true });
-      this.messageService.add({
-        severity: 'error',
-        summary: this.translate.instant('app.label.medicine'),
-        detail: this.translate.instant('app.error.barcode.duplicate'),
-      });
-      return;
-    }
-
-    if (this.isEdit && this.editId !== null) {
-      this.service.update(this.editId, payload);
+    if (existing && this.editId !== null) {
+      this.service.update(this.editId, fields);
     } else {
-      this.service.create({ ...payload, inUse: false });
+      const payload: CreateMedicineRequest = {
+        ...fields,
+        // captured later (stock-in) — safe defaults until then
+        manufacturer: '',
+        scheduleType: MedicineScheduleType.OTC,
+        prescriptionRequired: MedicinePrescriptionRequired.NO,
+        hsnCode: '3004',
+        unitOfMeasure: '',
+        packType: MedicinePackType.STRIP,
+        baseUnitConversionFactor: 1,
+        reorderLevel: 0,
+        rackLocation: '',
+        barcode: '',
+        mrp: 0,
+        status: StatusConstant.ACTIVE,
+        inUse: false,
+      };
+      this.service.create(payload);
     }
 
     this.messageService.add({
@@ -225,8 +253,17 @@ export class MedicineFormComponent implements OnInit, OnDestroy {
         this.isEdit ? 'app.label.medicine.updated' : 'app.label.medicine.saved',
       ),
     });
-
     setTimeout(() => this.router.navigate(['/medicine']), 400);
+  }
+
+  /** Jump to the category's form to add its first sub-category. */
+  addSubCategory(): void {
+    const category = this.findCategory();
+    if (category) {
+      this.router.navigate(['/category/edit', category.id], {
+        queryParams: { addSub: 1 },
+      });
+    }
   }
 
   cancel(): void {

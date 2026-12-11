@@ -16,20 +16,62 @@
   <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
 </app-breadcrumbs>
 
+<app-common-stats [stats]="stats()" [soft]="true" />
+
 <div
+  class="category-tree-table"
   [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'"
 >
-  <app-common-table
-    [data]="categoryRows()"
-    [totalRecords]="categoryRows().length"
-    [config]="CATEGORY_TABLE_CONFIG"
-    [rowExpansionTemplate]="medicinesTpl"
+  <app-common-tab-view
+    [tabList]="tabList()"
+    [activeTabIndex]="activeTab()"
+    [data]="tabData()"
+    [totalRecords]="tabData().length"
+    [tableConfig]="tabTableConfig()"
+    [rowExpansionTemplate]="activeTab() === 1 ? medicinesTpl : childrenTpl"
     (actionClick)="handleAction($event)"
-  >
-  </app-common-table>
+  ></app-common-tab-view>
 </div>
 
-<!-- Expansion panel: the selected category's medicines -->
+<!-- Categories tab: an expanded category lists all of its sub-categories -->
+<ng-template #childrenTpl let-category>
+  <div class="medicines-panel">
+    <div class="medicines-panel__header">
+      <div class="medicines-panel__title">
+        <i class="pi pi-sitemap"></i>
+        <span>
+          {{ "app.label.sub.categories" | translate }} · {{ category.name }} ({{
+            childrenFor(category).length
+          }})
+        </span>
+      </div>
+      <a
+        class="medicines-panel__view-all"
+        href="javascript:void(0)"
+        (click)="addSubCategory(category)"
+      >
+        <i class="pi pi-plus"></i>
+        {{ "app.label.new.sub.category" | translate }}
+      </a>
+    </div>
+
+    @if (childrenFor(category).length) {
+      <app-common-table
+        [data]="childrenFor(category)"
+        [totalRecords]="childrenFor(category).length"
+        [config]="CHILD_TABLE_CONFIG"
+        (actionClick)="handleAction($event)"
+      >
+      </app-common-table>
+    } @else {
+      <div class="medicines-panel__empty">
+        {{ "app.label.no.sub.categories" | translate }}
+      </div>
+    }
+  </div>
+</ng-template>
+
+<!-- Sub-Categories tab: an expanded sub-category lists its medicines -->
 <ng-template #medicinesTpl let-category>
   <div class="medicines-panel">
     <div class="medicines-panel__header">

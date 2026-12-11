@@ -251,7 +251,14 @@
       "area.locality": "क्षेत्र या मोहल्ला दर्ज करें",
       "landmark": "पास…",
       "enter.city": "शहर दर्ज करें",
-      "pincode": "6 अंकों का पिन कोड"
+      "pincode": "6 अंकों का पिन कोड",
+      "short.code": "जैसे ANLG",
+      "hsn.example": "जैसे 3004",
+      "category.description": "इस श्रेणी के बारे में छोटा नोट",
+      "select.category.first": "पहले श्रेणी चुनें",
+      "gst": "जीएसटी चुनें",
+      "dosage.form": "खुराक का रूप चुनें",
+      "medicine.name": "दवा का नाम दर्ज करें"
     }
   }
 }
