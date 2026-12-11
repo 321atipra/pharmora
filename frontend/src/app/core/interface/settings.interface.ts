@@ -15,7 +15,6 @@ export interface StoreProfile {
   email: string;
   invoicePrefix: string;
   defaultGstSlab: number;
-  currency: string;
   lowStockAlert: number;
 }
 

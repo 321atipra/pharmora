@@ -86,8 +86,6 @@ export class SupplierFormComponent implements OnInit {
     email: ['', Validators.email],
     address: [''],
     paymentTerm: [null, Validators.required],
-    outstandingBalance: [{ value: 0, disabled: true }],
-    rating: [3, [Validators.required, Validators.min(1), Validators.max(5)]],
     status: [StatusConstant.ACTIVE, Validators.required],
   });
 
@@ -162,7 +160,6 @@ export class SupplierFormComponent implements OnInit {
     } else {
       this.service.create({
         ...payload,
-        outstandingBalance: 0,
         inUse: false,
       });
     }

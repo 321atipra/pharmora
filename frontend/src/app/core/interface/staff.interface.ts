@@ -6,11 +6,9 @@ export interface Staff {
   id: number;
   name: string;
   employeeId: string;
-  role: StaffRole;
   phone: string;
   email: string;
   joiningDate: string;
-  salary: number;
   status: StaffStatus;
   /** True when the staff member is referenced by other records — hard delete blocked. */
   inUse?: boolean;

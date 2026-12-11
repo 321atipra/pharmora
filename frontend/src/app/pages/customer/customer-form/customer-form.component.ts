@@ -117,8 +117,6 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
     gstin: ['', Validators.pattern(GSTIN_PATTERN)],
     customerType: [null, Validators.required],
     creditLimit: [{ value: 0, disabled: true }],
-    outstandingBalance: [{ value: 0, disabled: true }],
-    loyaltyPoints: [{ value: 0, disabled: true }],
     status: [StatusConstant.ACTIVE, Validators.required],
   });
 
@@ -213,8 +211,6 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
     } else {
       this.service.create({
         ...payload,
-        outstandingBalance: 0,
-        loyaltyPoints: 0,
         inUse: false,
       });
     }

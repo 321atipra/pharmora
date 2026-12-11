@@ -123,7 +123,6 @@ export class SupplierListComponent {
       drugLicenseNo: 'app.label.drug.license.no',
       contactPerson: 'app.label.contact.person',
       paymentTerm: 'app.label.payment.term',
-      rating: 'app.label.rating',
       outstandingBalance: 'app.label.outstanding.balance',
       status: 'app.label.status',
     },
@@ -139,7 +138,6 @@ export class SupplierListComponent {
       gstin: 'app.label.gstin',
       drugLicenseNo: 'app.label.drug.license.no',
       paymentTerm: 'app.label.payment.term',
-      rating: 'app.label.rating',
       outstandingBalance: 'app.label.outstanding.balance',
     },
     actions: [

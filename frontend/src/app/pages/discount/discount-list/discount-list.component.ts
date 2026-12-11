@@ -201,11 +201,9 @@ export class DiscountListComponent {
       targetRef: 'app.label.target',
       discountType: 'app.label.discount.type',
       discountValue: 'app.label.discount.value',
-      capAmount: 'app.label.cap.amount',
       minBillAmount: 'app.label.min.bill',
       validFromDisplay: 'app.label.valid.from',
       validToDisplay: 'app.label.valid.to',
-      requiresApproval: 'app.label.approval',
       status: 'app.label.status',
     },
     avatarKey: 'ruleName',
@@ -218,14 +216,12 @@ export class DiscountListComponent {
       targetRef: 'app.label.target',
       discountType: 'app.label.discount.type',
       discountValue: 'app.label.discount.value',
-      capAmount: 'app.label.cap.amount',
       minBillAmount: 'app.label.min.bill',
       validFromDisplay: 'app.label.valid.from',
       validToDisplay: 'app.label.valid.to',
-      requiresApproval: 'app.label.approval',
     },
     tagColumns: ['status'],
-    formattedColumns: { currency: ['capAmount', 'minBillAmount'] },
+    formattedColumns: { currency: ['minBillAmount'] },
     actions: [
       {
         buttonId: ActionConstant.EDIT,
@@ -323,9 +319,6 @@ export class DiscountListComponent {
         .filter((r) => r.status === DiscountStatusEnum.EXPIRED).length,
   );
 
-  readonly approvalCount = computed(
-    () => this.service.getAll().filter((r) => r.requiresApproval).length,
-  );
 
   /** Summary KPI cards for the shared `app-common-stats` bar. */
   readonly stats = computed<StatCard[]>(() => [
@@ -346,12 +339,6 @@ export class DiscountListComponent {
       value: this.expiredCount(),
       icon: 'pi pi-times-circle',
       variant: 'danger',
-    },
-    {
-      label: 'app.label.approval.rules',
-      value: this.approvalCount(),
-      icon: 'pi pi-shield',
-      variant: 'accent',
     },
   ]);
 

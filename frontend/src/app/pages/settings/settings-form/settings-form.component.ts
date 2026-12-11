@@ -83,7 +83,6 @@ export class SettingsFormComponent implements OnInit {
     email: ['', Validators.email],
     invoicePrefix: ['', Validators.required],
     defaultGstSlab: [null, Validators.required],
-    currency: ['INR', Validators.required],
     lowStockAlert: [0, Validators.min(0)],
   });
 

@@ -79,11 +79,9 @@ export class StaffFormComponent implements OnInit {
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     employeeId: ['', Validators.required],
-    role: [null, Validators.required],
     phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
     email: ['', Validators.email],
     joiningDate: [new Date(), Validators.required],
-    salary: [0, [Validators.required, Validators.min(0)]],
     status: ['Active', Validators.required],
   });
 
@@ -149,11 +147,9 @@ export class StaffFormComponent implements OnInit {
     const payload: CreateStaffRequest = {
       name: raw.name,
       employeeId: raw.employeeId,
-      role: raw.role,
       phone: raw.phone,
       email: raw.email,
       joiningDate: this.toIso(raw.joiningDate),
-      salary: raw.salary ?? 0,
       status: raw.status,
     };
 

@@ -81,10 +81,8 @@ export class StaffListComponent {
     desktopColumns: {
       name: 'app.label.name',
       employeeId: 'app.label.employee.id',
-      role: 'app.label.role',
       phone: 'app.label.phone',
       joiningDateDisplay: 'app.label.date.of.joining',
-      salary: 'app.label.salary',
       status: 'app.label.status',
     },
     avatarKey: 'name',
@@ -94,10 +92,8 @@ export class StaffListComponent {
       { key: 'status', position: 'right' },
     ],
     mobileSubHeader: {
-      role: 'app.label.role',
       phone: 'app.label.phone',
       joiningDateDisplay: 'app.label.date.of.joining',
-      salary: 'app.label.salary',
     },
     tagColumns: ['role', 'status'],
     formattedColumns: { currency: ['salary'] },

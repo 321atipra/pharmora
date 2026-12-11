@@ -170,36 +170,7 @@
         }
       </div>
 
-      <div class="col-12 md:col-4 field">
-        <label for="outstandingBalance">
-          {{ "app.label.outstanding.balance" | translate }}
-        </label>
-        <p-inputNumber
-          inputId="outstandingBalance"
-          formControlName="outstandingBalance"
-          class="w-full"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-        />
-        <small class="hint-text">
-          {{ "app.label.computed.readonly" | translate }}
-        </small>
-      </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="rating">
-          {{ "app.label.rating" | translate }}
-        </label>
-        <div>
-          <p-rating formControlName="rating" [stars]="5" />
-        </div>
-        @if (hasError("rating")) {
-          <small class="p-error">
-            {{ "app.error.rating" | translate }}
-          </small>
-        }
-      </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="status">

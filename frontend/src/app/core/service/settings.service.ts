@@ -54,7 +54,6 @@ export class SettingsService {
     email: 'care@medicopharmacy.in',
     invoicePrefix: 'INV-',
     defaultGstSlab: 12,
-    currency: 'INR',
     lowStockAlert: 10,
   });
 

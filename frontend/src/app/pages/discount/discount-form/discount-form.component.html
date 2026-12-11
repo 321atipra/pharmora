@@ -140,23 +140,6 @@
         }
       </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="capAmount">
-          {{ "app.label.cap.amount" | translate }}
-        </label>
-        <p-inputNumber
-          inputId="capAmount"
-          formControlName="capAmount"
-          class="w-full"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          [min]="0"
-        />
-        <small class="hint-text">
-          {{ "app.label.cap.amount.hint" | translate }}
-        </small>
-      </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="minBillAmount">
@@ -210,100 +193,11 @@
         }
       </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="priority">
-          {{ "app.label.priority" | translate }}
-        </label>
-        <p-inputNumber
-          inputId="priority"
-          formControlName="priority"
-          class="w-full"
-          [min]="1"
-          [showButtons]="true"
-        />
-        <small class="hint-text">
-          {{ "app.label.priority.hint" | translate }}
-        </small>
-        @if (hasError("priority")) {
-          <small class="p-error">
-            {{ "app.error.priority" | translate }}
-          </small>
-        }
-      </div>
 
       <!-- Role caps & flags -->
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="cashierCapPct">
-          {{ "app.label.cashier.cap" | translate }}
-        </label>
-        <p-inputNumber
-          inputId="cashierCapPct"
-          formControlName="cashierCapPct"
-          class="w-full"
-          [min]="0"
-          [max]="100"
-          suffix="%"
-        />
-        @if (hasError("cashierCapPct", "required")) {
-          <small class="p-error">
-            {{ "app.error.cashier.cap" | translate }}
-          </small>
-        } @else if (hasError("cashierCapPct", "max")) {
-          <small class="p-error">
-            {{ "app.error.pct.range" | translate }}
-          </small>
-        }
-      </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="storeManagerCapPct">
-          {{ "app.label.manager.cap" | translate }}
-        </label>
-        <p-inputNumber
-          inputId="storeManagerCapPct"
-          formControlName="storeManagerCapPct"
-          class="w-full"
-          [min]="0"
-          [max]="100"
-          suffix="%"
-        />
-        @if (hasError("storeManagerCapPct", "required")) {
-          <small class="p-error">
-            {{ "app.error.manager.cap" | translate }}
-          </small>
-        } @else if (hasError("storeManagerCapPct", "max")) {
-          <small class="p-error">
-            {{ "app.error.pct.range" | translate }}
-          </small>
-        }
-      </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="requiresApproval">
-          {{ "app.label.requires.approval" | translate }}
-        </label>
-        <app-wrap-select
-          id="requiresApproval"
-          formControlName="requiresApproval"
-          [options]="yesNoOptions"
-          [placeholder]="'app.placeholder.select' | translate"
-        />
-      </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="combinable">
-          {{ "app.label.combinable" | translate }}
-        </label>
-        <app-wrap-select
-          id="combinable"
-          formControlName="combinable"
-          [options]="yesNoOptions"
-          [placeholder]="'app.placeholder.select' | translate"
-        />
-        <small class="hint-text">
-          {{ "app.label.combinable.hint" | translate }}
-        </small>
-      </div>
 
       <div class="col-12 md:col-4 field">
         <label class="required-field" for="dpcoControlled">

@@ -13,22 +13,12 @@ export interface DiscountRule {
   discountValue: number;
   /** BR-DISC-05 — maximum discount % ceiling applied to the line. */
   maxDiscountPct: number;
-  /** Hard cap on the rupee value of the discount (0 = no cap). */
-  capAmount: number;
   /** Minimum bill subtotal before the rule becomes eligible. */
   minBillAmount: number;
   validFrom: string;
   validTo: string;
-  /** BR-DISC-04 — per-role maximum discount % a user may apply without approval. */
-  cashierCapPct: number;
-  storeManagerCapPct: number;
-  /** BR-DISC-04 — override above the applying role cap needs Store Manager / Owner sign-off. */
-  requiresApproval: boolean;
-  /** BR-DISC-07 — may this rule stack with another combinable rule on the same line. */
-  combinable: boolean;
   /** BR-DISC-05 — target is a DPCO/NLEM price-controlled item; ceiling must be respected. */
   dpcoControlled: boolean;
-  priority: number;
   status: DiscountStatus;
   /** True when the rule has been applied to a bill — hard delete is blocked (BR-DISC-09). */
   inUse: boolean;

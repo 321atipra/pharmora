@@ -15,8 +15,6 @@ export interface Supplier {
   paymentTerm: PaymentTerm;
   /** Computed running payable in INR — read-only (BR-SUP-05 / REQ-SUP-05). */
   outstandingBalance: number;
-  /** 1-5 star vendor rating (BR-SUP-05). */
-  rating: number;
   status: SupplierStatus;
   /** True when linked PO/GRN/Return/Ledger rows exist — hard delete blocked (BR-SUP-03). */
   inUse: boolean;
