@@ -128,3 +128,22 @@
     }
   }
 }
+
+/* saved GST rates of a sub-category, each in force until the next one starts */
+.gst-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.35rem 0 0.6rem 2.75rem;
+  font-size: 0.75rem;
+  color: var(--app-text-sec);
+
+  &__chip {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--app-primary) 10%, #ffffff);
+    color: var(--app-primary-dark);
+    font-weight: 600;
+  }
+}

@@ -22,6 +22,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
+import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { CategoryService, toIsoDate } from '@/core/service/category.service';
 import { MedicineService } from '@/core/service/medicine.service';
@@ -69,6 +70,7 @@ function fromIsoDate(iso: string): Date | null {
     TooltipModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
+    WrapDatepickerComponent,
   ],
   templateUrl: './category-form.component.html',
   styleUrl: './category-form.component.scss',

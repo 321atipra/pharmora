@@ -167,6 +167,30 @@
                   }
                 </div>
 
+                <div class="sub-row__field">
+                  <label class="required-field" [for]="'sub-gst-from-' + i">
+                    {{ "app.label.effective.from" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-calendar" aria-hidden="true"></i>
+                    <app-wrap-datepicker
+                      [inputId]="'sub-gst-from-' + i"
+                      formControlName="gstFrom"
+                      yearRange="2017:2035"
+                      [placeholder]="'app.placeholder.effective.from' | translate"
+                    />
+                  </div>
+                  @if (rowError(i, "gstFrom")) {
+                    <small class="p-error">
+                      {{ "app.error.effective.from" | translate }}
+                    </small>
+                  } @else if (rowError(i, "gstFrom", "before")) {
+                    <small class="p-error">
+                      {{ "app.error.effective.from.before" | translate }}
+                    </small>
+                  }
+                </div>
+
                 <button
                   type="button"
                   class="sub-row__remove"
@@ -178,6 +202,18 @@
                   <i class="pi pi-trash" aria-hidden="true"></i>
                 </button>
               </div>
+              @if (gstHistoryFor(i).length > 1) {
+                <div class="gst-history">
+                  <i class="pi pi-history" aria-hidden="true"></i>
+                  {{ "app.label.gst.history" | translate }}:
+                  @for (rate of gstHistoryFor(i); track rate.effectiveFrom) {
+                    <span class="gst-history__chip">
+                      {{ rate.rate }}% · {{ "app.label.from" | translate }}
+                      {{ formatDate(rate.effectiveFrom) }}
+                    </span>
+                  }
+                </div>
+              }
             } @empty {
               <div class="sub-empty">
                 {{ "app.label.no.sub.categories" | translate }}
