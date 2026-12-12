@@ -851,7 +851,17 @@
       "purchase.rate": "खरीद दर",
       "purchase.rate.per.unit": "खरीद दर / यूनिट",
       "mrp.per.unit": "MRP / यूनिट",
-      "per.unit.note": "नोट — प्रति यूनिट:"
+      "per.unit.note": "नोट — प्रति यूनिट:",
+      "supplier.purchase.details": "आपूर्तिकर्ता और खरीद विवरण",
+      "batch.stock": "बैच और स्टॉक",
+      "barcode.gtin": "बारकोड / GTIN",
+      "purchase.date": "खरीद तिथि",
+      "invoice.no": "इनवॉइस नं.",
+      "per.unit": "(प्रति यूनिट)",
+      "add.stock": "स्टॉक जोड़ें",
+      "note.per.unit": "नोट: प्रति यूनिट –",
+      "pack.quantity": "पैक और मात्रा",
+      "rates": "दरें"
     }
   }
 }

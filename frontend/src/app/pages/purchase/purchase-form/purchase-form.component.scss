@@ -65,39 +65,111 @@
   }
 }
 
-/* Add line popup — same look as the Pack Size popup */
+/* Add Stock (Purchase) popup */
 ::ng-deep .item-dialog {
   width: min(76rem, calc(100vw - 2rem));
   border-radius: 14px;
   overflow: hidden;
 
   .p-dialog-header {
-    padding: 1.25rem 1.75rem;
-    border-top: 4px solid var(--app-primary-dark);
+    padding: 1.1rem 1.75rem;
+    border-bottom: 1px solid var(--app-border);
   }
 
   .p-dialog-content {
-    padding: 1.25rem 1.75rem 1.5rem;
+    padding: 0.5rem 1.75rem 1.5rem;
   }
 
   .item-dialog__head {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--app-text-dark);
+    gap: 0.8rem;
   }
 
   .item-dialog__icon {
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 9px;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: color-mix(in srgb, var(--app-primary) 16%, #ffffff);
+    background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
     color: var(--app-primary-dark);
+    font-size: 1.1rem;
+  }
+
+  .item-dialog__title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--app-text-dark);
+  }
+
+  .item-dialog__subtitle {
+    font-size: 0.85rem;
+    color: var(--app-text-sec);
+  }
+
+  /* each block: round icon + title, thin divider between blocks */
+  .pop-section {
+    padding: 0.9rem 0 0.25rem;
+
+    & + .pop-section {
+      border-top: 1px solid var(--app-border);
+    }
+  }
+
+  .pop-section__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--app-primary-dark);
+  }
+
+  .pop-section__icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
+    color: var(--app-primary-dark);
+    font-size: 0.9rem;
+  }
+
+  .unit-hint {
+    font-weight: 400;
+    color: var(--app-text-sec);
+  }
+
+  /* barcode input with the scan button inside, on the right */
+  .scan-field {
+    position: relative;
+
+    input {
+      padding-right: 2.4rem;
+    }
+  }
+
+  .scan-field__btn {
+    position: absolute;
+    top: 50%;
+    right: 0.4rem;
+    transform: translateY(-50%);
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--app-primary-dark);
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--app-primary) 12%, #ffffff);
+    }
   }
 
   .p-inputnumber,
@@ -112,27 +184,33 @@
     color: var(--app-danger);
   }
 
-  .item-preview {
+  .item-total {
+    margin-top: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--app-primary) 9%, #ffffff);
+  }
+
+  .item-total__amount {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.65rem 0.9rem;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--app-primary) 8%, #ffffff);
-    color: var(--app-text-sec);
-    font-size: 0.9rem;
+    font-size: 1.05rem;
+    color: var(--app-primary-dark);
 
     strong {
-      color: var(--app-primary-dark);
+      font-size: 1.3rem;
+      font-weight: 700;
     }
   }
 
-  .item-note {
+  .item-total__note {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
     font-size: 0.8rem;
-    color: var(--app-text-muted);
+    color: var(--app-text-sec);
 
     .pi {
       margin-top: 0.1rem;
@@ -142,12 +220,17 @@
     strong {
       color: var(--app-text);
     }
+
+    .sep {
+      margin: 0 0.35rem;
+      color: var(--app-border);
+    }
   }
 
   .item-dialog__actions {
     display: flex;
     justify-content: flex-end;
     gap: 0.75rem;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
 }

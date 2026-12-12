@@ -282,7 +282,8 @@
       "supplier.invoice.no": "As printed on invoice",
       "composition": "Select ingredients",
       "rate": "Enter rate",
-      "mrp": "Enter MRP"
+      "mrp": "Enter MRP",
+      "selling.price": "Enter selling price"
     }
   }
 }

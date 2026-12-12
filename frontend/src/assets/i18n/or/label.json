@@ -879,7 +879,17 @@
       "purchase.rate": "କ୍ରୟ ଦର",
       "purchase.rate.per.unit": "କ୍ରୟ ଦର / ୟୁନିଟ୍",
       "mrp.per.unit": "MRP / ୟୁନିଟ୍",
-      "per.unit.note": "ଟିପ୍ପଣୀ — ପ୍ରତି ୟୁନିଟ୍:"
+      "per.unit.note": "ଟିପ୍ପଣୀ — ପ୍ରତି ୟୁନିଟ୍:",
+      "supplier.purchase.details": "ଯୋଗାଣକାରୀ ଓ କ୍ରୟ ବିବରଣୀ",
+      "batch.stock": "ବ୍ୟାଚ୍ ଓ ଷ୍ଟକ୍",
+      "barcode.gtin": "ବାରକୋଡ୍ / GTIN",
+      "purchase.date": "କ୍ରୟ ତାରିଖ",
+      "invoice.no": "ଇନଭଏସ୍ ନଂ.",
+      "per.unit": "(ପ୍ରତି ୟୁନିଟ୍)",
+      "add.stock": "ଷ୍ଟକ୍ ଯୋଡନ୍ତୁ",
+      "note.per.unit": "ଟିପ୍ପଣୀ: ପ୍ରତି ୟୁନିଟ୍ –",
+      "pack.quantity": "ପ୍ୟାକ୍ ଓ ପରିମାଣ",
+      "rates": "ଦର"
     }
   }
 }

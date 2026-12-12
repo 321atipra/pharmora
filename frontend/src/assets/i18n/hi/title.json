@@ -202,7 +202,9 @@
       "edit.stock.in": "स्टॉक-इन संपादित करें",
       "new.stock.in": "नया स्टॉक-इन",
       "stock.in.subtitle": "आपूर्तिकर्ता इनवॉइस बैच-वार स्टॉक में प्राप्त करें",
-      "view.stock.in": "स्टॉक-इन"
+      "view.stock.in": "स्टॉक-इन",
+      "add.stock.purchase": "स्टॉक जोड़ें (खरीद)",
+      "add.stock.purchase.subtitle": "दवा खरीद विवरण जोड़ें और स्टॉक अपडेट करें।"
     }
   }
 }

@@ -879,7 +879,17 @@
       "purchase.rate": "Purchase Rate",
       "purchase.rate.per.unit": "Purchase Rate / Unit",
       "mrp.per.unit": "MRP / Unit",
-      "per.unit.note": "Note — per unit:"
+      "per.unit.note": "Note — per unit:",
+      "supplier.purchase.details": "Supplier & Purchase Details",
+      "batch.stock": "Batch & Stock",
+      "barcode.gtin": "Barcode / GTIN",
+      "purchase.date": "Purchase Date",
+      "invoice.no": "Invoice No.",
+      "per.unit": "(per unit)",
+      "add.stock": "Add Stock",
+      "note.per.unit": "Note: Per Unit –",
+      "pack.quantity": "Pack & Quantity",
+      "rates": "Rates"
     }
   }
 }

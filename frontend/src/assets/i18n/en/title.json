@@ -202,7 +202,9 @@
       "edit.stock.in": "Edit Stock-In",
       "new.stock.in": "New Stock-In",
       "stock.in.subtitle": "Receive supplier invoices batch-wise into stock",
-      "view.stock.in": "Stock-In"
+      "view.stock.in": "Stock-In",
+      "add.stock.purchase": "Add Stock (Purchase)",
+      "add.stock.purchase.subtitle": "Add medicine purchase details and update stock."
     }
   }
 }

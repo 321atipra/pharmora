@@ -202,7 +202,9 @@
       "edit.stock.in": "ଷ୍ଟକ୍-ଇନ୍ ସମ୍ପାଦନ",
       "new.stock.in": "ନୂଆ ଷ୍ଟକ୍-ଇନ୍",
       "stock.in.subtitle": "ଯୋଗାଣକାରୀ ଇନଭଏସ୍ ବ୍ୟାଚ୍-ଅନୁସାରେ ଷ୍ଟକ୍‌ରେ ଗ୍ରହଣ କରନ୍ତୁ",
-      "view.stock.in": "ଷ୍ଟକ୍-ଇନ୍"
+      "view.stock.in": "ଷ୍ଟକ୍-ଇନ୍",
+      "add.stock.purchase": "ଷ୍ଟକ୍ ଯୋଡନ୍ତୁ (କ୍ରୟ)",
+      "add.stock.purchase.subtitle": "ଔଷଧ କ୍ରୟ ବିବରଣୀ ଯୋଡି ଷ୍ଟକ୍ ଅପଡେଟ୍ କରନ୍ତୁ।"
     }
   }
 }

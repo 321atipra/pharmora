@@ -29,8 +29,14 @@ export interface POItem {
   rate: number;
   /** MRP per pack (selling ceiling). */
   mrp?: number;
+  /** Selling price per unit. */
+  sellingPrice?: number;
+  dosageForm?: string;
+  barcode?: string;
+  /** Supplier invoice number for this line. */
+  invoiceNo?: string;
   gstSlab: number;
-  /** Computed = qty * rate * (1 + gstSlab / 100). */
+  /** Computed = qty (packs) * rate * (1 + gstSlab / 100). */
   lineTotal: number;
 }
 
