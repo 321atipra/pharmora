@@ -151,9 +151,18 @@
         "menuId": ["MN500001"]
       },
       {
+        "subMenuId": "500006",
+        "subMenuName": "Stock-In",
+        "subMenuPosition": 2,
+        "icon": "pi pi-truck",
+        "mobileIcon": "home",
+        "routerLink": "/stock-in",
+        "menuId": ["MN500006"]
+      },
+      {
         "subMenuId": "500002",
         "subMenuName": "Batches",
-        "subMenuPosition": 2,
+        "subMenuPosition": 3,
         "icon": "pi pi-clone",
         "mobileIcon": "home",
         "routerLink": "/batch",
@@ -162,7 +171,7 @@
       {
         "subMenuId": "500003",
         "subMenuName": "Expiry",
-        "subMenuPosition": 3,
+        "subMenuPosition": 4,
         "icon": "pi pi-calendar-times",
         "mobileIcon": "home",
         "routerLink": "/expiry",
@@ -171,7 +180,7 @@
       {
         "subMenuId": "500004",
         "subMenuName": "Stock Adjustments",
-        "subMenuPosition": 4,
+        "subMenuPosition": 5,
         "icon": "pi pi-sliders-h",
         "mobileIcon": "home",
         "routerLink": "/inventory/adjustment",
@@ -180,7 +189,7 @@
       {
         "subMenuId": "500005",
         "subMenuName": "Physical Counts",
-        "subMenuPosition": 5,
+        "subMenuPosition": 6,
         "icon": "pi pi-list-check",
         "mobileIcon": "home",
         "routerLink": "/inventory/count",

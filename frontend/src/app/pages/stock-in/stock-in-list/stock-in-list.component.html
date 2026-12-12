@@ -1,0 +1,29 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.label.stock.in' | translate"
+  [subtitle]="'app.title.stock.in.subtitle' | translate"
+  icon="fa-solid fa-truck-ramp-box"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
+</app-breadcrumbs>
+
+<app-common-stats [stats]="stats()" />
+
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
+  <app-common-table
+    [data]="rows()"
+    [totalRecords]="rows().length"
+    [config]="TABLE_CONFIG"
+    [loading]="loading()"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>

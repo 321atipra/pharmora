@@ -23,8 +23,11 @@ export class PackUnitService {
     { id: 12, packType: 'Bottle', quantity: 30, baseUnit: 'Tablets' },
     { id: 13, packType: 'Box', quantity: 100, baseUnit: 'Tablets' },
     { id: 14, packType: 'Bottle', quantity: 30, baseUnit: 'Capsules' },
+    { id: 15, packType: 'Strip', quantity: 6, baseUnit: 'Tablets' },
+    { id: 16, packType: 'Strip', quantity: 20, baseUnit: 'Tablets' },
+    { id: 17, packType: 'Box', quantity: 4, baseUnit: 'Units' },
   ]);
-  private nextId = 15;
+  private nextId = 18;
 
   /** Read-only signal for lists. */
   readonly items = this._items.asReadonly();

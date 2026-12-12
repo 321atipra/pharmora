@@ -261,6 +261,12 @@ export class InventoryService {
       });
   }
 
+  /** Record a stock movement (e.g. a posted Stock-In) — entries are never edited. */
+  addMovement(entry: Omit<StockLedgerEntry, 'id' | 'balance'>): void {
+    const id = Math.max(0, ...this._rawLedger().map((e) => e.id)) + 1;
+    this._rawLedger.update((list) => [...list, { ...entry, id }]);
+  }
+
   // ── Valuation summary cards (SCR-INV-001) ───────────────
   /** BR-INV-05 — stock value at purchase cost across live batches. */
   totalStockValue(): number {

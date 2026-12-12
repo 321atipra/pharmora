@@ -24,7 +24,13 @@ import { BatchStatusEnum } from '@/core/constrains/batch.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 
 /** Batch row with precomputed display dates (dd-MMM-yyyy). */
-type BatchRow = Batch & { mfgDateDisplay: string; expiryDateDisplay: string };
+type BatchRow = Batch & {
+  mfgDateDisplay: string;
+  expiryDateDisplay: string;
+  packDisplay: string;
+  sellingPriceDisplay: number;
+  rackDisplay: string;
+};
 
 @Component({
   selector: 'app-batch-list',
@@ -59,17 +65,20 @@ export class BatchListComponent {
     hasAccordian: false,
     desktopColumns: {
       medicineName: 'app.label.medicine',
+      packDisplay: 'app.label.pack.size',
       batchNo: 'app.label.batch.no',
       mfgDateDisplay: 'app.label.mfg.date',
       expiryDateDisplay: 'app.label.expiry.date',
       mrp: 'app.label.mrp',
+      sellingPriceDisplay: 'app.label.selling.price',
       costPrice: 'app.label.cost.price',
       qtyOnHand: 'app.label.qty.on.hand',
+      rackDisplay: 'app.label.rack.shelf',
       supplierName: 'app.label.supplier',
       status: 'app.label.status',
     },
     tagColumns: ['status'],
-    formattedColumns: { currency: ['mrp', 'costPrice'] },
+    formattedColumns: { currency: ['mrp', 'sellingPriceDisplay', 'costPrice'] },
     avatarKey: 'batchNo',
     mobileHeader: [
       { key: 'batchNo', position: 'left' },
@@ -77,6 +86,7 @@ export class BatchListComponent {
       { key: 'status', position: 'right' },
     ],
     mobileSubHeader: {
+      packDisplay: 'app.label.pack.size',
       mfgDateDisplay: 'app.label.mfg.date',
       expiryDateDisplay: 'app.label.expiry.date',
       mrp: 'app.label.mrp',
@@ -148,6 +158,9 @@ export class BatchListComponent {
     return rows.map((b) => ({
       ...b,
       mfgDateDisplay: this.datePipe.transform(b.mfgDate, 'dd-MMM-yyyy') ?? '',
+      packDisplay: b.packLabel || '—',
+      sellingPriceDisplay: b.sellingPrice ?? b.mrp,
+      rackDisplay: b.rack || '—',
       expiryDateDisplay:
         this.datePipe.transform(b.expiryDate, 'dd-MMM-yyyy') ?? '',
     }));

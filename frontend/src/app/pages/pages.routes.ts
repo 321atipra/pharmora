@@ -27,6 +27,12 @@ export default [
       import('./category/category.routes').then((m) => m.default),
   },
   {
+    path: 'stock-in',
+    data: { breadcrumb: 'Stock-In' },
+    loadChildren: () =>
+      import('./stock-in/stock-in.routes').then((m) => m.default),
+  },
+  {
     path: 'pack-size',
     data: { breadcrumb: 'Pack Sizes' },
     loadChildren: () =>

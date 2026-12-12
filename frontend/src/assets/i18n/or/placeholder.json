@@ -268,7 +268,18 @@
       "base.unit": "ମୂଳ ୟୁନିଟ୍ ବାଛନ୍ତୁ",
       "pack.quantity": "ଯେପରି 10",
       "pack.sizes": "ପ୍ୟାକ୍ ଆକାର ବାଛନ୍ତୁ",
-      "select.type.first": "ପ୍ରଥମେ ଔଷଧ ପ୍ରକାର ବାଛନ୍ତୁ"
+      "select.type.first": "ପ୍ରଥମେ ଔଷଧ ପ୍ରକାର ବାଛନ୍ତୁ",
+      "auto.generated": "ସ୍ୱୟଂଚାଳିତ",
+      "auto": "ସ୍ୱୟଂ",
+      "generic.composition": "ଯେପରି ପାରାସିଟାମଲ୍",
+      "strength": "ଯେପରି 500 mg ବା 5 mg/5 ml",
+      "grn.or.invoice": "GRN ବା ଇନଭଏସ୍ ନଂ. ଖୋଜନ୍ତୁ",
+      "mobile": "10 ଅଙ୍କ ମୋବାଇଲ୍",
+      "payment.reference": "UPI / ଚେକ୍ / କାରବାର ସନ୍ଦର୍ଭ",
+      "payment.status": "ଦେୟ ସ୍ଥିତି ବାଛନ୍ତୁ",
+      "rack": "ଯେପରି A1-03",
+      "same.as.mrp": "MRP ସହ ସମାନ",
+      "supplier.invoice.no": "ଇନଭଏସ୍‌ରେ ଛପା ଅନୁଯାୟୀ"
     }
   }
 }

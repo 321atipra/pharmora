@@ -39,6 +39,7 @@ import { CustomerService } from '@/core/service/customer.service';
 import {
   CreateSalesInvoiceRequest,
   PaymentMode,
+  SaleBatch,
   SaleItem,
   SalesInvoice,
   SalesInvoiceStatus,
@@ -60,8 +61,16 @@ interface PosLineRow {
   medicineId: number;
   medicineName: string;
   genericName: string;
+  /** Batch Inventory id the packs are taken from. */
+  batchId?: number;
   batchNo: string;
   expiryDate: string;
+  /** Pack sold and the other pack sizes in stock (switchable in the cart). */
+  packUnitId?: number;
+  packLabel: string;
+  packOptions: { label: string; value: number }[];
+  /** Printed MRP of the batch; `mrp` below is the price charged (batch selling price). */
+  printedMrp: number;
   /** Available quantity on the FEFO batch — upper bound for the qty stepper. */
   stock: number;
   scheduleType: ScheduleType;
@@ -416,12 +425,67 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     this.addMedicineById(pick.id);
   }
 
-  private addMedicineById(medicineId: number): void {
+  /** Packs of this batch still free after what the cart already takes from it. */
+  private freeQty(batch: SaleBatch, exceptRowId?: number): number {
+    const inCart = this.lineRows()
+      .filter((r) => r.batchId === batch.batchId && r.id !== exceptRowId)
+      .reduce((sum, r) => sum + r.qty, 0);
+    return batch.availableQty - inCart;
+  }
+
+  /** BR-SAL-01 — earliest-expiry batch (optionally of one pack) with packs left. */
+  private nextBatch(medicineId: number, packUnitId?: number, exceptRowId?: number): SaleBatch | undefined {
+    return this.service
+      .getSellableBatches(medicineId, packUnitId)
+      .find((b) => this.freeQty(b, exceptRowId) > 0);
+  }
+
+  /** Pack sizes of a medicine that have sellable stock. */
+  private packOptionsOf(medicineId: number): { label: string; value: number }[] {
+    const seen = new Map<number, string>();
+    for (const b of this.service.getSellableBatches(medicineId)) {
+      if (b.packUnitId !== undefined && !seen.has(b.packUnitId)) {
+        seen.set(b.packUnitId, b.packLabel ?? '');
+      }
+    }
+    return [...seen].map(([value, label]) => ({ label, value }));
+  }
+
+  /** GST of the pack sold (pack configuration), else the medicine's rate. */
+  private gstFor(medicineId: number, packUnitId?: number): number {
+    const medicine = this.medicineService.getById(medicineId);
+    return medicine?.packs?.find((p) => p.packUnitId === packUnitId)?.gstSlab ?? medicine?.gstSlab ?? 0;
+  }
+
+  /** Point a cart row at a batch: price, pack, expiry, stock and GST follow it. */
+  private applyBatch(row: PosLineRow, batch: SaleBatch): void {
+    row.batchId = batch.batchId;
+    row.batchNo = batch.batchNo;
+    row.expiryDate = batch.expiryDate;
+    row.packUnitId = batch.packUnitId;
+    row.packLabel = batch.packLabel ?? '';
+    row.printedMrp = batch.mrp;
+    row.mrp = batch.sellingPrice;
+    row.stock = batch.availableQty;
+    row.gstSlab = this.gstFor(row.medicineId, batch.packUnitId);
+  }
+
+  /** Cart: switch a line to another pack size (earliest-expiry batch of that pack). */
+  changePack(row: PosLineRow, event: Event): void {
+    const packUnitId = Number((event.target as HTMLSelectElement).value);
+    const batch = this.nextBatch(row.medicineId, packUnitId, row.id);
+    if (!batch) return;
+    this.applyBatch(row, batch);
+    row.qty = Math.min(row.qty, this.freeQty(batch, row.id));
+    this.refreshRow(row);
+  }
+
+  private addMedicineById(medicineId: number, packUnitId?: number): void {
     const medicine = this.medicineService.getById(medicineId);
     if (!medicine) return;
 
-    // BR-SAL-01/02 — auto-select FEFO batch; block when none sellable.
-    const batch = this.service.getFefoBatch(medicine.id);
+    // BR-SAL-01/02 — auto-select FEFO batch with packs left; block when none sellable.
+    const batch = this.nextBatch(medicine.id, packUnitId);
     if (!batch) {
       this.messageService.add({
         severity: 'error',
@@ -445,16 +509,20 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       medicineId: medicine.id,
       medicineName: medicine.brandName,
       genericName: medicine.genericName,
-      batchNo: batch.batchNo,
-      expiryDate: batch.expiryDate,
-      stock: batch.availableQty,
+      batchNo: '',
+      expiryDate: '',
+      packLabel: '',
+      packOptions: this.packOptionsOf(medicine.id),
+      printedMrp: 0,
+      stock: 0,
       scheduleType: medicine.scheduleType as ScheduleType,
       qty: 1,
-      mrp: batch.mrp,
+      mrp: 0,
       discountPct: 0,
-      gstSlab: medicine.gstSlab,
+      gstSlab: 0,
       lineTotal: 0,
     };
+    this.applyBatch(row, batch);
     row.lineTotal = +this.service.lineTotal(row).toFixed(2);
     this.lineRows.set([...this.lineRows(), row]);
     this.recompute();
@@ -489,6 +557,11 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   // ── Cart table (live editing) ─────────────────────────
   incQty(row: PosLineRow): void {
     if (row.qty >= row.stock) {
+      // this batch is used up — continue from the next-expiring batch of the same pack
+      if (this.nextBatch(row.medicineId, row.packUnitId)) {
+        this.addMedicineById(row.medicineId, row.packUnitId);
+        return;
+      }
       this.messageService.add({
         severity: 'warn',
         summary: this.translate.instant('app.title.pos.billing'),
@@ -534,14 +607,22 @@ export class PosBillingComponent implements OnInit, OnDestroy {
 
   private itemToRow(item: SaleItem): PosLineRow {
     const medicine = this.medicineService.getById(item.medicineId);
-    const batch = this.service.getFefoBatch(item.medicineId);
+    const batches = this.service.getSellableBatches(item.medicineId);
+    const batch =
+      batches.find((b) => b.batchId === item.batchId) ??
+      batches.find((b) => b.batchNo === item.batchNo);
     return {
       id: this.nextLineId++,
       medicineId: item.medicineId,
       medicineName: item.medicineName,
       genericName: medicine?.genericName ?? '',
+      batchId: item.batchId ?? batch?.batchId,
       batchNo: item.batchNo,
       expiryDate: batch?.expiryDate ?? '',
+      packUnitId: item.packUnitId ?? batch?.packUnitId,
+      packLabel: item.packLabel ?? batch?.packLabel ?? '',
+      packOptions: this.packOptionsOf(item.medicineId),
+      printedMrp: batch?.mrp ?? item.mrp,
       stock: batch?.availableQty ?? 0,
       scheduleType: item.scheduleType,
       qty: item.qty,
@@ -647,6 +728,9 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       medicineId: r.medicineId,
       medicineName: r.medicineName,
       batchNo: r.batchNo,
+      batchId: r.batchId,
+      packUnitId: r.packUnitId,
+      packLabel: r.packLabel,
       scheduleType: r.scheduleType,
       qty: r.qty,
       mrp: r.mrp,

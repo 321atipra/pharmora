@@ -1,0 +1,716 @@
+<p-toast />
+
+<app-breadcrumbs
+  icon="fa-solid fa-truck-ramp-box"
+  [title]="
+    (viewOnly ? 'app.title.view.stock.in' : existing ? 'app.title.edit.stock.in' : 'app.title.new.stock.in')
+      | translate
+  "
+  [subtitle]="'app.title.stock.in.subtitle' | translate"
+  [backButton]="true"
+  (actionClick)="onBreadcrumbAction($event)"
+/>
+
+<!-- Stock-In (BRD 4.2 – 6.2): purchase information → medicine lines with batch
+     allocations → summary and payment. Draft keeps stock unchanged; Save & Stock-In posts. -->
+<form [formGroup]="form">
+  <div class="form-card form-card--stack">
+    <div class="grid formgrid">
+      <!-- Purchase Information -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-file"></i></span>
+              {{ "app.label.purchase.information" | translate }}
+              @if (existing) {
+                <p-tag
+                  class="head-tag"
+                  [value]="existing.status"
+                  [severity]="existing.status === 'Posted' ? 'success' : 'secondary'"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="grn">{{ "app.label.grn.number" | translate }}</label>
+            <div class="field-icon">
+              <i class="pi pi-hashtag" aria-hidden="true"></i>
+              <input pInputText id="grn" class="w-full readonly-input" readonly [value]="grnNumber" />
+            </div>
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="supplierId">{{ "app.label.supplier" | translate }}</label>
+            <div class="field-icon">
+              <i class="pi pi-users" aria-hidden="true"></i>
+              <app-wrap-select
+                id="supplierId"
+                formControlName="supplierId"
+                [options]="supplierOptions"
+                [placeholder]="'app.placeholder.supplier' | translate"
+              />
+            </div>
+            @if (hasError("supplierId")) {
+              <small class="p-error">{{ "app.error.supplier.required" | translate }}</small>
+            } @else if (!viewOnly) {
+              <small class="hint-text">
+                <a class="inline-link" href="javascript:void(0)" (click)="openSupplierDialog()">
+                  + {{ "app.label.add.supplier" | translate }}
+                </a>
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="invoiceNo">
+              {{ "app.label.supplier.invoice.no" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-receipt" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="invoiceNo"
+                formControlName="invoiceNo"
+                class="w-full"
+                maxlength="40"
+                [placeholder]="'app.placeholder.supplier.invoice.no' | translate"
+              />
+            </div>
+            @if (hasError("invoiceNo")) {
+              <small class="p-error">{{ "app.error.supplier.invoice.no" | translate }}</small>
+            } @else if (duplicateInvoice && !viewOnly) {
+              <small class="warn-text">
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                {{ "app.label.invoice.already.recorded" | translate: { grn: duplicateInvoice.grnNumber } }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="invoiceDate">{{ "app.label.invoice.date" | translate }}</label>
+            <div class="field-icon">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <app-wrap-datepicker
+                inputId="invoiceDate"
+                formControlName="invoiceDate"
+                yearRange="2020:2035"
+                [maxDate]="maxDate"
+                [placeholder]="'app.placeholder.date' | translate"
+              />
+            </div>
+            @if (hasError("invoiceDate")) {
+              <small class="p-error">{{ "app.error.invoice.date" | translate }}</small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="receivedDate">{{ "app.label.received.date" | translate }}</label>
+            <div class="field-icon">
+              <i class="pi pi-calendar-plus" aria-hidden="true"></i>
+              <app-wrap-datepicker
+                inputId="receivedDate"
+                formControlName="receivedDate"
+                yearRange="2020:2035"
+                [maxDate]="maxDate"
+                [placeholder]="'app.placeholder.date' | translate"
+              />
+            </div>
+            @if (hasError("receivedDate")) {
+              <small class="p-error">{{ "app.error.received.date" | translate }}</small>
+            } @else if (hasError("receivedDate", "beforeInvoice")) {
+              <small class="p-error">{{ "app.error.received.before.invoice" | translate }}</small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="store">{{ "app.label.store" | translate }}</label>
+            <div class="field-icon">
+              <i class="pi pi-building" aria-hidden="true"></i>
+              <input pInputText id="store" class="w-full readonly-input" readonly [value]="store" />
+            </div>
+          </div>
+
+          <div class="col-12 field">
+            <label for="remarks">{{ "app.label.remarks" | translate }}</label>
+            <input
+              pInputText
+              id="remarks"
+              formControlName="remarks"
+              class="w-full"
+              maxlength="250"
+              [placeholder]="'app.placeholder.remarks' | translate"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicines: one line per medicine + pack, split into batches -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-box"></i></span>
+              {{ "app.label.medicines" | translate }}
+              <span class="row-count">{{ lines.length }}</span>
+              @if (!viewOnly) {
+                <span class="scan-box">
+                  <i class="pi pi-qrcode" aria-hidden="true"></i>
+                  <input
+                    pInputText
+                    class="scan-input"
+                    [(ngModel)]="scanCode"
+                    [ngModelOptions]="{ standalone: true }"
+                    [placeholder]="'app.placeholder.scan.barcode' | translate"
+                    [attr.aria-label]="'app.placeholder.scan.barcode' | translate"
+                    (keydown.enter)="$event.preventDefault(); onScan()"
+                  />
+                </span>
+                <p-button
+                  type="button"
+                  icon="pi pi-plus"
+                  size="small"
+                  [label]="'app.label.add.medicine' | translate"
+                  (onClick)="addLine()"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="col-12" formArrayName="lines">
+            @for (line of lines.controls; track line; let i = $index) {
+              <div class="line-card" [formGroupName]="i">
+                <!-- medicine, pack, price -->
+                <div class="line-head">
+                  <span class="line-index">{{ i + 1 }}</span>
+
+                  <div class="line-field line-field--medicine">
+                    <label class="required-field" [for]="'med-' + i">{{ "app.label.medicine" | translate }}</label>
+                    <app-wrap-select
+                      [id]="'med-' + i"
+                      formControlName="medicineId"
+                      [options]="medicineOptions"
+                      [placeholder]="'app.placeholder.search.medicine' | translate"
+                    />
+                    @if (lineError(i, "medicineId")) {
+                      <small class="p-error">{{ "app.error.medicine.required" | translate }}</small>
+                    }
+                  </div>
+
+                  <div class="line-field line-field--pack">
+                    <label class="required-field" [for]="'pack-' + i">{{ "app.label.pack.size" | translate }}</label>
+                    <app-wrap-select
+                      [id]="'pack-' + i"
+                      formControlName="packUnitId"
+                      [options]="packOptionsFor(i)"
+                      [placeholder]="'app.placeholder.pack.size' | translate"
+                    />
+                    @if (lineError(i, "packUnitId")) {
+                      <small class="p-error">{{ "app.error.pack.size" | translate }}</small>
+                    }
+                  </div>
+
+                  <div class="line-field">
+                    <label class="required-field" [for]="'rate-' + i">{{ "app.label.purchase.rate.pack" | translate }}</label>
+                    <p-inputNumber
+                      [inputId]="'rate-' + i"
+                      formControlName="purchaseRate"
+                      class="w-full"
+                      mode="currency"
+                      currency="INR"
+                      locale="en-IN"
+                      [min]="0"
+                    />
+                    @if (lineError(i, "purchaseRate")) {
+                      <small class="p-error">{{ "app.error.purchase.rate" | translate }}</small>
+                    } @else if (lastRateHint(i)) {
+                      <small class="hint-text">
+                        {{ "app.label.last.rate" | translate }}: ₹{{ lastRateHint(i)!.rate | number: "1.2-2" }} ·
+                        {{ lastRateHint(i)!.supplier }}
+                      </small>
+                    }
+                  </div>
+
+                  <div class="line-field line-field--discount">
+                    <label [for]="'disc-' + i">{{ "app.label.discount" | translate }}</label>
+                    <div class="discount-pair">
+                      <app-wrap-select
+                        class="discount-type"
+                        formControlName="discountType"
+                        [options]="discountTypeOptions"
+                        [placeholder]="'%'"
+                      />
+                      <p-inputNumber
+                        [inputId]="'disc-' + i"
+                        formControlName="discountValue"
+                        class="w-full"
+                        [min]="0"
+                        [maxFractionDigits]="2"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="line-field line-field--gst">
+                    <label class="required-field" [for]="'gst-' + i">{{ "app.label.gst" | translate }}</label>
+                    <app-wrap-select
+                      [id]="'gst-' + i"
+                      formControlName="gstSlab"
+                      [options]="gstOptions"
+                      [placeholder]="'app.placeholder.gst' | translate"
+                    />
+                    @if (lineError(i, "gstSlab")) {
+                      <small class="p-error">{{ "app.error.gst.slab" | translate }}</small>
+                    }
+                  </div>
+
+                  @if (!viewOnly) {
+                    <button
+                      type="button"
+                      class="icon-remove"
+                      [disabled]="lines.length === 1"
+                      [pTooltip]="'app.label.remove.line' | translate"
+                      tooltipPosition="top"
+                      [attr.aria-label]="'app.label.remove.line' | translate"
+                      (click)="removeLine(i)"
+                    >
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  }
+                </div>
+
+                @if (lineInfo(i); as info) {
+                  <div class="line-info">
+                    <span>{{ "app.label.medicine.code" | translate }}: <b>{{ info.code }}</b></span>
+                    <span>{{ "app.label.medicine.type" | translate }}: <b>{{ info.type }}</b></span>
+                    <span>{{ "app.label.units.per.pack" | translate }}: <b>{{ info.units }}</b></span>
+                    <span>{{ "app.label.current.stock" | translate }}: <b>{{ info.stock }}</b> {{ "app.label.packs" | translate }}</span>
+                  </div>
+                }
+
+                <!-- batch allocations -->
+                <div formArrayName="batches">
+                  @for (batch of batchesOf(i).controls; track batch; let j = $index) {
+                    <div class="batch-card" [formGroupName]="j">
+                      <div class="batch-card__head">
+                        <span class="batch-card__title">
+                          <i class="pi pi-clone" aria-hidden="true"></i>
+                          {{ "app.label.batch" | translate }} {{ j + 1 }}
+                        </span>
+                        <span class="accepted-pill">
+                          {{ "app.label.accepted.qty" | translate }}: <b>{{ acceptedFor(i, j) }}</b>
+                        </span>
+                        @if (!viewOnly && batchesOf(i).length > 1) {
+                          <button
+                            type="button"
+                            class="link-remove"
+                            [attr.aria-label]="'app.label.remove.batch' | translate"
+                            (click)="removeBatch(i, j)"
+                          >
+                            <i class="pi pi-times" aria-hidden="true"></i> {{ "app.label.remove" | translate }}
+                          </button>
+                        }
+                      </div>
+
+                      <div class="grid formgrid">
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label class="required-field" [for]="'bno-' + i + '-' + j">{{ "app.label.batch.no" | translate }}</label>
+                          <input
+                            pInputText
+                            [id]="'bno-' + i + '-' + j"
+                            formControlName="batchNo"
+                            class="w-full"
+                            maxlength="30"
+                            [placeholder]="'app.placeholder.batch.no' | translate"
+                          />
+                          @if (batchError(i, j, "batchNo")) {
+                            <small class="p-error">{{ "app.error.batch.no" | translate }}</small>
+                          } @else if (!viewOnly && batchConflict(i, j)) {
+                            <small class="warn-text">{{ batchConflict(i, j) }}</small>
+                          }
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label [for]="'mfg-' + i + '-' + j">{{ "app.label.mfg.date" | translate }}</label>
+                          <app-wrap-datepicker
+                            [inputId]="'mfg-' + i + '-' + j"
+                            formControlName="mfgDate"
+                            yearRange="2015:2035"
+                            [maxDate]="maxDate"
+                            [placeholder]="'app.placeholder.date' | translate"
+                          />
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label class="required-field" [for]="'exp-' + i + '-' + j">{{ "app.label.expiry.date" | translate }}</label>
+                          <app-wrap-datepicker
+                            [inputId]="'exp-' + i + '-' + j"
+                            formControlName="expiryDate"
+                            yearRange="2020:2045"
+                            [placeholder]="'app.placeholder.date' | translate"
+                          />
+                          @if (batchError(i, j, "expiryDate")) {
+                            <small class="p-error">{{ "app.error.expiry.date" | translate }}</small>
+                          } @else if (batchError(i, j, "expiryDate", "beforeMfg")) {
+                            <small class="p-error">{{ "app.error.expiry.before.mfg" | translate }}</small>
+                          } @else if (batchError(i, j, "expiryDate", "expired")) {
+                            <small class="p-error">{{ "app.error.expiry.already" | translate }}</small>
+                          } @else if (!viewOnly) {
+                            <small class="hint-text">{{ "app.label.expiry.month.hint" | translate }}</small>
+                          }
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label class="required-field" [for]="'mrp-' + i + '-' + j">{{ "app.label.mrp.pack" | translate }}</label>
+                          <p-inputNumber
+                            [inputId]="'mrp-' + i + '-' + j"
+                            formControlName="mrp"
+                            class="w-full"
+                            mode="currency"
+                            currency="INR"
+                            locale="en-IN"
+                            [min]="0"
+                          />
+                          @if (batchError(i, j, "mrp") || batchError(i, j, "mrp", "min")) {
+                            <small class="p-error">{{ "app.error.mrp" | translate }}</small>
+                          }
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label [for]="'sp-' + i + '-' + j">{{ "app.label.selling.price.pack" | translate }}</label>
+                          <p-inputNumber
+                            [inputId]="'sp-' + i + '-' + j"
+                            formControlName="sellingPrice"
+                            class="w-full"
+                            mode="currency"
+                            currency="INR"
+                            locale="en-IN"
+                            [min]="0"
+                            [placeholder]="'app.placeholder.same.as.mrp' | translate"
+                          />
+                          @if (batchError(i, j, "sellingPrice", "aboveMrp")) {
+                            <small class="p-error">{{ "app.error.selling.above.mrp" | translate }}</small>
+                          }
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label [for]="'bc-' + i + '-' + j">{{ "app.label.barcode" | translate }}</label>
+                          <input
+                            pInputText
+                            [id]="'bc-' + i + '-' + j"
+                            formControlName="barcode"
+                            class="w-full"
+                            maxlength="20"
+                            [placeholder]="'app.placeholder.barcode' | translate"
+                          />
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label [for]="'rack-' + i + '-' + j">{{ "app.label.rack.shelf" | translate }}</label>
+                          <input
+                            pInputText
+                            [id]="'rack-' + i + '-' + j"
+                            formControlName="rack"
+                            class="w-full"
+                            maxlength="20"
+                            [placeholder]="'app.placeholder.rack' | translate"
+                          />
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label class="required-field" [for]="'rq-' + i + '-' + j">{{ "app.label.received.qty" | translate }}</label>
+                          <p-inputNumber
+                            [inputId]="'rq-' + i + '-' + j"
+                            formControlName="receivedQty"
+                            class="w-full"
+                            [min]="0"
+                            [useGrouping]="false"
+                          />
+                          @if (batchError(i, j, "receivedQty")) {
+                            <small class="p-error">{{ "app.error.received.qty" | translate }}</small>
+                          } @else if (batchError(i, j, "receivedQty", "noQty")) {
+                            <small class="p-error">{{ "app.error.received.qty.zero" | translate }}</small>
+                          }
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label [for]="'fq-' + i + '-' + j">{{ "app.label.free.qty" | translate }}</label>
+                          <p-inputNumber
+                            [inputId]="'fq-' + i + '-' + j"
+                            formControlName="freeQty"
+                            class="w-full"
+                            [min]="0"
+                            [useGrouping]="false"
+                          />
+                        </div>
+
+                        <div class="col-6 md:col-4 lg:col-2 field">
+                          <label [for]="'rj-' + i + '-' + j">{{ "app.label.rejected.damaged" | translate }}</label>
+                          <p-inputNumber
+                            [inputId]="'rj-' + i + '-' + j"
+                            formControlName="rejectedQty"
+                            class="w-full"
+                            [min]="0"
+                            [useGrouping]="false"
+                          />
+                          @if (batchError(i, j, "rejectedQty", "tooMany")) {
+                            <small class="p-error">{{ "app.error.rejected.too.many" | translate }}</small>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <div class="line-foot">
+                  @if (!viewOnly) {
+                    <button type="button" class="link-add" (click)="addBatch(i)">
+                      <i class="pi pi-plus" aria-hidden="true"></i> {{ "app.label.add.batch" | translate }}
+                    </button>
+                  }
+                  @if (lineTotals()[i]; as t) {
+                    <span class="line-money">
+                      {{ "app.label.taxable" | translate }} <b>₹{{ t.taxable | number: "1.2-2" }}</b>
+                      · {{ "app.label.gst" | translate }} <b>₹{{ t.gst | number: "1.2-2" }}</b>
+                      · {{ "app.label.line.total" | translate }} <b class="line-money__total">₹{{ t.total | number: "1.2-2" }}</b>
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary and payment -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-wallet"></i></span>
+              {{ "app.label.summary.payment" | translate }}
+            </div>
+          </div>
+
+          <div class="col-12 lg:col-7">
+            <div class="grid formgrid">
+              <div class="col-12 md:col-6 field">
+                <label for="paymentMode">{{ "app.label.payment.mode" | translate }}</label>
+                <div class="field-icon">
+                  <i class="pi pi-credit-card" aria-hidden="true"></i>
+                  <app-wrap-select
+                    id="paymentMode"
+                    formControlName="paymentMode"
+                    [options]="paymentModeOptions"
+                    [placeholder]="'app.placeholder.payment.mode' | translate"
+                  />
+                </div>
+              </div>
+
+              <div class="col-12 md:col-6 field">
+                <label for="amountPaid">{{ "app.label.amount.paid" | translate }}</label>
+                <p-inputNumber
+                  inputId="amountPaid"
+                  formControlName="amountPaid"
+                  class="w-full"
+                  mode="currency"
+                  currency="INR"
+                  locale="en-IN"
+                  [min]="0"
+                />
+                @if (hasError("amountPaid", "exceedsTotal")) {
+                  <small class="p-error">{{ "app.error.paid.exceeds.total" | translate }}</small>
+                }
+              </div>
+
+              <div class="col-12 md:col-6 field">
+                <label for="paymentDate">{{ "app.label.payment.date" | translate }}</label>
+                <div class="field-icon">
+                  <i class="pi pi-calendar" aria-hidden="true"></i>
+                  <app-wrap-datepicker
+                    inputId="paymentDate"
+                    formControlName="paymentDate"
+                    yearRange="2020:2035"
+                    [placeholder]="'app.placeholder.date' | translate"
+                  />
+                </div>
+              </div>
+
+              <div class="col-12 md:col-6 field">
+                <label for="paymentRef">{{ "app.label.payment.reference" | translate }}</label>
+                <input
+                  pInputText
+                  id="paymentRef"
+                  formControlName="paymentRef"
+                  class="w-full"
+                  maxlength="40"
+                  [placeholder]="'app.placeholder.payment.reference' | translate"
+                />
+              </div>
+
+              <div class="col-12 md:col-6 field">
+                <label for="dueDate">{{ "app.label.due.date" | translate }}</label>
+                <div class="field-icon">
+                  <i class="pi pi-calendar-clock" aria-hidden="true"></i>
+                  <app-wrap-datepicker
+                    inputId="dueDate"
+                    formControlName="dueDate"
+                    yearRange="2020:2035"
+                    [placeholder]="'app.placeholder.date' | translate"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 lg:col-5">
+            <div class="summary-panel">
+              <div class="summary-row">
+                <span>{{ "app.label.subtotal" | translate }}</span>
+                <span>₹{{ summary().subtotal | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row">
+                <span>{{ "app.label.line.discount" | translate }}</span>
+                <span>− ₹{{ summary().lineDiscount | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row">
+                <span>{{ "app.label.taxable.amount" | translate }}</span>
+                <span>₹{{ summary().taxable | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row">
+                <span>{{ "app.label.gst.amount" | translate }}</span>
+                <span>₹{{ summary().gst | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row summary-row--input">
+                <label for="additionalCharges">{{ "app.label.additional.charges" | translate }}</label>
+                <p-inputNumber
+                  inputId="additionalCharges"
+                  formControlName="additionalCharges"
+                  mode="currency"
+                  currency="INR"
+                  locale="en-IN"
+                  [min]="0"
+                />
+              </div>
+              <div class="summary-row summary-row--input">
+                <label for="invoiceDiscount">{{ "app.label.invoice.discount" | translate }}</label>
+                <p-inputNumber
+                  inputId="invoiceDiscount"
+                  formControlName="invoiceDiscount"
+                  mode="currency"
+                  currency="INR"
+                  locale="en-IN"
+                  [min]="0"
+                />
+              </div>
+              <div class="summary-row summary-row--total">
+                <span>{{ "app.label.invoice.total" | translate }}</span>
+                <span>₹{{ summary().invoiceTotal | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row">
+                <span>{{ "app.label.amount.paid" | translate }}</span>
+                <span>₹{{ summary().amountPaid | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row summary-row--due">
+                <span>
+                  {{ "app.label.balance.due" | translate }}
+                  <p-tag [value]="summary().paymentStatus" [severity]="paymentSeverity()" />
+                </span>
+                <span>₹{{ summary().balanceDue | number: "1.2-2" }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card__actions">
+      <p-button
+        type="button"
+        [label]="(viewOnly ? 'app.label.back' : 'app.label.cancel') | translate"
+        [icon]="viewOnly ? 'pi pi-arrow-left' : 'pi pi-times'"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()"
+      />
+      @if (!viewOnly) {
+        <p-button
+          type="button"
+          [label]="'app.label.save.draft' | translate"
+          icon="pi pi-file-edit"
+          [outlined]="true"
+          (onClick)="saveDraft()"
+        />
+        <p-button
+          type="button"
+          [label]="'app.label.save.stock.in' | translate"
+          icon="pi pi-check"
+          (onClick)="saveAndPost()"
+        />
+      }
+    </div>
+  </div>
+</form>
+
+<!-- Quick Add Supplier (BRD 4.2) -->
+<p-dialog
+  [(visible)]="supplierDialog"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '28rem' }"
+  styleClass="quick-dialog"
+  [header]="'app.label.add.supplier' | translate"
+>
+  <div class="grid formgrid">
+    <div class="col-12 field">
+      <label class="required-field" for="qsName">{{ "app.label.supplier.name" | translate }}</label>
+      <input
+        pInputText
+        id="qsName"
+        class="w-full"
+        maxlength="120"
+        [(ngModel)]="newSupplier.name"
+        [placeholder]="'app.placeholder.supplier.name' | translate"
+      />
+      @if (supplierSubmitted && supplierNameInvalid) {
+        <small class="p-error">{{ "app.error.supplier.name" | translate }}</small>
+      }
+    </div>
+    <div class="col-12 field">
+      <label class="required-field" for="qsPhone">{{ "app.label.mobile" | translate }}</label>
+      <input
+        pInputText
+        id="qsPhone"
+        class="w-full"
+        maxlength="10"
+        inputmode="numeric"
+        [(ngModel)]="newSupplier.phone"
+        [placeholder]="'app.placeholder.mobile' | translate"
+      />
+      @if (supplierSubmitted && supplierPhoneInvalid) {
+        <small class="p-error">{{ "app.error.mobile.invalid" | translate }}</small>
+      }
+    </div>
+    <div class="col-12 field">
+      <label for="qsGstin">{{ "app.label.gstin" | translate }}</label>
+      <input
+        pInputText
+        id="qsGstin"
+        class="w-full"
+        maxlength="15"
+        [(ngModel)]="newSupplier.gstin"
+        [placeholder]="'app.placeholder.gstin' | translate"
+      />
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'app.label.cancel' | translate"
+      icon="pi pi-times"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="supplierDialog = false"
+    />
+    <p-button [label]="'app.label.save' | translate" icon="pi pi-save" (onClick)="saveSupplier()" />
+  </ng-template>
+</p-dialog>

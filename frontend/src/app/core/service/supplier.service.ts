@@ -265,11 +265,58 @@ export class SupplierService {
     return this._ledger().filter((e) => e.supplierId === supplierId);
   }
 
-  create(payload: CreateSupplierRequest): void {
-    this._items.update((items) => [
-      ...items,
-      { ...payload, id: this.nextId++ },
-    ]);
+  create(payload: CreateSupplierRequest): Supplier {
+    const item: Supplier = { ...payload, id: this.nextId++ };
+    this._items.update((items) => [...items, item]);
+    return item;
+  }
+
+  /**
+   * A posted Stock-In: the invoice is credited to the supplier and any amount
+   * paid now is debited; the outstanding balance moves by the difference.
+   */
+  recordPurchase(
+    supplierId: number,
+    date: string,
+    grnNumber: string,
+    invoiceTotal: number,
+    paid: number,
+    paymentRef: string,
+  ): void {
+    const last = this.getLedger(supplierId).at(-1)?.balance ?? 0;
+    let id = Math.max(0, ...this._ledger().map((e) => e.id)) + 1;
+    const rows: SupplierLedgerEntry[] = [
+      {
+        id: id++,
+        supplierId,
+        date,
+        txnType: 'Purchase',
+        referenceNo: grnNumber,
+        debit: 0,
+        credit: invoiceTotal,
+        balance: last + invoiceTotal,
+      },
+    ];
+    if (paid > 0) {
+      rows.push({
+        id: id++,
+        supplierId,
+        date,
+        txnType: 'Payment',
+        referenceNo: paymentRef || grnNumber,
+        debit: paid,
+        credit: 0,
+        balance: last + invoiceTotal - paid,
+      });
+    }
+    this._ledger.update((list) => [...list, ...rows]);
+    this._items.update((items) =>
+      items.map((s) =>
+        s.id === supplierId
+          ? { ...s, outstandingBalance: s.outstandingBalance + invoiceTotal - paid, inUse: true }
+          : s,
+      ),
+    );
   }
 
   update(id: number, payload: Partial<CreateSupplierRequest>): void {

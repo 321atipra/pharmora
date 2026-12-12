@@ -6,10 +6,18 @@ export type ScheduleType = 'OTC' | 'H' | 'H1' | 'X';
 
 /** A sellable batch of a medicine (FEFO reference — owned by Batch Management). */
 export interface SaleBatch {
+  /** Batch Inventory id — the batch stock is taken from on checkout. */
+  batchId: number;
   batchNo: string;
   expiryDate: string;
+  /** Packs available. */
   availableQty: number;
+  /** Per pack. */
   mrp: number;
+  /** Store price per pack (≤ MRP) — what the customer is charged. */
+  sellingPrice: number;
+  packUnitId?: number;
+  packLabel?: string;
   blocked: boolean;
 }
 
@@ -17,6 +25,11 @@ export interface SaleItem {
   medicineId: number;
   medicineName: string;
   batchNo: string;
+  /** Batch Inventory id (absent on older invoices). */
+  batchId?: number;
+  /** Pack sold, e.g. "Strip of 15 Tablets". */
+  packUnitId?: number;
+  packLabel?: string;
   scheduleType: ScheduleType;
   qty: number;
   mrp: number;

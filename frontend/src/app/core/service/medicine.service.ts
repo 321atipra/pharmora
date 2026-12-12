@@ -3,7 +3,13 @@ import {
   CreateMedicineRequest,
   GstSlab,
   Medicine,
+  MedicinePack,
 } from '../interface/medicine.interface';
+
+/** MED-0001 style medicine code. */
+export function medicineCode(id: number): string {
+  return `MED-${String(id).padStart(4, '0')}`;
+}
 
 @Injectable({ providedIn: 'root' })
 export class MedicineService {
@@ -25,6 +31,15 @@ export class MedicineService {
       reorderLevel: 100,
       rackLocation: 'A1-03',
       barcode: '8901234500011',
+      packs: [
+        {
+          packUnitId: 2,
+          sku: 'MED-0001-P1',
+          barcode: '8901234500011',
+          hsnCode: '30049099',
+          gstSlab: 12,
+        },
+      ],
       mrp: 32.5,
       status: 'Active',
       inUse: true,
@@ -46,6 +61,15 @@ export class MedicineService {
       reorderLevel: 80,
       rackLocation: 'B2-11',
       barcode: '8901234500028',
+      packs: [
+        {
+          packUnitId: 4,
+          sku: 'MED-0002-P1',
+          barcode: '8901234500028',
+          hsnCode: '30042019',
+          gstSlab: 12,
+        },
+      ],
       mrp: 68.0,
       status: 'Active',
       inUse: true,
@@ -67,6 +91,15 @@ export class MedicineService {
       reorderLevel: 60,
       rackLocation: 'B3-04',
       barcode: '8901234500035',
+      packs: [
+        {
+          packUnitId: 15,
+          sku: 'MED-0003-P1',
+          barcode: '8901234500035',
+          hsnCode: '30042019',
+          gstSlab: 12,
+        },
+      ],
       mrp: 118.5,
       status: 'Active',
       inUse: true,
@@ -88,6 +121,15 @@ export class MedicineService {
       reorderLevel: 90,
       rackLocation: 'C1-07',
       barcode: '8901234500042',
+      packs: [
+        {
+          packUnitId: 2,
+          sku: 'MED-0004-P1',
+          barcode: '8901234500042',
+          hsnCode: '30049099',
+          gstSlab: 12,
+        },
+      ],
       mrp: 96.0,
       status: 'Active',
       inUse: true,
@@ -109,6 +151,15 @@ export class MedicineService {
       reorderLevel: 120,
       rackLocation: 'A2-09',
       barcode: '8901234500059',
+      packs: [
+        {
+          packUnitId: 1,
+          sku: 'MED-0005-P1',
+          barcode: '8901234500059',
+          hsnCode: '30049099',
+          gstSlab: 5,
+        },
+      ],
       mrp: 28.0,
       status: 'Active',
       inUse: false,
@@ -130,6 +181,15 @@ export class MedicineService {
       reorderLevel: 150,
       rackLocation: 'D1-02',
       barcode: '8901234500066',
+      packs: [
+        {
+          packUnitId: 16,
+          sku: 'MED-0006-P1',
+          barcode: '8901234500066',
+          hsnCode: '30049099',
+          gstSlab: 5,
+        },
+      ],
       mrp: 24.5,
       status: 'Active',
       inUse: true,
@@ -151,6 +211,15 @@ export class MedicineService {
       reorderLevel: 25,
       rackLocation: 'F1-01',
       barcode: '8901234500073',
+      packs: [
+        {
+          packUnitId: 10,
+          sku: 'MED-0007-P1',
+          barcode: '8901234500073',
+          hsnCode: '30043900',
+          gstSlab: 5,
+        },
+      ],
       mrp: 852.0,
       status: 'Active',
       inUse: true,
@@ -172,6 +241,15 @@ export class MedicineService {
       reorderLevel: 40,
       rackLocation: 'E2-05',
       barcode: '8901234500080',
+      packs: [
+        {
+          packUnitId: 17,
+          sku: 'MED-0008-P1',
+          barcode: '8901234500080',
+          hsnCode: '30045090',
+          gstSlab: 18,
+        },
+      ],
       mrp: 132.0,
       status: 'Active',
       inUse: false,
@@ -193,6 +271,15 @@ export class MedicineService {
       reorderLevel: 30,
       rackLocation: 'G1-01',
       barcode: '8901234500097',
+      packs: [
+        {
+          packUnitId: 2,
+          sku: 'MED-0009-P1',
+          barcode: '8901234500097',
+          hsnCode: '30049099',
+          gstSlab: 12,
+        },
+      ],
       mrp: 54.0,
       status: 'Active',
       inUse: true,
@@ -214,6 +301,15 @@ export class MedicineService {
       reorderLevel: 200,
       rackLocation: 'A3-12',
       barcode: '8901234500103',
+      packs: [
+        {
+          packUnitId: 11,
+          sku: 'MED-0010-P1',
+          barcode: '8901234500103',
+          hsnCode: '30049099',
+          gstSlab: 0,
+        },
+      ],
       mrp: 22.0,
       status: 'Inactive',
       inUse: false,
@@ -223,6 +319,29 @@ export class MedicineService {
 
   getAll(): Medicine[] {
     return this._items();
+  }
+
+  /** Code of a saved medicine (seed data has none stored). */
+  codeOf(m: Medicine): string {
+    return m.code || medicineCode(m.id);
+  }
+
+  /** BRD 3.2 — a pack barcode must be unique across every medicine's packs. */
+  isPackBarcodeTaken(barcode: string, excludeMedicineId?: number): boolean {
+    const code = barcode.trim();
+    return this._items().some(
+      (m) =>
+        m.id !== excludeMedicineId &&
+        (m.barcode === code || (m.packs ?? []).some((p) => p.barcode === code)),
+    );
+  }
+
+  /** Give every pack without a SKU the next free <code>-P<n>. */
+  private withSkus(code: string, packs: MedicinePack[] | undefined): MedicinePack[] | undefined {
+    if (!packs) return packs;
+    let next =
+      Math.max(0, ...packs.map((p) => Number(p.sku?.split('-P')[1]) || 0)) + 1;
+    return packs.map((p) => (p.sku ? p : { ...p, sku: `${code}-P${next++}` }));
   }
 
   getById(id: number): Medicine | undefined {
@@ -237,11 +356,17 @@ export class MedicineService {
     );
   }
 
-  create(payload: CreateMedicineRequest): void {
-    this._items.update((items) => [
-      ...items,
-      { ...payload, id: this.nextId++ },
-    ]);
+  create(payload: CreateMedicineRequest): Medicine {
+    const id = this.nextId++;
+    const code = medicineCode(id);
+    const item: Medicine = {
+      ...payload,
+      id,
+      code,
+      packs: this.withSkus(code, payload.packs),
+    };
+    this._items.update((items) => [...items, item]);
+    return item;
   }
 
   /**
@@ -276,7 +401,13 @@ export class MedicineService {
         m.category === category &&
         m.subCategory === subCategory &&
         (oldRate === null || m.gstSlab === oldRate)
-          ? { ...m, gstSlab: newRate }
+          ? {
+              ...m,
+              gstSlab: newRate,
+              packs: m.packs?.map((p) =>
+                oldRate === null || p.gstSlab === oldRate ? { ...p, gstSlab: newRate } : p,
+              ),
+            }
           : m,
       ),
     );
@@ -284,7 +415,11 @@ export class MedicineService {
 
   update(id: number, payload: Partial<CreateMedicineRequest>): void {
     this._items.update((items) =>
-      items.map((i) => (i.id === id ? { ...i, ...payload } : i)),
+      items.map((i) =>
+        i.id === id
+          ? { ...i, ...payload, packs: this.withSkus(this.codeOf(i), payload.packs ?? i.packs) }
+          : i,
+      ),
     );
   }
 

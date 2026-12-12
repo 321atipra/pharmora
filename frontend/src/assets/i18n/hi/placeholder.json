@@ -266,7 +266,18 @@
       "base.unit": "आधार इकाई चुनें",
       "pack.quantity": "जैसे 10",
       "pack.sizes": "पैक आकार चुनें",
-      "select.type.first": "पहले दवा का प्रकार चुनें"
+      "select.type.first": "पहले दवा का प्रकार चुनें",
+      "auto.generated": "स्वतः बनेगा",
+      "auto": "स्वतः",
+      "generic.composition": "जैसे पैरासिटामोल",
+      "strength": "जैसे 500 mg या 5 mg/5 ml",
+      "grn.or.invoice": "GRN या इनवॉइस नं. खोजें",
+      "mobile": "10 अंकों का मोबाइल",
+      "payment.reference": "UPI / चेक / लेन-देन संदर्भ",
+      "payment.status": "भुगतान स्थिति चुनें",
+      "rack": "जैसे A1-03",
+      "same.as.mrp": "MRP के समान",
+      "supplier.invoice.no": "इनवॉइस पर छपा हुआ"
     }
   }
 }

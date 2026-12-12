@@ -121,7 +121,7 @@ export class PackUnitListComponent {
       .map((u) => ({
         ...u,
         name: packUnitLabel(u),
-        medicineCount: medicines.filter((m) => m.packUnitIds?.includes(u.id)).length,
+        medicineCount: medicines.filter((m) => m.packs?.some((p) => p.packUnitId === u.id)).length,
         actions: [
           { buttonId: ActionConstant.EDIT, icon: 'pi pi-pencil', severity: 'info', type: 'BUTTON' },
           { buttonId: ActionConstant.DELETE, icon: 'pi pi-trash', severity: 'danger', type: 'BUTTON' },

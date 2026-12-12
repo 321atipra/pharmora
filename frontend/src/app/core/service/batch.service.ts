@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Batch } from '../interface/batch.interface';
+import { Batch, BatchStatus, ReceiveBatchRequest } from '../interface/batch.interface';
 
 /**
  * Deterministic "today" reference for the prototype (2026-07-09).
@@ -31,6 +31,8 @@ export class BatchService {
       id: 1,
       medicineId: 1,
       medicineName: 'Dolo 650',
+      packUnitId: 2,
+      packLabel: 'Strip of 15 Tablets',
       batchNo: 'DOLO-2405',
       mfgDate: '2024-05-01',
       expiryDate: '2027-03-31',
@@ -45,6 +47,8 @@ export class BatchService {
       id: 2,
       medicineId: 1,
       medicineName: 'Dolo 650',
+      packUnitId: 2,
+      packLabel: 'Strip of 15 Tablets',
       batchNo: 'DOLO-2312',
       mfgDate: '2023-12-01',
       expiryDate: '2026-08-31',
@@ -59,6 +63,8 @@ export class BatchService {
       id: 3,
       medicineId: 2,
       medicineName: 'Mox 500',
+      packUnitId: 4,
+      packLabel: 'Strip of 10 Capsules',
       batchNo: 'MOX-2408',
       mfgDate: '2024-08-01',
       expiryDate: '2026-09-15',
@@ -73,6 +79,8 @@ export class BatchService {
       id: 4,
       medicineId: 2,
       medicineName: 'Mox 500',
+      packUnitId: 4,
+      packLabel: 'Strip of 10 Capsules',
       batchNo: 'MOX-2401',
       mfgDate: '2024-01-01',
       expiryDate: '2026-06-30',
@@ -87,6 +95,8 @@ export class BatchService {
       id: 5,
       medicineId: 3,
       medicineName: 'Azithral 250',
+      packUnitId: 15,
+      packLabel: 'Strip of 6 Tablets',
       batchNo: 'AZI-2405',
       mfgDate: '2024-05-01',
       expiryDate: '2027-11-30',
@@ -101,6 +111,8 @@ export class BatchService {
       id: 6,
       medicineId: 4,
       medicineName: 'Pan 40',
+      packUnitId: 2,
+      packLabel: 'Strip of 15 Tablets',
       batchNo: 'PAN40-A21',
       mfgDate: '2024-08-01',
       expiryDate: '2027-08-31',
@@ -115,6 +127,8 @@ export class BatchService {
       id: 7,
       medicineId: 4,
       medicineName: 'Pan 40',
+      packUnitId: 2,
+      packLabel: 'Strip of 15 Tablets',
       batchNo: 'PAN40-OLD',
       mfgDate: '2023-07-01',
       expiryDate: '2026-07-05',
@@ -129,6 +143,8 @@ export class BatchService {
       id: 8,
       medicineId: 6,
       medicineName: 'Glycomet 500',
+      packUnitId: 16,
+      packLabel: 'Strip of 20 Tablets',
       batchNo: 'GLY500-B14',
       mfgDate: '2024-11-01',
       expiryDate: '2027-11-30',
@@ -143,6 +159,8 @@ export class BatchService {
       id: 9,
       medicineId: 7,
       medicineName: 'Lantus',
+      packUnitId: 10,
+      packLabel: 'Vial of 10 ml',
       batchNo: 'LAN-2406',
       mfgDate: '2024-06-01',
       expiryDate: '2026-10-05',
@@ -157,6 +175,8 @@ export class BatchService {
       id: 10,
       medicineId: 8,
       medicineName: 'Uprise D3',
+      packUnitId: 17,
+      packLabel: 'Box of 4 Units',
       batchNo: 'UPD3-2312',
       mfgDate: '2023-12-01',
       expiryDate: '2026-08-20',
@@ -171,6 +191,8 @@ export class BatchService {
       id: 11,
       medicineId: 9,
       medicineName: 'Alprax 0.5',
+      packUnitId: 2,
+      packLabel: 'Strip of 15 Tablets',
       batchNo: 'ALP-2402',
       mfgDate: '2024-02-01',
       expiryDate: '2026-05-31',
@@ -185,6 +207,8 @@ export class BatchService {
       id: 12,
       medicineId: 5,
       medicineName: 'Cetzine',
+      packUnitId: 1,
+      packLabel: 'Strip of 10 Tablets',
       batchNo: 'CET-2404',
       mfgDate: '2024-04-01',
       expiryDate: '2027-02-28',
@@ -199,6 +223,8 @@ export class BatchService {
       id: 13,
       medicineId: 10,
       medicineName: 'Electral',
+      packUnitId: 11,
+      packLabel: 'Sachet of 1 Units',
       batchNo: 'ELE-2405',
       mfgDate: '2024-05-01',
       expiryDate: '2028-01-31',
@@ -213,6 +239,8 @@ export class BatchService {
       id: 14,
       medicineId: 3,
       medicineName: 'Azithral 250',
+      packUnitId: 15,
+      packLabel: 'Strip of 6 Tablets',
       batchNo: 'AZI-RECALL',
       mfgDate: '2024-03-01',
       expiryDate: '2027-06-30',
@@ -268,6 +296,91 @@ export class BatchService {
         const status = daysToExpiry(b.expiryDate) < 0 ? 'Expired' : 'Active';
         return { ...b, status, blockReason: undefined };
       }),
+    );
+  }
+
+  /** Batches of a medicine with this batch number (any pack / expiry / MRP). */
+  findByBatchNo(medicineId: number, batchNo: string): Batch[] {
+    const no = batchNo.trim().toLowerCase();
+    return this._items().filter(
+      (b) => b.medicineId === medicineId && b.batchNo.toLowerCase() === no,
+    );
+  }
+
+  /** Sellable quantity (packs) of a medicine, optionally for one pack size. */
+  stockOf(medicineId: number, packUnitId?: number): number {
+    return this.getByMedicine(medicineId)
+      .filter((b) => b.status === 'Active' || b.status === 'Near Expiry')
+      .filter((b) => packUnitId === undefined || b.packUnitId === undefined || b.packUnitId === packUnitId)
+      .reduce((sum, b) => sum + b.qtyOnHand, 0);
+  }
+
+  /**
+   * BRD 7.1 — add received stock. An existing batch is reused only when the
+   * medicine, pack, batch number, expiry and MRP all match; otherwise a new
+   * batch is created (existing batch details are never overwritten).
+   */
+  receive(r: ReceiveBatchRequest): void {
+    const match = this._items().find(
+      (b) =>
+        b.medicineId === r.medicineId &&
+        (b.packUnitId ?? r.packUnitId) === r.packUnitId &&
+        b.batchNo.toLowerCase() === r.batchNo.trim().toLowerCase() &&
+        b.expiryDate === r.expiryDate &&
+        b.mrp === r.mrp &&
+        b.status !== 'Written Off',
+    );
+    if (match) {
+      const qty = match.qtyOnHand + r.qty;
+      const cost = qty > 0 ? (match.qtyOnHand * match.costPrice + r.qty * r.costPrice) / qty : r.costPrice;
+      this._items.update((items) =>
+        items.map((b) =>
+          b.id === match.id
+            ? {
+                ...b,
+                qtyOnHand: qty,
+                costPrice: Math.round(cost * 100) / 100,
+                supplierName: r.supplierName,
+                grnNumber: r.grnNumber,
+                barcode: b.barcode || r.barcode,
+                rack: r.rack || b.rack,
+              }
+            : b,
+        ),
+      );
+      return;
+    }
+    const id = Math.max(0, ...this._items().map((b) => b.id)) + 1;
+    const days = daysToExpiry(r.expiryDate);
+    const status: BatchStatus = days < 0 ? 'Expired' : days <= NEAR_EXPIRY_DAYS ? 'Near Expiry' : 'Active';
+    this._items.update((items) => [
+      ...items,
+      {
+        id,
+        medicineId: r.medicineId,
+        medicineName: r.medicineName,
+        packUnitId: r.packUnitId,
+        packLabel: r.packLabel,
+        batchNo: r.batchNo.trim(),
+        mfgDate: r.mfgDate,
+        expiryDate: r.expiryDate,
+        mrp: r.mrp,
+        sellingPrice: r.sellingPrice,
+        costPrice: r.costPrice,
+        qtyOnHand: r.qty,
+        supplierName: r.supplierName,
+        grnNumber: r.grnNumber,
+        barcode: r.barcode,
+        rack: r.rack,
+        status,
+      },
+    ]);
+  }
+
+  /** A sale takes packs off a batch (never below zero). */
+  issue(id: number, qty: number): void {
+    this._items.update((items) =>
+      items.map((b) => (b.id === id ? { ...b, qtyOnHand: Math.max(0, b.qtyOnHand - qty) } : b)),
     );
   }
 

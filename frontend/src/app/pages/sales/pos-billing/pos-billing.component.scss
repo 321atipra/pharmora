@@ -848,3 +848,34 @@ kbd {
     }
   }
 }
+
+/* pack sold — switchable when the medicine has stock in more than one pack */
+.pack-select {
+  margin-top: 2px;
+  max-width: 11rem;
+  height: 24px;
+  padding: 0 0.3rem;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-input-bg);
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--app-text);
+
+  &:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 1px;
+  }
+}
+
+.med-names .pack-label {
+  color: var(--app-primary-dark);
+}
+
+/* printed MRP when the batch sells below it */
+.mrp-struck {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--app-text-muted);
+  text-decoration: line-through;
+}

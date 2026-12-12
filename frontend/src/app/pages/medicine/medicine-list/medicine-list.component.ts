@@ -25,16 +25,17 @@ import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { MEDICINE_TYPES } from '@/core/constrains/medicine.constant';
 import { PackUnitService } from '@/core/service/pack-unit.service';
-import { packUnitLabel } from '@/core/interface/pack-unit.interface';
+import { PackUnit, packUnitLabel } from '@/core/interface/pack-unit.interface';
 import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 
-/** A medicine form plus the text shown in the list's display columns. */
+/** A medicine plus the text shown in the list's display columns. */
 interface MedicineRow extends Medicine {
+  code: string;
+  genericDisplay: string;
   packsDisplay: string;
-  gstDisplay: string;
 }
 
 @Component({
@@ -88,26 +89,30 @@ export class MedicineListComponent {
     dataKey: 'id',
     hasAccordian: false,
     desktopColumns: {
-      brandName: 'app.label.medicine.name',
+      code: 'app.label.medicine.code',
+      brandName: 'app.label.medicine.brand.name',
+      genericDisplay: 'app.label.generic.composition',
       unitOfMeasure: 'app.label.medicine.type',
       packsDisplay: 'app.label.pack.sizes',
-      category: 'app.label.category',
+      manufacturer: 'app.label.manufacturer',
       subCategory: 'app.label.sub.category',
-      gstDisplay: 'app.label.gst',
+      prescriptionRequired: 'app.label.prescription.required',
       status: 'app.label.status',
     },
     tagColumns: ['status'],
     avatarKey: 'brandName',
     mobileHeader: [
       { key: 'brandName', position: 'left' },
-      { key: 'genericName', position: 'left' },
+      { key: 'genericDisplay', position: 'left' },
       { key: 'status', position: 'right' },
     ],
     mobileSubHeader: {
+      code: 'app.label.medicine.code',
+      unitOfMeasure: 'app.label.medicine.type',
       packsDisplay: 'app.label.pack.sizes',
-      category: 'app.label.category',
+      manufacturer: 'app.label.manufacturer',
       subCategory: 'app.label.sub.category',
-      gstDisplay: 'app.label.gst',
+      prescriptionRequired: 'app.label.prescription.required',
     },
     actions: [
       {
@@ -182,17 +187,15 @@ export class MedicineListComponent {
     return [
       {
         label: 'app.label.total.medicines',
-        // one medicine = one name in a sub-category, whatever its forms
-        value: new Set(rows.map((m) => `${m.category}|${m.subCategory}|${m.brandName}`))
-          .size,
+        value: rows.length,
         icon: 'pi pi-box',
         variant: 'primary',
       },
       {
-        label: 'app.label.forms',
-        value: rows.length,
-        icon: 'pi pi-th-large',
-        variant: 'info',
+        label: 'app.label.prescription.required',
+        value: rows.filter((m) => m.prescriptionRequired === 'Yes').length,
+        icon: 'pi pi-file-edit',
+        variant: 'accent',
       },
       {
         label: 'app.label.active',
@@ -209,17 +212,18 @@ export class MedicineListComponent {
     ];
   });
 
-  /** Adds the display columns (pack sizes, GST) to each form. */
+  /** Adds the display columns (code, generic + strength, pack sizes). */
   private toRows(items: Medicine[]): MedicineRow[] {
     return items.map((m) => ({
       ...m,
+      code: this.service.codeOf(m),
+      genericDisplay: [m.genericName, m.strength].filter(Boolean).join(' ') || '—',
       packsDisplay:
-        (m.packUnitIds ?? [])
-          .map((id) => this.packUnitService.getById(id))
-          .filter((u) => !!u)
+        (m.packs ?? [])
+          .map((p) => this.packUnitService.getById(p.packUnitId))
+          .filter((u): u is PackUnit => !!u)
           .map((u) => packUnitLabel(u))
           .join(', ') || '—',
-      gstDisplay: `${m.gstSlab}%`,
     }));
   }
 
@@ -251,7 +255,11 @@ export class MedicineListComponent {
       (this.filters['selectedCategory'] as string | null) ?? null;
     const status = (this.filters['selectedStatus'] as string | null) ?? null;
     return rows.filter((m) => {
-      if (name && !m.brandName.toLowerCase().includes(name)) return false;
+      if (
+        name &&
+        ![m.brandName, m.genericName, m.code].some((v) => v.toLowerCase().includes(name))
+      )
+        return false;
       if (type && m.unitOfMeasure !== type) return false;
       if (category && m.category !== category) return false;
       if (status && m.status !== status) return false;

@@ -224,7 +224,7 @@
                 <th>{{ "app.label.schedule" | translate }}</th>
                 <th>{{ "app.label.qty" | translate }}</th>
                 <th class="text-right">
-                  {{ "app.label.mrp" | translate }} (&#8377;)
+                  {{ "app.label.rate" | translate }} (&#8377;)
                 </th>
                 <th>{{ "app.label.discount.pct" | translate }}</th>
                 <th>{{ "app.label.gst.percent" | translate }}</th>
@@ -248,6 +248,20 @@
                       <span class="med-names">
                         <strong>{{ row.medicineName }}</strong>
                         <small>{{ row.genericName }}</small>
+                        @if (!viewMode() && row.packOptions.length > 1) {
+                          <select
+                            class="pack-select"
+                            [value]="row.packUnitId"
+                            [attr.aria-label]="'app.label.pack.size' | translate"
+                            (change)="changePack(row, $event)"
+                          >
+                            @for (p of row.packOptions; track p.value) {
+                              <option [value]="p.value" [selected]="p.value === row.packUnitId">{{ p.label }}</option>
+                            }
+                          </select>
+                        } @else if (row.packLabel) {
+                          <small class="pack-label">{{ row.packLabel }}</small>
+                        }
                       </span>
                     </div>
                   </td>
@@ -276,6 +290,11 @@
                   </td>
                   <td class="text-right">
                     &#8377;{{ row.mrp | number: "1.2-2" }}
+                    @if (row.printedMrp > row.mrp) {
+                      <small class="mrp-struck">
+                        {{ "app.label.mrp" | translate }} &#8377;{{ row.printedMrp | number: "1.2-2" }}
+                      </small>
+                    }
                   </td>
                   <td class="text-center">
                     @if (!viewMode()) {

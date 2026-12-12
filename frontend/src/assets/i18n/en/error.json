@@ -238,7 +238,27 @@
       "pack.size.mixed": "Pick pack sizes of the same unit (all tablets, or all ml)",
       "pack.size.wrong.type": "These pack sizes don’t fit the medicine type (e.g. a tablet can’t be in ml)",
       "form.duplicate": "This type is already added",
-      "form.in.use": "This form has stock or transactions and cannot be removed"
+      "form.in.use": "This form has stock or transactions and cannot be removed",
+      "prescription.flag": "Select whether a prescription is required.",
+      "pack.duplicate": "This pack size is already added.",
+      "pack.barcode.duplicate": "Barcode already used by another pack.",
+      "pack.barcode.invalid": "Use letters, numbers or hyphens only.",
+      "medicine.possible.duplicate": "{{name}} ({{code}}) has the same name, generic name, strength, form and manufacturer. Save this medicine anyway?",
+      "barcode.not.found": "No active medicine pack has barcode {{code}}.",
+      "expiry.already": "This batch is already expired on the received date.",
+      "expiry.before.mfg": "Expiry must be after the manufacturing date.",
+      "invoice.date": "Invoice date is required.",
+      "mobile.invalid": "Enter a valid 10-digit mobile number.",
+      "paid.exceeds.total": "Amount paid cannot exceed the invoice total.",
+      "purchase.rate": "Enter the purchase rate.",
+      "received.before.invoice": "Received date cannot be before the invoice date.",
+      "received.date": "Received date is required.",
+      "received.qty": "Enter the received quantity.",
+      "received.qty.zero": "Received + free must be more than zero.",
+      "rejected.too.many": "Rejected cannot exceed received + free.",
+      "selling.above.mrp": "Selling price cannot exceed MRP.",
+      "stock.in.posted.delete": "A posted Stock-In cannot be deleted. Correct it with a purchase return or stock adjustment.",
+      "supplier.invoice.no": "Supplier invoice number is required."
     }
   }
 }

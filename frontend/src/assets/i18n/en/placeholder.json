@@ -268,7 +268,18 @@
       "base.unit": "Select base unit",
       "pack.quantity": "e.g. 10",
       "pack.sizes": "Select pack sizes",
-      "select.type.first": "Select medicine type first"
+      "select.type.first": "Select medicine type first",
+      "auto.generated": "Auto-generated",
+      "auto": "Auto",
+      "generic.composition": "e.g. Paracetamol",
+      "strength": "e.g. 500 mg or 5 mg/5 ml",
+      "grn.or.invoice": "Search GRN or invoice no.",
+      "mobile": "10-digit mobile",
+      "payment.reference": "UPI / cheque / txn ref",
+      "payment.status": "Select Payment Status",
+      "rack": "e.g. A1-03",
+      "same.as.mrp": "Same as MRP",
+      "supplier.invoice.no": "As printed on invoice"
     }
   }
 }

@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { BatchService, daysToExpiry } from './batch.service';
+import { InventoryService } from './inventory.service';
 import {
   CreateSalesInvoiceRequest,
   SaleBatch,
@@ -49,109 +51,8 @@ function withComputed(
 
 @Injectable({ providedIn: 'root' })
 export class SalesService {
-  /**
-   * BR-SAL-01/02 — sellable batches per medicine.
-   * The FEFO batch is the earliest-expiry, non-blocked batch with stock.
-   */
-  private readonly _batches: Record<number, SaleBatch[]> = {
-    1: [
-      {
-        batchNo: 'DOLO-2405',
-        expiryDate: '2026-11-30',
-        availableQty: 480,
-        mrp: 32.5,
-        blocked: false,
-      },
-      {
-        batchNo: 'DOLO-2312',
-        expiryDate: '2027-04-30',
-        availableQty: 300,
-        mrp: 32.5,
-        blocked: false,
-      },
-    ],
-    2: [
-      {
-        batchNo: 'MOX-2403',
-        expiryDate: '2026-10-31',
-        availableQty: 240,
-        mrp: 68,
-        blocked: false,
-      },
-    ],
-    3: [
-      {
-        batchNo: 'AZI-2402',
-        expiryDate: '2026-12-31',
-        availableQty: 160,
-        mrp: 118.5,
-        blocked: false,
-      },
-    ],
-    4: [
-      {
-        batchNo: 'PAN40-A21',
-        expiryDate: '2027-08-31',
-        availableQty: 260,
-        mrp: 96,
-        blocked: false,
-      },
-    ],
-    5: [
-      {
-        batchNo: 'CETZ-2406',
-        expiryDate: '2027-02-28',
-        availableQty: 520,
-        mrp: 28,
-        blocked: false,
-      },
-    ],
-    6: [
-      {
-        batchNo: 'GLY500-B14',
-        expiryDate: '2027-11-30',
-        availableQty: 400,
-        mrp: 24.5,
-        blocked: false,
-      },
-    ],
-    7: [
-      {
-        batchNo: 'LANT-2401',
-        expiryDate: '2026-09-30',
-        availableQty: 60,
-        mrp: 852,
-        blocked: false,
-      },
-    ],
-    8: [
-      {
-        batchNo: 'UPD3-2405',
-        expiryDate: '2027-05-31',
-        availableQty: 140,
-        mrp: 132,
-        blocked: false,
-      },
-    ],
-    9: [
-      {
-        batchNo: 'ALPX-2403',
-        expiryDate: '2026-12-31',
-        availableQty: 90,
-        mrp: 54,
-        blocked: false,
-      },
-    ],
-    10: [
-      {
-        batchNo: 'ELEC-2404',
-        expiryDate: '2027-03-31',
-        availableQty: 600,
-        mrp: 22,
-        blocked: false,
-      },
-    ],
-  };
+  private readonly batchService = inject(BatchService);
+  private readonly inventoryService = inject(InventoryService);
 
   private readonly _invoices = signal<SalesInvoice[]>([
     withComputed({
@@ -359,15 +260,37 @@ export class SalesService {
     );
   }
 
-  /** BR-SAL-01 — FEFO batch: earliest expiry, non-blocked, in-stock. */
-  getFefoBatch(medicineId: number): SaleBatch | undefined {
-    const batches = (this._batches[medicineId] ?? [])
-      .filter((b) => !b.blocked && b.availableQty > 0)
-      .sort(
-        (a, b) =>
-          new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime(),
-      );
-    return batches[0];
+  /**
+   * BR-SAL-01 / BRD 7.1 — sellable batches from Batch Inventory, earliest
+   * expiry first (FEFO). Expired, blocked and empty batches are never offered.
+   * packUnitId limits the list to one pack size.
+   */
+  getSellableBatches(medicineId: number, packUnitId?: number): SaleBatch[] {
+    return this.batchService
+      .getByMedicine(medicineId)
+      .filter(
+        (b) =>
+          (b.status === 'Active' || b.status === 'Near Expiry') &&
+          b.qtyOnHand > 0 &&
+          daysToExpiry(b.expiryDate) >= 0 &&
+          (packUnitId === undefined || b.packUnitId === packUnitId),
+      )
+      .map((b) => ({
+        batchId: b.id,
+        batchNo: b.batchNo,
+        expiryDate: b.expiryDate,
+        availableQty: b.qtyOnHand,
+        mrp: b.mrp,
+        sellingPrice: b.sellingPrice ?? b.mrp,
+        packUnitId: b.packUnitId,
+        packLabel: b.packLabel,
+        blocked: false,
+      }));
+  }
+
+  /** BR-SAL-01 — FEFO batch: earliest expiry, sellable, in stock. */
+  getFefoBatch(medicineId: number, packUnitId?: number): SaleBatch | undefined {
+    return this.getSellableBatches(medicineId, packUnitId)[0];
   }
 
   /** BR-SAL-12 — next gap-free sequential invoice number. */
@@ -383,6 +306,24 @@ export class SalesService {
     });
     this.nextInvoiceSeq++;
     this._invoices.update((list) => [...list, invoice]);
+    // a finalised bill takes the sold packs off their batches (held bills do not)
+    if (invoice.status === 'Paid' || invoice.status === 'Credit') {
+      for (const item of invoice.items) {
+        if (item.batchId === undefined) continue;
+        this.batchService.issue(item.batchId, item.qty);
+        this.inventoryService.addMovement({
+          date: invoice.invoiceDate,
+          medicineId: item.medicineId,
+          medicineName: item.medicineName,
+          batchNo: item.batchNo,
+          movementType: 'Sale',
+          refNo: invoice.invoiceNumber,
+          inQty: 0,
+          outQty: item.qty,
+          value: Math.round(item.qty * (this.batchService.getById(item.batchId)?.costPrice ?? 0) * 100) / 100,
+        });
+      }
+    }
     return invoice;
   }
 
