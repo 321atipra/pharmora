@@ -279,7 +279,8 @@
       "payment.status": "Select Payment Status",
       "rack": "e.g. A1-03",
       "same.as.mrp": "Same as MRP",
-      "supplier.invoice.no": "As printed on invoice"
+      "supplier.invoice.no": "As printed on invoice",
+      "composition": "Select ingredients"
     }
   }
 }

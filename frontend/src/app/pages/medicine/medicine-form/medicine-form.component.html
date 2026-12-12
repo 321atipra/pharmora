@@ -26,21 +26,6 @@
           </div>
 
           <div class="col-12 md:col-4 field">
-            <label for="code">{{ "app.label.medicine.code" | translate }}</label>
-            <div class="field-icon">
-              <i class="pi pi-hashtag" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="code"
-                class="w-full readonly-input"
-                readonly
-                [value]="medicineCode"
-                [placeholder]="'app.placeholder.auto.generated' | translate"
-              />
-            </div>
-          </div>
-
-          <div class="col-12 md:col-4 field">
             <label class="required-field" for="category">
               {{ "app.label.category" | translate }}
             </label>
@@ -116,51 +101,16 @@
           </div>
 
           <div class="col-12 md:col-4 field">
-            <label for="genericName">{{ "app.label.generic.composition" | translate }}</label>
+            <label for="compositions">{{ "app.label.generic.composition" | translate }}</label>
             <div class="field-icon">
               <i class="pi pi-sitemap" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="genericName"
-                formControlName="genericName"
-                class="w-full"
-                maxlength="200"
-                [placeholder]="'app.placeholder.generic.composition' | translate"
+              <app-wrap-multi-select
+                id="compositions"
+                formControlName="compositions"
+                [options]="compositionOptions"
+                [placeholder]="'app.placeholder.composition' | translate"
               />
             </div>
-          </div>
-
-          <div class="col-12 md:col-4 field">
-            <label for="strength">{{ "app.label.strength" | translate }}</label>
-            <div class="field-icon">
-              <i class="pi pi-sliders-h" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="strength"
-                formControlName="strength"
-                class="w-full"
-                maxlength="40"
-                [placeholder]="'app.placeholder.strength' | translate"
-              />
-            </div>
-          </div>
-
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="medicineType">
-              {{ "app.label.medicine.type" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-th-large" aria-hidden="true"></i>
-              <app-wrap-select
-                id="medicineType"
-                formControlName="medicineType"
-                [options]="typeOptions"
-                [placeholder]="'app.placeholder.medicine.type' | translate"
-              />
-            </div>
-            @if (hasError("medicineType")) {
-              <small class="p-error">{{ "app.error.medicine.type" | translate }}</small>
-            }
           </div>
 
           <div class="col-12 md:col-4 field">
@@ -178,7 +128,7 @@
             </div>
           </div>
 
-          <div class="col-12 md:col-2 field">
+          <div class="col-12 md:col-4 field">
             <label class="required-field" for="prescriptionRequired">
               {{ "app.label.prescription.required" | translate }}
             </label>
@@ -196,20 +146,6 @@
             }
           </div>
 
-          <div class="col-12 md:col-2 field">
-            <label class="required-field" for="status">
-              {{ "app.label.status" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-check-circle" aria-hidden="true"></i>
-              <app-wrap-select
-                id="status"
-                formControlName="status"
-                [options]="statusOptions"
-                [placeholder]="'app.placeholder.status' | translate"
-              />
-            </div>
-          </div>
         </div>
       </div>
 
@@ -243,6 +179,24 @@
               <div class="form-row" [formGroupName]="i">
                 <span class="form-row__index">{{ i + 1 }}</span>
 
+                <div class="form-row__field">
+                  <label class="required-field" [for]="'type-' + i">
+                    {{ "app.label.medicine.type" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-th-large" aria-hidden="true"></i>
+                    <app-wrap-select
+                      [id]="'type-' + i"
+                      formControlName="medicineType"
+                      [options]="typeOptions"
+                      [placeholder]="'app.placeholder.medicine.type' | translate"
+                    />
+                  </div>
+                  @if (packError(i, "medicineType")) {
+                    <small class="p-error">{{ "app.error.medicine.type" | translate }}</small>
+                  }
+                </div>
+
                 <div class="form-row__field form-row__field--wide">
                   <label class="required-field" [for]="'pack-' + i">
                     {{ "app.label.pack.size" | translate }}
@@ -252,9 +206,9 @@
                     <app-wrap-select
                       [id]="'pack-' + i"
                       formControlName="packUnitId"
-                      [options]="packOptions"
+                      [options]="packOptionsFor(i)"
                       [placeholder]="
-                        (form.get('medicineType')?.value
+                        (row.get('medicineType')?.value
                           ? 'app.placeholder.pack.size'
                           : 'app.placeholder.select.type.first'
                         ) | translate
@@ -265,14 +219,12 @@
                     <small class="p-error">{{ "app.error.pack.size" | translate }}</small>
                   } @else if (packError(i, "packUnitId", "wrongType")) {
                     <small class="p-error">{{ "app.error.pack.size.wrong.type" | translate }}</small>
-                  } @else if (packError(i, "packUnitId", "mixedUnits")) {
-                    <small class="p-error">{{ "app.error.pack.size.mixed" | translate }}</small>
                   } @else if (packError(i, "packUnitId", "duplicate")) {
                     <small class="p-error">{{ "app.error.pack.duplicate" | translate }}</small>
                   }
                 </div>
 
-                <div class="form-row__field form-row__field--narrow">
+                <div class="form-row__field">
                   <label [for]="'units-' + i">{{ "app.label.units.per.pack" | translate }}</label>
                   <input
                     pInputText
@@ -282,75 +234,6 @@
                     [value]="unitsPerPack(i)"
                     placeholder="—"
                   />
-                </div>
-
-                <div class="form-row__field form-row__field--narrow">
-                  <label [for]="'sku-' + i">{{ "app.label.pack.sku" | translate }}</label>
-                  <input
-                    pInputText
-                    [id]="'sku-' + i"
-                    class="w-full readonly-input"
-                    readonly
-                    [value]="row.get('sku')?.value"
-                    [placeholder]="'app.placeholder.auto' | translate"
-                  />
-                </div>
-
-                <div class="form-row__field">
-                  <label [for]="'barcode-' + i">{{ "app.label.barcode" | translate }}</label>
-                  <div class="field-icon">
-                    <i class="pi pi-qrcode" aria-hidden="true"></i>
-                    <input
-                      pInputText
-                      [id]="'barcode-' + i"
-                      formControlName="barcode"
-                      class="w-full"
-                      maxlength="20"
-                      [placeholder]="'app.placeholder.barcode' | translate"
-                    />
-                  </div>
-                  @if (packError(i, "barcode", "duplicate")) {
-                    <small class="p-error">{{ "app.error.pack.barcode.duplicate" | translate }}</small>
-                  } @else if (packError(i, "barcode", "pattern")) {
-                    <small class="p-error">{{ "app.error.pack.barcode.invalid" | translate }}</small>
-                  }
-                </div>
-
-                <div class="form-row__field form-row__field--narrow">
-                  <label class="required-field" [for]="'hsn-' + i">
-                    {{ "app.label.hsn.code" | translate }}
-                  </label>
-                  <input
-                    pInputText
-                    [id]="'hsn-' + i"
-                    formControlName="hsnCode"
-                    class="w-full"
-                    maxlength="8"
-                    [placeholder]="'app.placeholder.hsn.example' | translate"
-                  />
-                  @if (packError(i, "hsnCode")) {
-                    <small class="p-error">{{ "app.error.hsn.code" | translate }}</small>
-                  } @else if (packError(i, "hsnCode", "pattern")) {
-                    <small class="p-error">{{ "app.error.hsn.code.invalid" | translate }}</small>
-                  }
-                </div>
-
-                <div class="form-row__field form-row__field--gst">
-                  <label class="required-field" [for]="'gst-' + i">
-                    {{ "app.label.gst" | translate }}
-                  </label>
-                  <div class="field-icon">
-                    <i class="pi pi-percentage" aria-hidden="true"></i>
-                    <app-wrap-select
-                      [id]="'gst-' + i"
-                      formControlName="gstSlab"
-                      [options]="gstOptions"
-                      [placeholder]="'app.placeholder.gst' | translate"
-                    />
-                  </div>
-                  @if (packError(i, "gstSlab")) {
-                    <small class="p-error">{{ "app.error.gst.slab" | translate }}</small>
-                  }
                 </div>
 
                 <button

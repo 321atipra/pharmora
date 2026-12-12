@@ -27,13 +27,19 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
+import { WrapMultiSelectComponent } from '@/core/shared/wrap-multi-select/wrap-multi-select.component';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { MedicineService } from '@/core/service/medicine.service';
 import { CategoryService } from '@/core/service/category.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
-import { PackUnit, packUnitLabel } from '@/core/interface/pack-unit.interface';
+import {
+  PackUnit,
+  packUnitLabel,
+  sellableUnitsPerPack,
+  unitsPerPackLabel,
+} from '@/core/interface/pack-unit.interface';
 import {
   CreateMedicineRequest,
   GstSlab,
@@ -50,34 +56,56 @@ import {
   MedicinePackType,
   MedicinePrescriptionRequired,
   MedicineScheduleType,
+  MEDICINE_COMPOSITIONS,
   MEDICINE_TYPES,
   MEDICINE_TYPE_UNITS,
 } from '@/core/constrains/medicine.constant';
 
 interface PackRowValue {
+  medicineType: string;
   packUnitId: number | null;
   sku: string;
   barcode: string;
   hsnCode: string;
-  gstSlab: GstSlab;
 }
 
 interface MedicineFormValue {
   category: string;
   subCategory: string;
   brandName: string;
-  genericName: string;
-  strength: string;
-  medicineType: string;
+  compositions: string[];
   manufacturer: string;
   prescriptionRequired: PrescriptionRequired;
-  status: MedicineStatus;
   packs: PackRowValue[];
 }
 
 /** Base units allowed for a medicine type (null = any). */
 function unitsFor(type: string | null): readonly string[] | null {
   return (type && MEDICINE_TYPE_UNITS[type]) || null;
+}
+
+/** "Paracetamol + Caffeine" ⇄ ['Paracetamol', 'Caffeine'] — stored joined in genericName. */
+function splitComposition(value: string | undefined): string[] {
+  return (value ?? '')
+    .split('+')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function joinComposition(items: string[] | null | undefined): string {
+  return (items ?? []).join(' + ');
+}
+
+/** Sorted, de-duplicated types of a saved medicine's packs — for duplicate comparisons. */
+function typesOf(m: Medicine): string {
+  const types = m.packs?.length
+    ? m.packs.map((p) => p.medicineType ?? m.unitOfMeasure)
+    : [m.unitOfMeasure];
+  return [...new Set(types.map((t) => norm(t)))].sort().join('|');
+}
+
+function typesOfRows(rows: PackRowValue[]): string {
+  return [...new Set(rows.map((r) => norm(r.medicineType)))].sort().join('|');
 }
 
 /** Lower-cased, trimmed — for duplicate comparisons. */
@@ -95,26 +123,24 @@ function setFlag(control: AbstractControl | null, key: string, on: boolean): voi
 }
 
 /**
- * Pack rows: each pack must fit the medicine type (a Tablet is never ml), all
- * packs count the same base unit, and a pack size is picked only once.
+ * Pack rows: each pack must fit its row's type (a Tablet is never ml) and the
+ * same type + pack size is picked only once.
  */
 function packsValidator(packs: PackUnitService): ValidatorFn {
   return (form: AbstractControl): ValidationErrors | null => {
     const rows = (form.get('packs') as FormArray<FormGroup> | null)?.controls ?? [];
-    const allowed = unitsFor(form.get('medicineType')?.value as string | null);
-    const seen = new Set<number>();
-    let firstUnit: string | null = null;
+    const seen = new Set<string>();
     for (const row of rows) {
       const control = row.get('packUnitId');
+      const type = row.get('medicineType')?.value as string | null;
+      const allowed = unitsFor(type);
       const id = control?.value as number | null;
       const unit = id !== null ? (packs.getById(id)?.baseUnit ?? null) : null;
       const wrongType = !!unit && !!allowed && !allowed.includes(unit);
-      const mixed = !!unit && !wrongType && firstUnit !== null && unit !== firstUnit;
-      const duplicate = id !== null && seen.has(id);
-      if (unit && !wrongType && firstUnit === null) firstUnit = unit;
-      if (id !== null) seen.add(id);
+      const key = `${type}|${id}`;
+      const duplicate = id !== null && seen.has(key);
+      if (id !== null) seen.add(key);
       setFlag(control, 'wrongType', wrongType);
-      setFlag(control, 'mixedUnits', mixed);
       setFlag(control, 'duplicate', duplicate);
     }
     return null;
@@ -124,7 +150,8 @@ function packsValidator(packs: PackUnitService): ValidatorFn {
 /**
  * Add / Edit Medicine (BRD 3.1 / 3.2).
  *  Medicine details — code (auto), category › sub-category, brand name,
- *  generic name, strength, type, manufacturer, prescription required, status.
+ *  composition, manufacturer, prescription required.
+ *  Pack configuration rows carry the medicine type (Tablet, Syrup…).
  *  Pack configuration — repeatable rows: pack size (units per pack + base unit
  *  from the Pack Size master), SKU (auto), barcode, HSN, GST.
  * Supplier, invoice, purchase rate, batch, expiry and quantity are entered at Stock-In.
@@ -143,6 +170,7 @@ function packsValidator(packs: PackUnitService): ValidatorFn {
     TooltipModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
+    WrapMultiSelectComponent,
   ],
   templateUrl: './medicine-form.component.html',
   styleUrl: './medicine-form.component.scss',
@@ -171,6 +199,9 @@ export class MedicineFormComponent implements OnInit {
     .filter((c) => c.status === StatusConstant.ACTIVE)
     .map((c) => ({ label: c.name, value: c.name }));
   subCategoryOptions: SelectOption<string | number>[] = [];
+  /** Composition picker: common generics + every ingredient already used on a medicine. */
+  compositionOptions: SelectOption<string | number>[] = this.buildCompositionOptions();
+
   readonly typeOptions: SelectOption<string | number>[] = MEDICINE_TYPES.map((t) => ({
     label: t,
     value: t,
@@ -179,16 +210,8 @@ export class MedicineFormComponent implements OnInit {
     { label: 'Yes', value: MedicinePrescriptionRequired.YES },
     { label: 'No', value: MedicinePrescriptionRequired.NO },
   ];
-  readonly statusOptions: SelectOption<string | number>[] = [
-    { label: 'Active', value: StatusConstant.ACTIVE },
-    { label: 'Inactive', value: StatusConstant.INACTIVE },
-  ];
-  readonly gstOptions: SelectOption<string | number>[] = [0, 5, 12, 18, 28].map((r) => ({
-    label: `${r}%`,
-    value: r,
-  }));
 
-  /** Current GST of the chosen sub-category — suggested on each pack row. */
+  /** Current GST of the chosen sub-category — shown under Sub-Category and applied to every pack. */
   gstInfo: { rate: number; since: string } | null = null;
 
   readonly form: FormGroup = this.fb.group(
@@ -196,12 +219,9 @@ export class MedicineFormComponent implements OnInit {
       category: [null as string | null, Validators.required],
       subCategory: [{ value: null as string | null, disabled: true }, Validators.required],
       brandName: ['', [Validators.required, Validators.maxLength(120)]],
-      genericName: ['', Validators.maxLength(200)],
-      strength: ['', Validators.maxLength(40)],
-      medicineType: [null as string | null, Validators.required],
+      compositions: [[] as string[]],
       manufacturer: ['', Validators.maxLength(120)],
       prescriptionRequired: [null as string | null, Validators.required],
-      status: [StatusConstant.ACTIVE as string, Validators.required],
       packs: this.fb.array<FormGroup>([]),
     },
     { validators: packsValidator(this.packUnitService) },
@@ -215,11 +235,6 @@ export class MedicineFormComponent implements OnInit {
     return !!this.existing;
   }
 
-  /** Medicine code — shown read-only; generated on first save. */
-  get medicineCode(): string {
-    return this.existing ? this.service.codeOf(this.existing) : '';
-  }
-
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.existing = idParam ? this.service.getById(Number(idParam)) : undefined;
@@ -229,27 +244,29 @@ export class MedicineFormComponent implements OnInit {
         category: m.category,
         subCategory: m.subCategory || null,
         brandName: m.brandName,
-        genericName: m.genericName,
-        strength: m.strength ?? '',
-        medicineType: MEDICINE_TYPES.includes(m.unitOfMeasure) ? m.unitOfMeasure : null,
+        compositions: splitComposition(m.genericName),
         manufacturer: m.manufacturer,
         prescriptionRequired: m.prescriptionRequired,
-        status: m.status,
       });
+      this.compositionOptions = this.buildCompositionOptions(splitComposition(m.genericName));
       if (!this.categoryOptions.some((o) => o.value === m.category)) {
         this.categoryOptions = [...this.categoryOptions, { label: m.category, value: m.category }];
       }
+      // packs saved before the type moved onto the pack take the medicine's type
+      const legacyType = MEDICINE_TYPES.includes(m.unitOfMeasure) ? m.unitOfMeasure : undefined;
       if (m.packs?.length) {
-        m.packs.forEach((p) => this.packs.push(this.buildPack(p)));
+        m.packs.forEach((p) =>
+          this.packs.push(this.buildPack({ ...p, medicineType: p.medicineType ?? legacyType })),
+        );
       } else {
         // saved before pack configuration existed — start from its medicine-level values
         this.packs.push(
           this.buildPack({
+            medicineType: legacyType,
             packUnitId: null,
             sku: '',
             barcode: m.barcode,
             hsnCode: m.hsnCode,
-            gstSlab: m.gstSlab,
           }),
         );
       }
@@ -267,37 +284,44 @@ export class MedicineFormComponent implements OnInit {
       .get('subCategory')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.refreshGst());
-    // a new type clears packs that no longer fit it
-    this.form
-      .get('medicineType')
-      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((type: string | null) => {
-        const allowed = unitsFor(type);
-        for (const row of this.packs.controls) {
-          const pack = this.packOf(row.get('packUnitId')?.value as number | null);
-          if (pack && allowed && !allowed.includes(pack.baseUnit)) {
-            row.get('packUnitId')?.setValue(null);
-          }
-        }
-        this.cdr.markForCheck();
-      });
+  }
+
+  // ── Composition ──────────────────────────────────────────
+  private buildCompositionOptions(extra: string[] = []): SelectOption<string | number>[] {
+    const names = new Map<string, string>();
+    const add = (name: string): void => {
+      const key = name.trim().toLowerCase();
+      if (key && !names.has(key)) names.set(key, name.trim());
+    };
+    MEDICINE_COMPOSITIONS.forEach(add);
+    this.service.getAll().forEach((m) => splitComposition(m.genericName).forEach(add));
+    extra.forEach(add);
+    return [...names.values()]
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => ({ label: name, value: name }));
   }
 
   // ── Pack rows ────────────────────────────────────────────
   private buildPack(
     p?: Partial<Omit<MedicinePack, 'packUnitId'>> & { packUnitId: number | null },
   ): FormGroup {
-    const first = this.packs.length ? this.packs.at(0).getRawValue() : null;
-    return this.fb.group({
+    const row = this.fb.group({
+      medicineType: [p?.medicineType ?? null, Validators.required],
       packUnitId: [p?.packUnitId ?? null, Validators.required],
+      // not shown — kept so saved values survive an edit (SKU auto, barcode at stock-in)
       sku: [p?.sku ?? ''],
-      barcode: [p?.barcode ?? '', [Validators.maxLength(20), Validators.pattern(/^[A-Za-z0-9-]*$/)]],
-      hsnCode: [
-        p?.hsnCode ?? first?.hsnCode ?? '3004',
-        [Validators.required, Validators.pattern(/^\d{4,8}$/)],
-      ],
-      gstSlab: [p?.gstSlab ?? first?.gstSlab ?? this.gstInfo?.rate ?? null, Validators.required],
+      barcode: [p?.barcode ?? ''],
+      hsnCode: [p?.hsnCode ?? ''],
     });
+    // changing the type always resets the pack size — pick it again for the new type
+    row
+      .get('medicineType')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        row.get('packUnitId')?.setValue(null);
+        this.cdr.markForCheck();
+      });
+    return row;
   }
 
   addPack(): void {
@@ -312,9 +336,9 @@ export class MedicineFormComponent implements OnInit {
     return id !== null ? this.packUnitService.getById(id) : undefined;
   }
 
-  /** Pack sizes that fit the medicine type. */
-  get packOptions(): SelectOption<string | number>[] {
-    const type = this.form.get('medicineType')?.value as string | null;
+  /** Pack sizes that fit a row's medicine type. */
+  packOptionsFor(index: number): SelectOption<string | number>[] {
+    const type = this.packs.at(index)?.get('medicineType')?.value as string | null;
     if (!type) return [];
     const allowed = unitsFor(type);
     return this.packUnitService
@@ -326,7 +350,7 @@ export class MedicineFormComponent implements OnInit {
   /** "10 Tablets" — units per pack and base unit of a row's pack size. */
   unitsPerPack(index: number): string {
     const pack = this.packOf(this.packs.at(index)?.get('packUnitId')?.value as number | null);
-    return pack ? `${pack.quantity} ${pack.baseUnit}` : '';
+    return pack ? unitsPerPackLabel(pack) : '';
   }
 
   // ── Category / sub-category / GST ────────────────────────
@@ -375,14 +399,6 @@ export class MedicineFormComponent implements OnInit {
   private refreshGst(): void {
     const sub = this.findSubCategory();
     const rate = sub ? this.categoryService.gstOn(sub) : null;
-    if (rate) {
-      for (const row of this.packs.controls) {
-        const gst = row.get('gstSlab');
-        if (gst?.value == null || gst.value === this.gstInfo?.rate) {
-          gst?.setValue(rate.rate);
-        }
-      }
-    }
     this.gstInfo = rate
       ? {
           rate: rate.rate,
@@ -419,20 +435,7 @@ export class MedicineFormComponent implements OnInit {
     return this.submitted && !!this.packs.at(index)?.get(field)?.hasError(error);
   }
 
-  /** Pack barcodes must be unique — within this medicine and across others. */
-  private markBarcodes(value: MedicineFormValue): void {
-    const seen = new Set<string>();
-    value.packs.forEach((row, i) => {
-      const code = (row.barcode ?? '').trim();
-      const taken =
-        !!code &&
-        (seen.has(code) || this.service.isPackBarcodeTaken(code, this.existing?.id));
-      if (code) seen.add(code);
-      setFlag(this.packs.at(i).get('barcode'), 'duplicate', taken);
-    });
-  }
-
-  /** BRD 7.2 — same name, generic, strength, form and manufacturer as another medicine. */
+  /** BRD 7.2 — same name, composition, form(s) and manufacturer as another medicine. */
   private findDuplicate(value: MedicineFormValue): Medicine | undefined {
     return this.service
       .getAll()
@@ -440,9 +443,8 @@ export class MedicineFormComponent implements OnInit {
         (m) =>
           m.id !== this.existing?.id &&
           norm(m.brandName) === norm(value.brandName) &&
-          norm(m.genericName) === norm(value.genericName) &&
-          norm(m.strength) === norm(value.strength) &&
-          norm(m.unitOfMeasure) === norm(value.medicineType) &&
+          norm(m.genericName) === norm(joinComposition(value.compositions)) &&
+          typesOf(m) === typesOfRows(value.packs) &&
           norm(m.manufacturer) === norm(value.manufacturer),
       );
   }
@@ -451,7 +453,6 @@ export class MedicineFormComponent implements OnInit {
   onSubmit(): void {
     this.submitted = true;
     const value = this.form.getRawValue() as MedicineFormValue;
-    this.markBarcodes(value);
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       this.cdr.markForCheck();
@@ -491,12 +492,16 @@ export class MedicineFormComponent implements OnInit {
   }
 
   private save(value: MedicineFormValue): void {
+    // GST follows the sub-category's current rate; HSN keeps a saved value or the
+    // medicines default (3004). Barcodes are captured at stock-in.
+    const gst = (this.gstInfo?.rate ?? this.existing?.gstSlab ?? 0) as GstSlab;
     const packs: MedicinePack[] = value.packs.map((row) => ({
+      medicineType: row.medicineType,
       packUnitId: row.packUnitId as number,
       sku: row.sku,
-      barcode: row.barcode.trim() || undefined,
-      hsnCode: row.hsnCode.trim(),
-      gstSlab: row.gstSlab,
+      barcode: row.barcode?.trim() || undefined,
+      hsnCode: row.hsnCode?.trim() || this.existing?.hsnCode || '3004',
+      gstSlab: gst,
     }));
     const first = packs[0];
     const firstUnit = this.packOf(first.packUnitId);
@@ -506,9 +511,9 @@ export class MedicineFormComponent implements OnInit {
       category: value.category,
       subCategory: value.subCategory,
       brandName: value.brandName.trim(),
-      genericName: value.genericName.trim(),
-      strength: value.strength.trim() || undefined,
-      unitOfMeasure: value.medicineType,
+      genericName: joinComposition(value.compositions),
+      // medicine-level type mirrors the first pack (read by billing and the list)
+      unitOfMeasure: value.packs[0].medicineType,
       manufacturer: value.manufacturer.trim(),
       prescriptionRequired: rx,
       // keep a scheduled drug's schedule; otherwise follow the Rx flag
@@ -518,14 +523,15 @@ export class MedicineFormComponent implements OnInit {
           : previousSchedule && previousSchedule !== MedicineScheduleType.OTC
             ? previousSchedule
             : MedicineScheduleType.H,
-      status: value.status,
+      // no Status field — new medicines start Active, edits keep their status
+      status: this.existing?.status ?? ('Active' as MedicineStatus),
       packs,
       // medicine-level values read by billing — mirror the first pack
       hsnCode: first.hsnCode,
       gstSlab: first.gstSlab,
       barcode: first.barcode ?? '',
       packType: this.toPackType(firstUnit?.packType),
-      baseUnitConversionFactor: firstUnit?.quantity ?? 1,
+      baseUnitConversionFactor: firstUnit ? sellableUnitsPerPack(firstUnit) : 1,
     };
 
     if (this.existing) {

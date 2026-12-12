@@ -279,7 +279,8 @@
       "payment.status": "ଦେୟ ସ୍ଥିତି ବାଛନ୍ତୁ",
       "rack": "ଯେପରି A1-03",
       "same.as.mrp": "MRP ସହ ସମାନ",
-      "supplier.invoice.no": "ଇନଭଏସ୍‌ରେ ଛପା ଅନୁଯାୟୀ"
+      "supplier.invoice.no": "ଇନଭଏସ୍‌ରେ ଛପା ଅନୁଯାୟୀ",
+      "composition": "ଉପାଦାନ ବାଛନ୍ତୁ"
     }
   }
 }

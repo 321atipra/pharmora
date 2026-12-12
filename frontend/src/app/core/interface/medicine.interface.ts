@@ -6,6 +6,8 @@ export type GstSlab = 0 | 5 | 12 | 18 | 28;
 
 /** One pack the store buys / sells the medicine in (BRD 3.2). */
 export interface MedicinePack {
+  /** Medicine type / form of this pack: Tablet, Syrup… */
+  medicineType?: string;
   /** Pack Size master id — gives pack name, units per pack and base unit. */
   packUnitId: number;
   /** Unique pack code, system-generated (e.g. MED-0001-P1). */

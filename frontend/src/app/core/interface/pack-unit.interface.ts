@@ -40,6 +40,25 @@ export const BASE_UNITS: readonly string[] = [
   'Pieces',
 ];
 
+/**
+ * Measured contents (a 60 ml syrup, a 30 g tube, a 200-dose inhaler) are sold
+ * as one whole pack, not split.
+ */
+export const MEASURED_UNITS: readonly string[] = ['ml', 'g', 'Doses'];
+
+/**
+ * Sellable units in one pack: the count for counted units (Strip of 10
+ * Tablets → 10), 1 for measured contents (Bottle of 60 ml → 1).
+ */
+export function sellableUnitsPerPack(unit: Pick<PackUnit, 'quantity' | 'baseUnit'>): number {
+  return MEASURED_UNITS.includes(unit.baseUnit) ? 1 : unit.quantity;
+}
+
+/** Units per pack as shown on forms — just the number: "10", or "1" for a bottle / tube. */
+export function unitsPerPackLabel(unit: Pick<PackUnit, 'quantity' | 'baseUnit'>): string {
+  return String(sellableUnitsPerPack(unit));
+}
+
 /** Display name, e.g. "Strip of 10 Tablets", "Bottle of 100 ml". */
 export function packUnitLabel(unit: Pick<PackUnit, 'packType' | 'quantity' | 'baseUnit'>): string {
   return `${unit.packType} of ${unit.quantity} ${unit.baseUnit}`;

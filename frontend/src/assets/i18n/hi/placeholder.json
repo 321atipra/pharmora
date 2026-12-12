@@ -277,7 +277,8 @@
       "payment.status": "भुगतान स्थिति चुनें",
       "rack": "जैसे A1-03",
       "same.as.mrp": "MRP के समान",
-      "supplier.invoice.no": "इनवॉइस पर छपा हुआ"
+      "supplier.invoice.no": "इनवॉइस पर छपा हुआ",
+      "composition": "सामग्री चुनें"
     }
   }
 }

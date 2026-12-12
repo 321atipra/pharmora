@@ -49,7 +49,7 @@ import {
   calcSummary,
   StockInService,
 } from '@/core/service/stock-in.service';
-import { packUnitLabel } from '@/core/interface/pack-unit.interface';
+import { packUnitLabel, unitsPerPackLabel } from '@/core/interface/pack-unit.interface';
 import { GstSlab, Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import {
@@ -385,7 +385,7 @@ export class StockInFormComponent implements OnInit {
     return {
       code: this.medicineService.codeOf(medicine),
       type: medicine.unitOfMeasure,
-      units: unit ? `${unit.quantity} ${unit.baseUnit}` : '—',
+      units: unit ? unitsPerPackLabel(unit) : '—',
       stock: this.batchService.stockOf(medicine.id, packUnitId ?? undefined),
     };
   }
