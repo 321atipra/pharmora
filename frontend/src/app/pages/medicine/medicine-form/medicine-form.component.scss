@@ -18,3 +18,136 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* count pill next to the "Forms & Packs" header */
+.row-count {
+  min-width: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--app-primary-dark);
+  color: #ffffff;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.row-add-btn {
+  margin-left: auto;
+}
+
+.forms-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  color: var(--app-text-sec);
+}
+
+.forms-footnote {
+  margin-top: 0.5rem;
+}
+
+/* one form per row: index · type · packs · GST · remove */
+.form-row {
+  --row-label-h: 1.5rem;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--app-border);
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  &__index {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc(var(--row-label-h) + (2.5rem - 1.75rem) / 2);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
+    color: var(--app-primary-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  &__field {
+    flex: 1 1 0;
+    min-width: 0;
+
+    &--wide {
+      flex: 2 1 0;
+    }
+
+    &--gst {
+      flex: 1 1 0;
+      min-width: 10rem;
+    }
+
+    label {
+      display: block;
+      height: var(--row-label-h);
+      margin: 0;
+      padding-bottom: 0.3rem;
+      line-height: 1.2rem;
+    }
+  }
+
+  &__remove {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: var(--row-label-h);
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #ffffff;
+    border: 1px solid color-mix(in srgb, var(--app-danger) 35%, #ffffff);
+    color: var(--app-danger);
+    transition: background 0.15s, color 0.15s;
+
+    &:hover:not(:disabled) {
+      background: var(--app-danger);
+      color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--app-danger);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media screen and (max-width: 991px) {
+  .form-row {
+    flex-wrap: wrap;
+
+    &__field,
+    &__field--wide,
+    &__field--gst {
+      flex: 1 1 100%;
+    }
+
+    &__index {
+      margin-top: 0;
+    }
+
+    &__remove {
+      margin-top: 0;
+      margin-left: auto;
+    }
+  }
+}

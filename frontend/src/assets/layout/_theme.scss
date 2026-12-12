@@ -956,7 +956,8 @@ body::-webkit-scrollbar {
 
   input.p-inputtext,
   .p-inputtext,
-  .p-select-label {
+  .p-select-label,
+  .p-multiselect-label {
     padding-left: 2.4rem !important;
   }
 }
@@ -974,6 +975,7 @@ body::-webkit-scrollbar {
 .form-card {
   .p-inputtext,
   .p-select,
+  .p-multiselect,
   .p-datepicker-input {
     height: 2.5rem !important;
     font-size: 0.9rem !important;

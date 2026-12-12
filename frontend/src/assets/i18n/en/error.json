@@ -229,7 +229,16 @@
       "sub.category": "Sub-category is required",
       "effective.from": "Effective date is required",
       "effective.from.before": "Must be after the current rate’s start date",
-      "medicine.type": "Medicine type is required"
+      "medicine.type": "Medicine type is required",
+      "pack.size": "Select at least one pack size",
+      "pack.quantity": "Enter a quantity of at least 1",
+      "base.unit": "Base unit is required",
+      "pack.size.duplicate": "This pack size already exists",
+      "pack.size.in.use": "Medicines use this pack size; it cannot be deleted",
+      "pack.size.mixed": "Pick pack sizes of the same unit (all tablets, or all ml)",
+      "pack.size.wrong.type": "These pack sizes don’t fit the medicine type (e.g. a tablet can’t be in ml)",
+      "form.duplicate": "This type is already added",
+      "form.in.use": "This form has stock or transactions and cannot be removed"
     }
   }
 }

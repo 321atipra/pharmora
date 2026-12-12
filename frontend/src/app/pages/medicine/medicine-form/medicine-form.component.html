@@ -10,11 +10,13 @@
   (actionClick)="onBreadcrumbAction($event)"
 />
 
-<!-- Category → Sub-Category → Medicine Name. GST comes from the sub-category;
-     schedule, pack, batch, expiry, MRP and barcodes are added at stock-in. -->
+<!-- Medicine (category › sub-category › name) with one row per form
+     (type · packs · GST). Batch, expiry, MRP, purchase rate and
+     barcodes are captured at stock-in. -->
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="form-card form-card--stack">
     <div class="grid formgrid">
+      <!-- Medicine -->
       <div class="col-12 form-split">
         <div class="grid formgrid">
           <div class="col-12">
@@ -73,6 +75,13 @@
               <small class="p-error">
                 {{ "app.error.sub.category" | translate }}
               </small>
+            } @else if (gstInfo) {
+              <small class="hint-text">
+                {{ "app.label.sub.category.rate" | translate }}: {{ gstInfo.rate }}%
+                @if (gstInfo.since) {
+                  · {{ "app.label.from" | translate }} {{ gstInfo.since }}
+                }
+              </small>
             }
           </div>
 
@@ -101,47 +110,134 @@
               </small>
             }
           </div>
+        </div>
+      </div>
 
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="medicineType">
-              {{ "app.label.medicine.type" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-box" aria-hidden="true"></i>
-              <app-wrap-select
-                id="medicineType"
-                formControlName="medicineType"
-                [options]="typeOptions"
-                [placeholder]="'app.placeholder.medicine.type' | translate"
+      <!-- Forms: one row per type -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-box"></i></span>
+              {{ "app.label.forms.packs" | translate }}
+              <span class="row-count">{{ forms.length }}</span>
+              <p-button
+                type="button"
+                class="row-add-btn"
+                icon="pi pi-plus"
+                size="small"
+                [label]="'app.label.add' | translate"
+                [attr.aria-label]="'app.label.add.form' | translate"
+                (onClick)="addForm()"
               />
             </div>
-            @if (hasError("medicineType")) {
-              <small class="p-error">
-                {{ "app.error.medicine.type" | translate }}
-              </small>
-            }
           </div>
 
-          <div class="col-12 md:col-4 field">
-            <label for="gst">
-              {{ "app.label.gst" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-percentage" aria-hidden="true"></i>
-              <input
-                pInputText
-                id="gst"
-                class="w-full"
-                readonly
-                [value]="gstInfo ? gstInfo.rate + '%' : ''"
-                [placeholder]="'app.placeholder.gst.from.sub.category' | translate"
-              />
-            </div>
-            <small class="hint-text">
-              @if (gstInfo?.since) {
-                {{ "app.label.from" | translate }} {{ gstInfo?.since }} ·
-              }
-              {{ "app.label.gst.from.sub.category" | translate }}
+          <div class="col-12" formArrayName="forms">
+            <p class="forms-hint">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              {{ "app.label.forms.hint" | translate }}
+            </p>
+
+            @for (row of forms.controls; track row; let i = $index) {
+              <div class="form-row" [formGroupName]="i">
+                <span class="form-row__index">{{ i + 1 }}</span>
+
+                <div class="form-row__field">
+                  <label class="required-field" [for]="'type-' + i">
+                    {{ "app.label.medicine.type" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-th-large" aria-hidden="true"></i>
+                    <app-wrap-select
+                      [id]="'type-' + i"
+                      formControlName="medicineType"
+                      [options]="typeOptions"
+                      [placeholder]="'app.placeholder.medicine.type' | translate"
+                    />
+                  </div>
+                  @if (rowError(i, "medicineType")) {
+                    <small class="p-error">
+                      {{ "app.error.medicine.type" | translate }}
+                    </small>
+                  } @else if (rowError(i, "medicineType", "duplicate")) {
+                    <small class="p-error">
+                      {{ "app.error.form.duplicate" | translate }}
+                    </small>
+                  }
+                </div>
+
+                <div class="form-row__field form-row__field--wide">
+                  <label class="required-field" [for]="'packs-' + i">
+                    {{ "app.label.pack.sizes" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-inbox" aria-hidden="true"></i>
+                    <app-wrap-multi-select
+                      [id]="'packs-' + i"
+                      formControlName="packUnitIds"
+                      [options]="packOptionsFor(i)"
+                      [placeholder]="
+                        (row.get('medicineType')?.value
+                          ? 'app.placeholder.pack.sizes'
+                          : 'app.placeholder.select.type.first'
+                        ) | translate
+                      "
+                    />
+                  </div>
+                  @if (rowError(i, "packUnitIds")) {
+                    <small class="p-error">
+                      {{ "app.error.pack.size" | translate }}
+                    </small>
+                  } @else if (rowError(i, "packUnitIds", "wrongType")) {
+                    <small class="p-error">
+                      {{ "app.error.pack.size.wrong.type" | translate }}
+                    </small>
+                  } @else if (rowError(i, "packUnitIds", "mixedUnits")) {
+                    <small class="p-error">
+                      {{ "app.error.pack.size.mixed" | translate }}
+                    </small>
+                  }
+                </div>
+
+                <div class="form-row__field form-row__field--gst">
+                  <label class="required-field" [for]="'gst-' + i">
+                    {{ "app.label.gst" | translate }}
+                  </label>
+                  <div class="field-icon">
+                    <i class="pi pi-percentage" aria-hidden="true"></i>
+                    <app-wrap-select
+                      [id]="'gst-' + i"
+                      formControlName="gstSlab"
+                      [options]="gstOptions"
+                      [placeholder]="'app.placeholder.gst' | translate"
+                    />
+                  </div>
+                  @if (rowError(i, "gstSlab")) {
+                    <small class="p-error">
+                      {{ "app.error.gst.slab" | translate }}
+                    </small>
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  class="form-row__remove"
+                  [disabled]="forms.length === 1"
+                  [pTooltip]="'app.label.remove' | translate"
+                  tooltipPosition="top"
+                  [attr.aria-label]="'app.label.remove' | translate"
+                  (click)="removeForm(i)"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            }
+
+            <small class="hint-text forms-footnote">
+              {{ "app.label.pack.size.hint" | translate }}
+              <a class="inline-link" routerLink="/pack-size">{{ "app.title.pack.sizes" | translate }}</a>
+              · {{ "app.label.stock.in.later" | translate }}
             </small>
           </div>
         </div>

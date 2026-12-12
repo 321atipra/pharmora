@@ -1,0 +1,124 @@
+<p-toast />
+
+<app-breadcrumbs
+  icon="fa-solid fa-boxes-stacked"
+  [title]="'app.title.pack.sizes' | translate"
+  [subtitle]="'app.title.pack.sizes.subtitle' | translate"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
+</app-breadcrumbs>
+
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
+  <app-common-table
+    [data]="rows()"
+    [totalRecords]="rows().length"
+    [config]="TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>
+
+<!-- Add / Edit pack size -->
+<p-dialog
+  [visible]="dialogOpen()"
+  (visibleChange)="dialogOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="pack-dialog"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="pack-dialog__head">
+      <span class="pack-dialog__icon"><i class="pi pi-box"></i></span>
+      {{ (editId !== null ? "app.title.edit.pack.size" : "app.title.add.pack.size") | translate }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="grid formgrid">
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="packType">
+          {{ "app.label.pack.type" | translate }}
+        </label>
+        <app-wrap-select
+          id="packType"
+          formControlName="packType"
+          [options]="packTypeOptions"
+          [placeholder]="'app.placeholder.pack.type' | translate"
+        />
+        @if (hasError("packType")) {
+          <small class="p-error">{{ "app.error.pack.type" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="quantity">
+          {{ "app.label.quantity" | translate }}
+        </label>
+        <p-inputNumber
+          inputId="quantity"
+          formControlName="quantity"
+          class="w-full"
+          styleClass="w-full"
+          [min]="1"
+          [useGrouping]="false"
+          [placeholder]="'app.placeholder.pack.quantity' | translate"
+        />
+        @if (hasError("quantity")) {
+          <small class="p-error">{{ "app.error.pack.quantity" | translate }}</small>
+        } @else if (hasError("quantity", "min")) {
+          <small class="p-error">{{ "app.error.pack.quantity" | translate }}</small>
+        } @else if (hasError("quantity", "duplicate")) {
+          <small class="p-error">{{ "app.error.pack.size.duplicate" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="baseUnit">
+          {{ "app.label.base.unit" | translate }}
+        </label>
+        <app-wrap-select
+          id="baseUnit"
+          formControlName="baseUnit"
+          [options]="baseUnitOptions"
+          [placeholder]="'app.placeholder.base.unit' | translate"
+        />
+        @if (hasError("baseUnit")) {
+          <small class="p-error">{{ "app.error.base.unit" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12">
+        <div class="pack-preview">
+          <i class="pi pi-eye" aria-hidden="true"></i>
+          {{ "app.label.shown.as" | translate }}:
+          <strong>{{ preview || "—" }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="pack-dialog__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="dialogOpen.set(false)"
+      />
+      <p-button
+        type="submit"
+        [label]="(editId !== null ? 'app.label.update' : 'app.label.save') | translate"
+        icon="pi pi-save"
+      />
+    </div>
+  </form>
+</p-dialog>

@@ -194,7 +194,11 @@
       "add.city": "शहर जोड़ें",
       "edit.city": "शहर संपादित करें",
       "edit.pour": "पोर संपादित करें",
-      "create.production": "उत्पादन बनाएँ"
+      "create.production": "उत्पादन बनाएँ",
+      "pack.sizes": "पैक आकार",
+      "pack.sizes.subtitle": "दवाइयाँ कैसे पैक होती हैं — 10 की स्ट्रिप, 100 ml की बोतल…",
+      "add.pack.size": "पैक आकार जोड़ें",
+      "edit.pack.size": "पैक आकार संपादित करें"
     }
   }
 }

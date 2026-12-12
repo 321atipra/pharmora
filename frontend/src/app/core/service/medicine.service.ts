@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import {
   CreateMedicineRequest,
+  GstSlab,
   Medicine,
 } from '../interface/medicine.interface';
 
@@ -258,6 +259,24 @@ export class MedicineService {
         m.category === category &&
         (subCategory === null || m.subCategory === subCategory)
           ? { ...m, ...changes }
+          : m,
+      ),
+    );
+  }
+
+  /** Move medicines of a sub-category from its old GST rate to the new one. */
+  cascadeGst(
+    category: string,
+    subCategory: string,
+    oldRate: GstSlab | null,
+    newRate: GstSlab,
+  ): void {
+    this._items.update((items) =>
+      items.map((m) =>
+        m.category === category &&
+        m.subCategory === subCategory &&
+        (oldRate === null || m.gstSlab === oldRate)
+          ? { ...m, gstSlab: newRate }
           : m,
       ),
     );

@@ -767,7 +767,21 @@
       "gst.history": "जीएसटी इतिहास",
       "from": "से",
       "medicine.type": "दवा का प्रकार",
-      "gst.from.sub.category": "उप-श्रेणी पर निर्धारित"
+      "gst.from.sub.category": "उप-श्रेणी पर निर्धारित",
+      "pack.size": "पैक आकार",
+      "pack.size.hint": "जिन पैकों में आती है, सभी चुनें। सूची में नहीं? यहाँ जोड़ें",
+      "base.unit": "आधार इकाई",
+      "shown.as": "ऐसे दिखेगा",
+      "pack.size.saved": "पैक आकार सहेजा गया",
+      "pack.size.updated": "पैक आकार अपडेट हुआ",
+      "pack.size.deleted": "पैक आकार हटाया गया",
+      "pack.sizes": "पैक आकार",
+      "sub.category.rate": "उप-श्रेणी दर",
+      "forms.packs": "रूप और पैक",
+      "forms.hint": "हर रूप के लिए एक पंक्ति जोड़ें, जैसे टैबलेट और सिरप",
+      "add.form": "रूप जोड़ें",
+      "stock.in.later": "बैच, समाप्ति, MRP, खरीद दर और बारकोड स्टॉक-इन पर जोड़े जाते हैं",
+      "forms": "रूप"
     }
   }
 }

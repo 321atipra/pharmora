@@ -15,8 +15,11 @@ export interface Medicine {
   prescriptionRequired: PrescriptionRequired;
   hsnCode: string;
   gstSlab: GstSlab;
+  /** Medicine type / form: Tablet, Syrup… */
   unitOfMeasure: string;
   packType: PackType;
+  /** Pack sizes this medicine comes in (Pack Size master ids), e.g. strip of 15 + box of 10 strips. */
+  packUnitIds?: number[];
   baseUnitConversionFactor: number;
   reorderLevel: number;
   rackLocation: string;

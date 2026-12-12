@@ -795,7 +795,21 @@
       "gst.history": "GST history",
       "from": "from",
       "medicine.type": "Medicine Type",
-      "gst.from.sub.category": "set on the sub-category"
+      "gst.from.sub.category": "set on the sub-category",
+      "pack.size": "Pack Size",
+      "pack.size.hint": "Pick every pack it comes in. Not in the list? Add it in",
+      "base.unit": "Base Unit",
+      "shown.as": "Shown as",
+      "pack.size.saved": "Pack size saved",
+      "pack.size.updated": "Pack size updated",
+      "pack.size.deleted": "Pack size deleted",
+      "pack.sizes": "Pack Sizes",
+      "sub.category.rate": "Sub-category rate",
+      "forms.packs": "Forms & Packs",
+      "forms.hint": "Add one row per form, e.g. Tablet and Syrup",
+      "add.form": "Add form",
+      "stock.in.later": "Batch, expiry, MRP, purchase rate and barcodes are added at stock-in",
+      "forms": "Forms"
     }
   }
 }

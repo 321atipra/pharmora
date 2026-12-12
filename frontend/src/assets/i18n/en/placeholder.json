@@ -263,7 +263,12 @@
       "medicine.name": "Enter medicine name",
       "effective.from": "Select date",
       "medicine.type": "Select type",
-      "gst.from.sub.category": "Select a sub-category"
+      "gst.from.sub.category": "Select a sub-category",
+      "pack.size": "Select pack size",
+      "base.unit": "Select base unit",
+      "pack.quantity": "e.g. 10",
+      "pack.sizes": "Select pack sizes",
+      "select.type.first": "Select medicine type first"
     }
   }
 }

@@ -263,16 +263,23 @@ export class CategoryFormComponent implements OnInit {
       };
       if (before && sub.id !== null) {
         this.service.update(sub.id, payload);
-        // name / current-GST change applies to all medicines of the sub-category
+        // new current GST → medicines still on the old rate follow it
+        // (a medicine with its own rate keeps it)
         if (
-          before.name !== payload.name ||
+          payload.defaultGstSlab !== null &&
           before.defaultGstSlab !== payload.defaultGstSlab
         ) {
+          this.medicineService.cascadeGst(
+            header.name,
+            before.name,
+            before.defaultGstSlab as GstSlab | null,
+            payload.defaultGstSlab as GstSlab,
+          );
+        }
+        // rename → every medicine of the sub-category
+        if (before.name !== payload.name) {
           this.medicineService.cascadeCategory(header.name, before.name, {
             subCategory: payload.name,
-            ...(payload.defaultGstSlab !== null
-              ? { gstSlab: payload.defaultGstSlab as GstSlab }
-              : {}),
           });
         }
       } else {

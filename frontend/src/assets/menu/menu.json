@@ -25,9 +25,18 @@
         "menuId": ["MN200002"]
       },
       {
+        "subMenuId": "200003",
+        "subMenuName": "Pack Sizes",
+        "subMenuPosition": 3,
+        "icon": "pi pi-inbox",
+        "mobileIcon": "home",
+        "routerLink": "/pack-size",
+        "menuId": ["MN200003"]
+      },
+      {
         "subMenuId": "200004",
         "subMenuName": "Discounts",
-        "subMenuPosition": 3,
+        "subMenuPosition": 4,
         "icon": "pi pi-percentage",
         "mobileIcon": "home",
         "routerLink": "/discount",
@@ -36,7 +45,7 @@
       {
         "subMenuId": "700001",
         "subMenuName": "Staff",
-        "subMenuPosition": 4,
+        "subMenuPosition": 5,
         "icon": "pi pi-id-card",
         "mobileIcon": "home",
         "routerLink": "/staff",

@@ -194,7 +194,11 @@
       "payroll": "Payroll",
       "details": "Details",
       "add.project": "Add Project",
-      "edit.project": "Edit Project"
+      "edit.project": "Edit Project",
+      "pack.sizes": "Pack Sizes",
+      "pack.sizes.subtitle": "How medicines are packed — strip of 10, bottle of 100 ml…",
+      "add.pack.size": "Add Pack Size",
+      "edit.pack.size": "Edit Pack Size"
     }
   }
 }

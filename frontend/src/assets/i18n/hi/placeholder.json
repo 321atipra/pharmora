@@ -261,7 +261,12 @@
       "medicine.name": "दवा का नाम दर्ज करें",
       "effective.from": "तिथि चुनें",
       "medicine.type": "प्रकार चुनें",
-      "gst.from.sub.category": "उप-श्रेणी चुनें"
+      "gst.from.sub.category": "उप-श्रेणी चुनें",
+      "pack.size": "पैक आकार चुनें",
+      "base.unit": "आधार इकाई चुनें",
+      "pack.quantity": "जैसे 10",
+      "pack.sizes": "पैक आकार चुनें",
+      "select.type.first": "पहले दवा का प्रकार चुनें"
     }
   }
 }

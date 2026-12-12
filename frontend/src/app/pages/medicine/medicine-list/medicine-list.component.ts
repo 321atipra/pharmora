@@ -23,11 +23,19 @@ import { MedicineService } from '@/core/service/medicine.service';
 import { Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
-import { MedicineScheduleType } from '@/core/constrains/medicine.constant';
+import { MEDICINE_TYPES } from '@/core/constrains/medicine.constant';
+import { PackUnitService } from '@/core/service/pack-unit.service';
+import { packUnitLabel } from '@/core/interface/pack-unit.interface';
 import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
+
+/** A medicine form plus the text shown in the list's display columns. */
+interface MedicineRow extends Medicine {
+  packsDisplay: string;
+  gstDisplay: string;
+}
 
 @Component({
   selector: 'app-medicine-list',
@@ -48,6 +56,7 @@ import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.co
 })
 export class MedicineListComponent {
   private readonly service = inject(MedicineService);
+  private readonly packUnitService = inject(PackUnitService);
   private readonly router = inject(Router);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -68,11 +77,9 @@ export class MedicineListComponent {
   // ── Filter state ──────────────────────────────────
   /** Filter model bound to the shared `app-common-filters` bar. */
   filters: Record<string, unknown> = {
-    searchGeneric: '',
-    searchBrand: '',
-    searchBarcode: '',
+    searchName: '',
+    selectedType: null,
     selectedCategory: null,
-    selectedSchedule: null,
     selectedStatus: null,
   };
 
@@ -81,18 +88,15 @@ export class MedicineListComponent {
     dataKey: 'id',
     hasAccordian: false,
     desktopColumns: {
-      genericName: 'app.label.generic.name',
-      brandName: 'app.label.brand.name',
-      manufacturer: 'app.label.manufacturer',
+      brandName: 'app.label.medicine.name',
+      unitOfMeasure: 'app.label.medicine.type',
+      packsDisplay: 'app.label.pack.sizes',
       category: 'app.label.category',
-      scheduleType: 'app.label.schedule.type',
-      prescriptionRequired: 'app.label.prescription.required',
-      barcode: 'app.label.barcode',
-      mrp: 'app.label.mrp',
+      subCategory: 'app.label.sub.category',
+      gstDisplay: 'app.label.gst',
       status: 'app.label.status',
     },
-    tagColumns: ['scheduleType', 'status'],
-    formattedColumns: { currency: ['mrp'] },
+    tagColumns: ['status'],
     avatarKey: 'brandName',
     mobileHeader: [
       { key: 'brandName', position: 'left' },
@@ -100,12 +104,10 @@ export class MedicineListComponent {
       { key: 'status', position: 'right' },
     ],
     mobileSubHeader: {
-      manufacturer: 'app.label.manufacturer',
+      packsDisplay: 'app.label.pack.sizes',
       category: 'app.label.category',
-      scheduleType: 'app.label.schedule.type',
-      prescriptionRequired: 'app.label.prescription.required',
-      barcode: 'app.label.barcode',
-      mrp: 'app.label.mrp',
+      subCategory: 'app.label.sub.category',
+      gstDisplay: 'app.label.gst',
     },
     actions: [
       {
@@ -126,12 +128,10 @@ export class MedicineListComponent {
   };
 
   readonly categoryOptions: SelectOption[] = this.buildCategoryOptions();
-  readonly scheduleOptions: SelectOption[] = [
-    { label: 'OTC', value: MedicineScheduleType.OTC },
-    { label: 'H', value: MedicineScheduleType.H },
-    { label: 'H1', value: MedicineScheduleType.H1 },
-    { label: 'X', value: MedicineScheduleType.X },
-  ];
+  readonly typeOptions: SelectOption[] = MEDICINE_TYPES.map((t) => ({
+    label: t,
+    value: t,
+  }));
   readonly statusOptions: SelectOption[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },
@@ -139,22 +139,17 @@ export class MedicineListComponent {
 
   readonly FILTER_FIELDS: FilterField[] = [
     {
-      key: 'searchGeneric',
-      label: 'app.label.generic.name',
+      key: 'searchName',
+      label: 'app.label.medicine.name',
       type: 'text',
-      placeholder: 'app.placeholder.generic.name',
+      placeholder: 'app.placeholder.medicine.name',
     },
     {
-      key: 'searchBrand',
-      label: 'app.label.brand.name',
-      type: 'text',
-      placeholder: 'app.placeholder.brand.name',
-    },
-    {
-      key: 'searchBarcode',
-      label: 'app.label.barcode',
-      type: 'text',
-      placeholder: 'app.placeholder.barcode',
+      key: 'selectedType',
+      label: 'app.label.medicine.type',
+      type: 'select',
+      placeholder: 'app.placeholder.medicine.type',
+      options: this.typeOptions,
     },
     {
       key: 'selectedCategory',
@@ -162,13 +157,6 @@ export class MedicineListComponent {
       type: 'select',
       placeholder: 'app.placeholder.category',
       options: this.categoryOptions,
-    },
-    {
-      key: 'selectedSchedule',
-      label: 'app.label.schedule.type',
-      type: 'select',
-      placeholder: 'app.placeholder.schedule.type',
-      options: this.scheduleOptions,
     },
     {
       key: 'selectedStatus',
@@ -180,10 +168,10 @@ export class MedicineListComponent {
   ];
 
   /** Filtered rows shown in the table. */
-  readonly medicines = signal<Medicine[]>(this.service.getAll());
+  readonly medicines = signal<MedicineRow[]>(this.toRows(this.service.getAll()));
 
   /** Full catalog — drives the summary cards (stable, not affected by filters). */
-  private readonly allRows = signal<Medicine[]>(this.service.getAll());
+  private readonly allRows = signal<MedicineRow[]>(this.toRows(this.service.getAll()));
 
   /** Table loading flag — surfaces the shared table's loading overlay. */
   readonly loading = signal(false);
@@ -194,9 +182,17 @@ export class MedicineListComponent {
     return [
       {
         label: 'app.label.total.medicines',
-        value: rows.length,
+        // one medicine = one name in a sub-category, whatever its forms
+        value: new Set(rows.map((m) => `${m.category}|${m.subCategory}|${m.brandName}`))
+          .size,
         icon: 'pi pi-box',
         variant: 'primary',
+      },
+      {
+        label: 'app.label.forms',
+        value: rows.length,
+        icon: 'pi pi-th-large',
+        variant: 'info',
       },
       {
         label: 'app.label.active',
@@ -205,19 +201,27 @@ export class MedicineListComponent {
         variant: 'success',
       },
       {
-        label: 'app.label.prescription.required',
-        value: rows.filter((m) => m.prescriptionRequired === 'Yes').length,
-        icon: 'pi pi-file-edit',
-        variant: 'accent',
-      },
-      {
-        label: 'app.label.otc',
-        value: rows.filter((m) => m.scheduleType === 'OTC').length,
-        icon: 'pi pi-shopping-cart',
-        variant: 'info',
+        label: 'app.label.inactive',
+        value: rows.filter((m) => m.status !== StatusConstant.ACTIVE).length,
+        icon: 'pi pi-ban',
+        variant: 'danger',
       },
     ];
   });
+
+  /** Adds the display columns (pack sizes, GST) to each form. */
+  private toRows(items: Medicine[]): MedicineRow[] {
+    return items.map((m) => ({
+      ...m,
+      packsDisplay:
+        (m.packUnitIds ?? [])
+          .map((id) => this.packUnitService.getById(id))
+          .filter((u) => !!u)
+          .map((u) => packUnitLabel(u))
+          .join(', ') || '—',
+      gstDisplay: `${m.gstSlab}%`,
+    }));
+  }
 
   private buildCategoryOptions(): SelectOption[] {
     const names = Array.from(
@@ -230,7 +234,7 @@ export class MedicineListComponent {
     // Brief loading pass so the shared table's loading state surfaces (and the
     // screen behaves like it will once wired to a real backend).
     this.loading.set(true);
-    const all = this.service.getAll();
+    const all = this.toRows(this.service.getAll());
     this.allRows.set(all);
     setTimeout(() => {
       this.medicines.set(this.applyFilters(all));
@@ -238,28 +242,18 @@ export class MedicineListComponent {
     }, 300);
   }
 
-  private applyFilters(rows: Medicine[]): Medicine[] {
-    const generic = ((this.filters['searchGeneric'] as string) || '')
+  private applyFilters(rows: MedicineRow[]): MedicineRow[] {
+    const name = ((this.filters['searchName'] as string) || '')
       .trim()
       .toLowerCase();
-    const brand = ((this.filters['searchBrand'] as string) || '')
-      .trim()
-      .toLowerCase();
-    const barcode = ((this.filters['searchBarcode'] as string) || '')
-      .trim()
-      .toLowerCase();
+    const type = (this.filters['selectedType'] as string | null) ?? null;
     const category =
       (this.filters['selectedCategory'] as string | null) ?? null;
-    const schedule =
-      (this.filters['selectedSchedule'] as string | null) ?? null;
     const status = (this.filters['selectedStatus'] as string | null) ?? null;
     return rows.filter((m) => {
-      if (generic && !m.genericName.toLowerCase().includes(generic))
-        return false;
-      if (brand && !m.brandName.toLowerCase().includes(brand)) return false;
-      if (barcode && !m.barcode.toLowerCase().includes(barcode)) return false;
+      if (name && !m.brandName.toLowerCase().includes(name)) return false;
+      if (type && m.unitOfMeasure !== type) return false;
       if (category && m.category !== category) return false;
-      if (schedule && m.scheduleType !== schedule) return false;
       if (status && m.status !== status) return false;
       return true;
     });

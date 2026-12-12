@@ -49,3 +49,24 @@ export const MEDICINE_TYPES: readonly string[] = [
   'Spray',
   'Other',
 ];
+
+/**
+ * Which pack base units fit each medicine type — a Tablet is packed in
+ * tablets (strip/bottle/box of N tablets), never in ml. Missing type = any.
+ */
+export const MEDICINE_TYPE_UNITS: Readonly<Record<string, readonly string[]>> = {
+  Tablet: ['Tablets'],
+  Capsule: ['Capsules'],
+  Syrup: ['ml'],
+  Suspension: ['ml'],
+  Injection: ['ml', 'Units'],
+  Drops: ['ml'],
+  Lotion: ['ml'],
+  Cream: ['g'],
+  Ointment: ['g'],
+  Gel: ['g'],
+  Powder: ['g', 'Units'],
+  Sachet: ['Units', 'g'],
+  Inhaler: ['Doses'],
+  Spray: ['Doses', 'ml'],
+};

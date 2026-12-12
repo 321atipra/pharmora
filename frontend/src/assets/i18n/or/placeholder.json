@@ -263,7 +263,12 @@
       "medicine.name": "ଔଷଧ ନାମ ଲେଖନ୍ତୁ",
       "effective.from": "ତାରିଖ ବାଛନ୍ତୁ",
       "medicine.type": "ପ୍ରକାର ବାଛନ୍ତୁ",
-      "gst.from.sub.category": "ଉପ-ବର୍ଗ ବାଛନ୍ତୁ"
+      "gst.from.sub.category": "ଉପ-ବର୍ଗ ବାଛନ୍ତୁ",
+      "pack.size": "ପ୍ୟାକ୍ ଆକାର ବାଛନ୍ତୁ",
+      "base.unit": "ମୂଳ ୟୁନିଟ୍ ବାଛନ୍ତୁ",
+      "pack.quantity": "ଯେପରି 10",
+      "pack.sizes": "ପ୍ୟାକ୍ ଆକାର ବାଛନ୍ତୁ",
+      "select.type.first": "ପ୍ରଥମେ ଔଷଧ ପ୍ରକାର ବାଛନ୍ତୁ"
     }
   }
 }
