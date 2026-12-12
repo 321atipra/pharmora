@@ -12,173 +12,396 @@
 />
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <!-- Header -->
-  <div class="list-card mb-3">
-    <div class="list-card-title">
-      <i class="pi pi-file-edit"></i>
-      {{ "app.title.purchase.order.details" | translate }}
-      @if (status()) {
-        <div class="ml-auto">
-          <p-tag [value]="status()!" severity="info" />
+  <div class="form-card form-card--stack">
+    <div class="grid formgrid">
+      <!-- Purchase order details -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-file-edit"></i></span>
+              {{ "app.title.purchase.order.details" | translate }}
+              @if (status()) {
+                <p-tag class="head-tag" [value]="status()!" severity="info" />
+              }
+            </div>
+          </div>
+
+          <div class="col-12 md:col-6 field">
+            <label class="required-field" for="supplierId">
+              {{ "app.label.supplier" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-users" aria-hidden="true"></i>
+              <app-wrap-select
+                id="supplierId"
+                formControlName="supplierId"
+                [options]="supplierOptions"
+                [placeholder]="'app.placeholder.select.supplier' | translate"
+              />
+            </div>
+            @if (hasError(form, "supplierId")) {
+              <small class="p-error">
+                {{ "app.error.supplier.required" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-6 field">
+            <label class="required-field" for="orderDate">
+              {{ "app.label.order.date" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <app-wrap-datepicker
+                inputId="orderDate"
+                formControlName="orderDate"
+                [placeholder]="'app.placeholder.order.date' | translate"
+              />
+            </div>
+            @if (hasError(form, "orderDate")) {
+              <small class="p-error">
+                {{ "app.error.order.date" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 field">
+            <label for="remarks">
+              {{ "app.label.remarks" | translate }}
+            </label>
+            <textarea
+              pTextarea
+              id="remarks"
+              formControlName="remarks"
+              rows="2"
+              class="w-full"
+              [placeholder]="'app.placeholder.remarks' | translate"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line items -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-box"></i></span>
+              {{ "app.title.line.items" | translate }}
+              <span class="row-count">{{ lineRows().length }}</span>
+              @if (!isReadOnly) {
+                <p-button
+                  class="head-tag"
+                  type="button"
+                  size="small"
+                  icon="pi pi-plus"
+                  [label]="'app.label.add' | translate"
+                  (onClick)="addItem()"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="col-12">
+            <app-common-edit-table
+              [data]="lineRows()"
+              [totalRecords]="lineRows().length"
+              [config]="PO_LINES_CONFIG"
+              (actionClick)="handleAction($event)"
+            >
+            </app-common-edit-table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-calculator"></i></span>
+              {{ "app.label.order.summary" | translate }}
+            </div>
+          </div>
+
+          <div class="col-12 lg:col-7">
+            <div class="approval-note">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              @if (approvalBand() === "auto") {
+                <span>{{ "app.label.band.auto" | translate }}</span>
+              } @else if (approvalBand() === "manager") {
+                <span>{{ "app.label.band.manager" | translate }}</span>
+              } @else {
+                <span>{{ "app.label.band.owner" | translate }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="col-12 lg:col-5">
+            <div class="summary-panel">
+              <div class="summary-row">
+                <span>{{ "app.label.sub.total" | translate }}</span>
+                <span>&#8377;{{ totals().subTotal | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row">
+                <span>{{ "app.label.gst.total" | translate }}</span>
+                <span>&#8377;{{ totals().gstTotal | number: "1.2-2" }}</span>
+              </div>
+              <div class="summary-row summary-row--total">
+                <span>{{ "app.label.grand.total" | translate }}</span>
+                <span>&#8377;{{ totals().grandTotal | number: "1.2-2" }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()"
+      />
+      @if (isApprovable) {
+        <p-button
+          type="button"
+          [label]="'app.label.approve' | translate"
+          icon="pi pi-check-circle"
+          severity="success"
+          (onClick)="approve()"
+        />
+      }
+      @if (!isReadOnly) {
+        <p-button
+          type="submit"
+          [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
+          icon="pi pi-save"
+        />
+      }
+    </div>
+  </div>
+</form>
+
+<!-- Add line popup -->
+<p-dialog
+  [visible]="itemDialogOpen()"
+  (visibleChange)="itemDialogOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="item-dialog"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="item-dialog__head">
+      <span class="item-dialog__icon"><i class="pi pi-box"></i></span>
+      {{ "app.label.add.item" | translate }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="itemForm" (ngSubmit)="saveItem()">
+    <div class="grid formgrid">
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemMedicine">
+          {{ "app.label.medicine" | translate }}
+        </label>
+        <app-wrap-select
+          id="itemMedicine"
+          formControlName="medicineId"
+          [options]="medicineOptions"
+          [placeholder]="'app.placeholder.select.medicine' | translate"
+        />
+        @if (itemError("medicineId")) {
+          <small class="p-error">{{ "app.error.medicine.required" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemBatch">
+          {{ "app.label.batch.no" | translate }}
+        </label>
+        <input
+          pInputText
+          id="itemBatch"
+          formControlName="batchNo"
+          class="w-full"
+          maxlength="30"
+          [placeholder]="'app.placeholder.batch.no' | translate"
+        />
+        @if (itemError("batchNo")) {
+          <small class="p-error">{{ "app.error.batch.no" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemExpiry">
+          {{ "app.label.expiry.date" | translate }}
+        </label>
+        <app-wrap-datepicker
+          inputId="itemExpiry"
+          formControlName="expiryDate"
+          [minDate]="today"
+          [yearRange]="expiryYearRange"
+          [placeholder]="'app.placeholder.expiry.date' | translate"
+        />
+        @if (itemError("expiryDate")) {
+          <small class="p-error">{{ "app.error.expiry.date" | translate }}</small>
+        } @else if (itemError("expiryDate", "expired")) {
+          <small class="p-error">{{ "app.error.expired.batch" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemPack">
+          {{ "app.label.pack.size" | translate }}
+        </label>
+        <app-wrap-select
+          id="itemPack"
+          formControlName="packUnitId"
+          [options]="itemPackOptions()"
+          [placeholder]="'app.placeholder.pack.size' | translate"
+        />
+        @if (itemError("packUnitId")) {
+          <small class="p-error">{{ "app.error.pack.size.select" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemQty">
+          {{ "app.label.quantity" | translate }}
+        </label>
+        <p-inputNumber
+          inputId="itemQty"
+          formControlName="qty"
+          class="w-full"
+          styleClass="w-full"
+          [min]="1"
+          [useGrouping]="false"
+          [placeholder]="'app.placeholder.quantity' | translate"
+        />
+        @if (itemError("qty")) {
+          <small class="p-error">{{ "app.error.qty.required" | translate }}</small>
+        } @else if (itemError("qty", "min")) {
+          <small class="p-error">{{ "app.error.qty.min" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label for="itemTotalQty">
+          {{ "app.label.total.quantity" | translate }}
+        </label>
+        <input
+          pInputText
+          id="itemTotalQty"
+          class="w-full"
+          [disabled]="true"
+          [value]="itemUnitsPerPack ? itemUnitsPerPack + ' × ' + (itemForm.get('qty')?.value || 0) + ' = ' + itemTotalQty : '—'"
+        />
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemRate">
+          {{ "app.label.purchase.rate" | translate }}
+        </label>
+        <p-inputNumber
+          inputId="itemRate"
+          formControlName="rate"
+          class="w-full"
+          styleClass="w-full"
+          mode="currency"
+          currency="INR"
+          locale="en-IN"
+          [min]="0"
+          [placeholder]="'app.placeholder.rate' | translate"
+        />
+        @if (itemError("rate") || itemError("rate", "min")) {
+          <small class="p-error">{{ "app.error.purchase.rate" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemMrp">
+          {{ "app.label.mrp" | translate }}
+        </label>
+        <p-inputNumber
+          inputId="itemMrp"
+          formControlName="mrp"
+          class="w-full"
+          styleClass="w-full"
+          mode="currency"
+          currency="INR"
+          locale="en-IN"
+          [min]="0"
+          [placeholder]="'app.placeholder.mrp' | translate"
+        />
+        @if (itemError("mrp") || itemError("mrp", "min")) {
+          <small class="p-error">{{ "app.error.mrp" | translate }}</small>
+        } @else if (itemSubmitted() && itemForm.hasError("mrpBelowRate")) {
+          <small class="p-error">{{ "app.error.mrp.below.rate" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="itemGst">
+          {{ "app.label.gst.percent" | translate }}
+        </label>
+        <app-wrap-select
+          id="itemGst"
+          formControlName="gstSlab"
+          [options]="gstOptions"
+          [placeholder]="'app.placeholder.gst' | translate"
+        />
+        @if (itemError("gstSlab")) {
+          <small class="p-error">{{ "app.error.gst.slab" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12">
+        <div class="item-preview">
+          <i class="pi pi-calculator" aria-hidden="true"></i>
+          {{ "app.label.line.total" | translate }}:
+          <strong>&#8377;{{ itemTotal | number: "1.2-2" }}</strong>
+        </div>
+      </div>
+
+      @if (perUnit("rate") !== null || perUnit("mrp") !== null) {
+        <div class="col-12">
+          <div class="item-note">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <span>
+              {{ "app.label.per.unit.note" | translate }}
+              @if (perUnit("rate") !== null) {
+                {{ "app.label.purchase.rate.per.unit" | translate }}:
+                <strong>&#8377;{{ perUnit("rate") | number: "1.2-2" }}</strong>
+              }
+              @if (perUnit("rate") !== null && perUnit("mrp") !== null) {
+                ·
+              }
+              @if (perUnit("mrp") !== null) {
+                {{ "app.label.mrp.per.unit" | translate }}:
+                <strong>&#8377;{{ perUnit("mrp") | number: "1.2-2" }}</strong>
+              }
+            </span>
+          </div>
         </div>
       }
     </div>
-    <div class="grid formgrid">
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="supplierId">
-          {{ "app.label.supplier" | translate }}
-        </label>
-        <app-wrap-select
-          id="supplierId"
-          formControlName="supplierId"
-          [options]="supplierOptions"
-          [placeholder]="'app.placeholder.select.supplier' | translate"
-        />
-        @if (hasError(form, "supplierId")) {
-          <small class="p-error">
-            {{ "app.error.supplier.required" | translate }}
-          </small>
-        }
-      </div>
 
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="orderDate">
-          {{ "app.label.order.date" | translate }}
-        </label>
-        <app-wrap-datepicker
-          inputId="orderDate"
-          formControlName="orderDate"
-          [placeholder]="'app.placeholder.order.date' | translate"
-        />
-        @if (hasError(form, "orderDate")) {
-          <small class="p-error">
-            {{ "app.error.order.date" | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="col-12 md:col-4 field">
-        <label class="required-field" for="expectedDate">
-          {{ "app.label.expected.date" | translate }}
-        </label>
-        <app-wrap-datepicker
-          inputId="expectedDate"
-          formControlName="expectedDate"
-          [placeholder]="'app.placeholder.expected.date' | translate"
-        />
-        @if (hasError(form, "expectedDate")) {
-          <small class="p-error">
-            {{ "app.error.expected.date" | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="col-12 field">
-        <label for="remarks">
-          {{ "app.label.remarks" | translate }}
-        </label>
-        <textarea
-          pTextarea
-          id="remarks"
-          formControlName="remarks"
-          rows="2"
-          class="w-full"
-          [placeholder]="'app.placeholder.remarks' | translate"
-        ></textarea>
-      </div>
-    </div>
-  </div>
-
-  <!-- Line items -->
-  <div class="list-card mb-3">
-    <div class="list-card-title">
-      <i class="pi pi-list"></i>
-      {{ "app.title.line.items" | translate }}
-      <div class="ml-auto">
-        <p-button
-          type="button"
-          [label]="'app.label.add.line' | translate"
-          icon="pi pi-plus"
-          severity="secondary"
-          [outlined]="true"
-          (onClick)="addItem()"
-        />
-      </div>
-    </div>
-    <app-common-edit-table
-      [data]="lineRows()"
-      [totalRecords]="lineRows().length"
-      [config]="PO_LINES_CONFIG"
-      (actionClick)="handleAction($event)"
-    >
-    </app-common-edit-table>
-
-    <!-- Totals -->
-    <div class="grid mt-3">
-      <div class="col-12 md:col-6 md:col-offset-6">
-        <div class="totals-box">
-          <div class="totals-row">
-            <span>
-              {{ "app.label.sub.total" | translate }}
-            </span>
-            <strong> &#8377; {{ totals().subTotal | number: "1.2-2" }} </strong>
-          </div>
-          <div class="totals-row">
-            <span>
-              {{ "app.label.gst.total" | translate }}
-            </span>
-            <strong> &#8377; {{ totals().gstTotal | number: "1.2-2" }} </strong>
-          </div>
-          <div class="totals-row grand">
-            <span>
-              {{ "app.label.grand.total" | translate }}
-            </span>
-            <strong>
-              &#8377; {{ totals().grandTotal | number: "1.2-2" }}
-            </strong>
-          </div>
-          @if (approvalBand() === "auto") {
-            <small class="hint-text">
-              {{ "app.label.band.auto" | translate }}
-            </small>
-          } @else if (approvalBand() === "manager") {
-            <small class="hint-text">
-              {{ "app.label.band.manager" | translate }}
-            </small>
-          } @else {
-            <small class="hint-text">
-              {{ "app.label.band.owner" | translate }}
-            </small>
-          }
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="flex justify-content-end gap-2">
-    <p-button
-      type="button"
-      [label]="'app.label.cancel' | translate"
-      icon="pi pi-times"
-      severity="secondary"
-      [outlined]="true"
-      (onClick)="cancel()"
-    />
-    @if (isApprovable) {
+    <div class="item-dialog__actions">
       <p-button
         type="button"
-        [label]="'app.label.approve' | translate"
-        icon="pi pi-check-circle"
-        severity="success"
-        (onClick)="approve()"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="itemDialogOpen.set(false)"
       />
-    }
-    @if (!isReadOnly) {
-      <p-button
-        type="submit"
-        [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
-        icon="pi pi-check"
-      />
-    }
-  </div>
-</form>
+      <p-button type="submit" [label]="'app.label.add' | translate" icon="pi pi-plus" />
+    </div>
+  </form>
+</p-dialog>

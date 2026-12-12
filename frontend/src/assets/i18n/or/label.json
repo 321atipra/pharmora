@@ -873,7 +873,13 @@
       "supplier.added": "ଯୋଗାଣକାରୀ {{name}} ଯୋଡ଼ାଗଲା।",
       "supplier.invoice.no": "ଯୋଗାଣକାରୀ ଇନଭଏସ୍ ନଂ.",
       "taxable": "କରଯୋଗ୍ୟ",
-      "selling.price": "ବିକ୍ରୟ ମୂଲ୍ୟ"
+      "selling.price": "ବିକ୍ରୟ ମୂଲ୍ୟ",
+      "order.summary": "ଅର୍ଡର ସାରାଂଶ",
+      "total.quantity": "ମୋଟ ପରିମାଣ",
+      "purchase.rate": "କ୍ରୟ ଦର",
+      "purchase.rate.per.unit": "କ୍ରୟ ଦର / ୟୁନିଟ୍",
+      "mrp.per.unit": "MRP / ୟୁନିଟ୍",
+      "per.unit.note": "ଟିପ୍ପଣୀ — ପ୍ରତି ୟୁନିଟ୍:"
     }
   }
 }

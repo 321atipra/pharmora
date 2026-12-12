@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
+  DestroyRef,
   inject,
   OnInit,
   signal,
@@ -15,12 +17,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TagModule } from 'primeng/tag';
+import { DialogModule } from 'primeng/dialog';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { InputTextModule } from 'primeng/inputtext';
 import { DecimalPipe } from '@angular/common';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonEditTableComponent } from '@/core/shared/common-edit-table/common-edit-table.component';
@@ -34,10 +40,14 @@ import {
 } from '@/core/service/purchase.service';
 import { SupplierService } from '@/core/service/supplier.service';
 import { MedicineService } from '@/core/service/medicine.service';
+import { PackUnitService } from '@/core/service/pack-unit.service';
+import {
+  packUnitLabel,
+  sellableUnitsPerPack,
+} from '@/core/interface/pack-unit.interface';
 import {
   CreatePurchaseOrderRequest,
   POItem,
-  POPackType,
   POStatus,
 } from '@/core/interface/purchase.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
@@ -52,9 +62,16 @@ interface PoLineRow {
   id: number;
   medicineId: number | null;
   medicineName: string;
+  batchNo: string;
+  expiryDate: string;
   qty: number;
   packType: number | string;
+  packUnitId: number | null;
+  packLabel: string;
+  unitsPerPack: number;
+  totalQty: number;
   rate: number | null;
+  mrp: number | null;
   gstSlab: number;
   lineTotal: number;
 }
@@ -71,6 +88,9 @@ interface PoLineRow {
     ButtonModule,
     TextareaModule,
     TagModule,
+    DialogModule,
+    InputNumberModule,
+    InputTextModule,
     BreadcrumbsComponent,
     CommonEditTableComponent,
     WrapSelectComponent,
@@ -84,20 +104,18 @@ export class PurchaseFormComponent implements OnInit {
   private readonly service = inject(PurchaseService);
   private readonly supplierService = inject(SupplierService);
   private readonly medicineService = inject(MedicineService);
+  private readonly packUnitService = inject(PackUnitService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   editId: number | null = null;
   readonly status = signal<POStatus | null>(null);
 
-  readonly packOptions: SelectOption<number | string>[] = [
-    { label: 'Strip', value: PurchasePackType.STRIP },
-    { label: 'Box', value: PurchasePackType.BOX },
-    { label: 'Loose', value: PurchasePackType.LOOSE },
-  ];
   readonly gstOptions: SelectOption<number | string>[] = [
     { label: '0%', value: 0 },
     { label: '5%', value: 5 },
@@ -128,7 +146,8 @@ export class PurchaseFormComponent implements OnInit {
   readonly form: FormGroup = this.fb.group({
     supplierId: [null, Validators.required],
     orderDate: [new Date(), Validators.required],
-    expectedDate: [null, Validators.required],
+    // not shown on the form — saved as the order date unless an older PO already has one
+    expectedDate: [null as Date | null],
     remarks: [''],
   });
 
@@ -141,39 +160,62 @@ export class PurchaseFormComponent implements OnInit {
     dataKey: 'id',
     columns: [
       {
-        field: 'medicineId',
+        field: 'medicineName',
         header: 'app.label.medicine',
-        type: 'dropdown',
-        options: this.medicineOptions,
-        width: '26%',
+        readonly: true,
+        width: '16%',
+      },
+      {
+        field: 'batchNo',
+        header: 'app.label.batch.no',
+        readonly: true,
+        width: '9%',
+      },
+      {
+        field: 'expiryDate',
+        header: 'app.label.expiry.date',
+        readonly: true,
+        width: '9%',
+      },
+      {
+        field: 'packLabel',
+        header: 'app.label.pack.size',
+        readonly: true,
+        width: '13%',
       },
       {
         field: 'qty',
         header: 'app.label.quantity',
         type: 'number',
         min: 1,
-        width: '10%',
+        width: '7%',
       },
       {
-        field: 'packType',
-        header: 'app.label.pack.type',
-        type: 'dropdown',
-        options: this.packOptions,
-        width: '14%',
+        field: 'totalQty',
+        header: 'app.label.total.quantity',
+        readonly: true,
+        width: '8%',
       },
       {
         field: 'rate',
-        header: 'app.label.rate',
+        header: 'app.label.purchase.rate',
         type: 'number',
         min: 0,
-        width: '14%',
+        width: '10%',
+      },
+      {
+        field: 'mrp',
+        header: 'app.label.mrp',
+        type: 'number',
+        min: 0,
+        width: '8%',
       },
       {
         field: 'gstSlab',
         header: 'app.label.gst.percent',
         type: 'dropdown',
         options: this.gstOptions,
-        width: '12%',
+        width: '8%',
       },
       {
         field: 'lineTotal',
@@ -181,7 +223,7 @@ export class PurchaseFormComponent implements OnInit {
         header: 'app.label.line.total',
         type: 'tag',
         align: 'right',
-        width: '16%',
+        width: '12%',
       },
     ],
     actions: [
@@ -238,22 +280,28 @@ export class PurchaseFormComponent implements OnInit {
       }
     }
 
-    if (this.lineRows().length === 0) {
-      this.addItem();
-    }
   }
 
   private buildRow(item?: Partial<POItem>): PoLineRow {
     const qty = item?.qty ?? 1;
     const rate = item?.rate ?? null;
     const gstSlab = item?.gstSlab ?? 12;
+    const unitsPerPack = item?.unitsPerPack ?? 1;
     return {
       id: this.nextId++,
       medicineId: item?.medicineId ?? null,
       medicineName: item?.medicineName ?? '',
+      batchNo: item?.batchNo ?? '',
+      expiryDate: item?.expiryDate ?? '',
       qty,
       packType: item?.packType ?? PurchasePackType.STRIP,
+      packUnitId: item?.packUnitId ?? null,
+      // older orders only have a pack type
+      packLabel: item?.packLabel ?? String(item?.packType ?? ''),
+      unitsPerPack,
+      totalQty: (Number(qty) || 0) * unitsPerPack,
       rate,
+      mrp: item?.mrp ?? null,
       gstSlab,
       lineTotal: this.computeLineTotal(qty, rate, gstSlab),
     };
@@ -271,8 +319,141 @@ export class PurchaseFormComponent implements OnInit {
     );
   }
 
+  // ── Add line popup ───────────────────────────────────────
+  readonly itemDialogOpen = signal(false);
+  readonly itemSubmitted = signal(false);
+
+  readonly itemForm: FormGroup = this.fb.group({
+    medicineId: [null as number | null, Validators.required],
+    batchNo: ['', [Validators.required, Validators.maxLength(30)]],
+    expiryDate: [
+      null as Date | null,
+      [
+        Validators.required,
+        // an already-expired batch can't be bought
+        (c: AbstractControl) =>
+          c.value instanceof Date && c.value < this.today ? { expired: true } : null,
+      ],
+    ],
+    packUnitId: [{ value: null as number | null, disabled: true }, Validators.required],
+    qty: [1 as number | null, [Validators.required, Validators.min(1)]],
+    rate: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    mrp: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    gstSlab: [12 as number | null, Validators.required],
+  }, {
+    // MRP is the selling ceiling — it can't be below the purchase rate
+    validators: (g: AbstractControl) => {
+      const rate = Number(g.get('rate')?.value) || 0;
+      const mrp = Number(g.get('mrp')?.value) || 0;
+      return rate && mrp && mrp < rate ? { mrpBelowRate: true } : null;
+    },
+  });
+
+  readonly today = (() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  })();
+  readonly expiryYearRange = `${new Date().getFullYear()}:${new Date().getFullYear() + 10}`;
+
+  /** Pack sizes of the medicine picked in the popup. */
+  readonly itemPackOptions = signal<SelectOption<number | string>[]>([]);
+
+  constructor() {
+    // picking a medicine loads its pack sizes (first one picked) and its GST slab
+    this.itemForm
+      .get('medicineId')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((id: number | null) => {
+        const medicine = id != null ? this.medicineService.getById(id) : undefined;
+        const options = (medicine?.packs ?? [])
+          .map((p) => this.packUnitService.getById(p.packUnitId))
+          .filter((u) => !!u)
+          .map((u) => ({ label: packUnitLabel(u!), value: u!.id }));
+        this.itemPackOptions.set(options);
+        const pack = this.itemForm.get('packUnitId');
+        pack?.setValue(options.length === 1 ? options[0].value : null);
+        if (options.length) pack?.enable();
+        else pack?.disable();
+        if (medicine) {
+          this.itemForm.get('gstSlab')?.setValue(medicine.gstSlab);
+        }
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Sellable units in one pack of the picked pack size (0 until one is picked). */
+  get itemUnitsPerPack(): number {
+    const id = this.itemForm.get('packUnitId')?.value as number | null;
+    const unit = id != null ? this.packUnitService.getById(id) : undefined;
+    return unit ? sellableUnitsPerPack(unit) : 0;
+  }
+
+  /** Total quantity = units per pack × number of packs. */
+  get itemTotalQty(): number {
+    return this.itemUnitsPerPack * (Number(this.itemForm.get('qty')?.value) || 0);
+  }
+
+  /** Purchase rate or MRP for one unit (one tablet, one bottle): pack price ÷ units per pack. */
+  perUnit(field: 'rate' | 'mrp'): number | null {
+    const price = Number(this.itemForm.get(field)?.value) || 0;
+    const units = this.itemUnitsPerPack;
+    return price && units ? Math.round((price / units) * 100) / 100 : null;
+  }
+
+  /** Live line total shown in the popup. */
+  get itemTotal(): number {
+    const { qty, rate, gstSlab } = this.itemForm.getRawValue();
+    return this.computeLineTotal(qty, rate, gstSlab);
+  }
+
+  itemError(field: string, error = 'required'): boolean {
+    const control = this.itemForm.get(field);
+    return !!control && control.hasError(error) && this.itemSubmitted();
+  }
+
   addItem(): void {
-    this.lineRows.update((rows) => [...rows, this.buildRow()]);
+    this.itemForm.reset({
+      medicineId: null,
+      batchNo: '',
+      expiryDate: null,
+      packUnitId: null,
+      qty: 1,
+      rate: null,
+      mrp: null,
+      gstSlab: 12,
+    });
+    this.itemSubmitted.set(false);
+    this.itemDialogOpen.set(true);
+  }
+
+  saveItem(): void {
+    this.itemSubmitted.set(true);
+    if (this.itemForm.invalid) {
+      this.itemForm.markAllAsTouched();
+      return;
+    }
+    const v = this.itemForm.getRawValue();
+    const medicine = this.medicineService.getById(v.medicineId);
+    const unit = this.packUnitService.getById(v.packUnitId);
+    this.lineRows.update((rows) => [
+      ...rows,
+      this.buildRow({
+        medicineId: v.medicineId,
+        medicineName: medicine ? `${medicine.brandName} (${medicine.genericName})` : '',
+        batchNo: String(v.batchNo ?? '').trim(),
+        expiryDate: this.toIso(v.expiryDate),
+        qty: Number(v.qty),
+        packType: unit?.packType ?? PurchasePackType.STRIP,
+        packUnitId: unit?.id,
+        packLabel: unit ? packUnitLabel(unit) : '',
+        unitsPerPack: unit ? sellableUnitsPerPack(unit) : 1,
+        rate: Number(v.rate),
+        mrp: Number(v.mrp),
+        gstSlab: Number(v.gstSlab),
+      }),
+    ]);
+    this.itemDialogOpen.set(false);
   }
 
   handleAction(event: { action: string; row: PoLineRow }): void {
@@ -283,6 +464,7 @@ export class PurchaseFormComponent implements OnInit {
     // Config-mode edits the plain row object directly; recompute the
     // derived line total (and refresh the signal) whenever a row is saved.
     if (event.action === ActionConstant.SAVE_INIT && event.row) {
+      event.row.totalQty = (Number(event.row.qty) || 0) * event.row.unitsPerPack;
       event.row.lineTotal = this.computeLineTotal(
         event.row.qty,
         event.row.rate,
@@ -345,9 +527,16 @@ export class PurchaseFormComponent implements OnInit {
       return {
         medicineId: row.medicineId as number,
         medicineName,
+        batchNo: row.batchNo || undefined,
+        expiryDate: row.expiryDate || undefined,
         qty,
-        packType: row.packType as POPackType,
+        packType: String(row.packType),
+        packUnitId: row.packUnitId ?? undefined,
+        packLabel: row.packLabel,
+        unitsPerPack: row.unitsPerPack,
+        totalQty: qty * row.unitsPerPack,
         rate,
+        mrp: row.mrp != null ? Number(row.mrp) || 0 : undefined,
         gstSlab,
         lineTotal: Math.round(qty * rate * (1 + gstSlab / 100) * 100) / 100,
       };
@@ -356,7 +545,7 @@ export class PurchaseFormComponent implements OnInit {
       supplierId: raw.supplierId,
       supplierName: supplier?.name ?? '',
       orderDate: this.toIso(raw.orderDate),
-      expectedDate: this.toIso(raw.expectedDate),
+      expectedDate: this.toIso(raw.expectedDate ?? raw.orderDate),
       status,
       items,
       subTotal: 0,

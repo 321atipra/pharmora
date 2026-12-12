@@ -232,25 +232,6 @@
                     }
                   </div>
 
-                  <div class="line-field line-field--discount">
-                    <label [for]="'disc-' + i">{{ "app.label.discount" | translate }}</label>
-                    <div class="discount-pair">
-                      <app-wrap-select
-                        class="discount-type"
-                        formControlName="discountType"
-                        [options]="discountTypeOptions"
-                        [placeholder]="'%'"
-                      />
-                      <p-inputNumber
-                        [inputId]="'disc-' + i"
-                        formControlName="discountValue"
-                        class="w-full"
-                        [min]="0"
-                        [maxFractionDigits]="2"
-                      />
-                    </div>
-                  </div>
-
                   <div class="line-field line-field--gst">
                     <label class="required-field" [for]="'gst-' + i">{{ "app.label.gst" | translate }}</label>
                     <app-wrap-select
@@ -570,10 +551,6 @@
                 <span>₹{{ summary().subtotal | number: "1.2-2" }}</span>
               </div>
               <div class="summary-row">
-                <span>{{ "app.label.line.discount" | translate }}</span>
-                <span>− ₹{{ summary().lineDiscount | number: "1.2-2" }}</span>
-              </div>
-              <div class="summary-row">
                 <span>{{ "app.label.taxable.amount" | translate }}</span>
                 <span>₹{{ summary().taxable | number: "1.2-2" }}</span>
               </div>
@@ -586,17 +563,6 @@
                 <p-inputNumber
                   inputId="additionalCharges"
                   formControlName="additionalCharges"
-                  mode="currency"
-                  currency="INR"
-                  locale="en-IN"
-                  [min]="0"
-                />
-              </div>
-              <div class="summary-row summary-row--input">
-                <label for="invoiceDiscount">{{ "app.label.invoice.discount" | translate }}</label>
-                <p-inputNumber
-                  inputId="invoiceDiscount"
-                  formControlName="invoiceDiscount"
                   mode="currency"
                   currency="INR"
                   locale="en-IN"

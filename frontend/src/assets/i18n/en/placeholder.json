@@ -280,7 +280,9 @@
       "rack": "e.g. A1-03",
       "same.as.mrp": "Same as MRP",
       "supplier.invoice.no": "As printed on invoice",
-      "composition": "Select ingredients"
+      "composition": "Select ingredients",
+      "rate": "Enter rate",
+      "mrp": "Enter MRP"
     }
   }
 }

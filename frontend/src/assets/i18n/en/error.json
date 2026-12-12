@@ -258,7 +258,9 @@
       "rejected.too.many": "Rejected cannot exceed received + free.",
       "selling.above.mrp": "Selling price cannot exceed MRP.",
       "stock.in.posted.delete": "A posted Stock-In cannot be deleted. Correct it with a purchase return or stock adjustment.",
-      "supplier.invoice.no": "Supplier invoice number is required."
+      "supplier.invoice.no": "Supplier invoice number is required.",
+      "pack.size.select": "Select a pack size.",
+      "mrp.below.rate": "MRP cannot be less than the purchase rate."
     }
   }
 }

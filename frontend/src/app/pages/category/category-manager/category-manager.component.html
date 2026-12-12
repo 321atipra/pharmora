@@ -22,18 +22,16 @@
   class="category-tree-table"
   [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'"
 >
-  <app-common-tab-view
-    [tabList]="tabList()"
-    [activeTabIndex]="activeTab()"
-    [data]="tabData()"
-    [totalRecords]="tabData().length"
-    [tableConfig]="tabTableConfig()"
-    [rowExpansionTemplate]="activeTab() === 1 ? medicinesTpl : childrenTpl"
+  <app-common-table
+    [data]="categoryRows()"
+    [totalRecords]="categoryRows().length"
+    [config]="CATEGORY_TABLE_CONFIG"
+    [rowExpansionTemplate]="childrenTpl"
     (actionClick)="handleAction($event)"
-  ></app-common-tab-view>
+  ></app-common-table>
 </div>
 
-<!-- Categories tab: an expanded category lists all of its sub-categories -->
+<!-- An expanded category lists all of its sub-categories -->
 <ng-template #childrenTpl let-category>
   <div class="medicines-panel">
     <div class="medicines-panel__header">
@@ -71,42 +69,3 @@
   </div>
 </ng-template>
 
-<!-- Sub-Categories tab: an expanded sub-category lists its medicines -->
-<ng-template #medicinesTpl let-category>
-  <div class="medicines-panel">
-    <div class="medicines-panel__header">
-      <div class="medicines-panel__title">
-        <i class="pi pi-clipboard"></i>
-        <span>
-          {{ "app.label.medicines.in" | translate }} {{ category.name }} ({{
-            medicinesFor(category).length
-          }})
-        </span>
-      </div>
-      @if (medicinesFor(category).length) {
-        <a
-          class="medicines-panel__view-all"
-          href="javascript:void(0)"
-          (click)="viewAllMedicines(category)"
-        >
-          {{ "app.label.view.all" | translate }}
-          <i class="pi pi-chevron-right"></i>
-        </a>
-      }
-    </div>
-
-    @if (medicinesFor(category).length) {
-      <app-common-table
-        [data]="medicinesFor(category)"
-        [totalRecords]="medicinesFor(category).length"
-        [config]="MEDICINE_SUB_CONFIG"
-        (actionClick)="handleMedicineAction($event)"
-      >
-      </app-common-table>
-    } @else {
-      <div class="medicines-panel__empty">
-        {{ "app.label.no.medicines" | translate }}
-      </div>
-    }
-  </div>
-</ng-template>

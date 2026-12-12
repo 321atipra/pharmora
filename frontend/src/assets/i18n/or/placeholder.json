@@ -280,7 +280,9 @@
       "rack": "ଯେପରି A1-03",
       "same.as.mrp": "MRP ସହ ସମାନ",
       "supplier.invoice.no": "ଇନଭଏସ୍‌ରେ ଛପା ଅନୁଯାୟୀ",
-      "composition": "ଉପାଦାନ ବାଛନ୍ତୁ"
+      "composition": "ଉପାଦାନ ବାଛନ୍ତୁ",
+      "rate": "ଦର ଲେଖନ୍ତୁ",
+      "mrp": "MRP ଲେଖନ୍ତୁ"
     }
   }
 }

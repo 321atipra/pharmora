@@ -157,11 +157,6 @@
 }
 
 /* auto / derived values (code, SKU, units per pack) */
-.readonly-input {
-  color: var(--app-text-sec);
-  cursor: default;
-}
-
 @media screen and (max-width: 991px) {
   .form-row__field--narrow {
     flex: 1 1 100%;

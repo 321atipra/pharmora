@@ -138,7 +138,6 @@ export class PackUnitListComponent {
       packType: 'app.label.pack.type',
       quantity: 'app.label.quantity',
       baseUnit: 'app.label.base.unit',
-      medicineCount: 'app.label.medicine.count',
     },
     iconToHeader: { name: 'pi pi-box' },
   };

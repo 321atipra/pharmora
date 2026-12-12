@@ -20,11 +20,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
-import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SupplierService } from '@/core/service/supplier.service';
 import { CreateSupplierRequest } from '@/core/interface/supplier.interface';
-import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { SupplierPaymentTerm } from '@/core/constrains/supplier.constant';
 
@@ -45,7 +43,6 @@ const GSTIN_PATTERN =
     InputNumberModule,
     TextareaModule,
     BreadcrumbsComponent,
-    WrapSelectComponent,
   ],
   templateUrl: './supplier-form.component.html',
   styleUrl: './supplier-form.component.scss',
@@ -61,20 +58,6 @@ export class SupplierFormComponent implements OnInit {
 
   editId: number | null = null;
 
-  readonly paymentTermOptions: SelectOption[] = [
-    { label: 'Advance', value: SupplierPaymentTerm.ADVANCE },
-    { label: 'COD', value: SupplierPaymentTerm.COD },
-    { label: 'Net 15', value: SupplierPaymentTerm.NET_15 },
-    { label: 'Net 30', value: SupplierPaymentTerm.NET_30 },
-    { label: 'Net 45', value: SupplierPaymentTerm.NET_45 },
-    { label: 'Net 60', value: SupplierPaymentTerm.NET_60 },
-    { label: 'Net 90', value: SupplierPaymentTerm.NET_90 },
-  ];
-  readonly statusOptions: SelectOption[] = [
-    { label: 'Active', value: StatusConstant.ACTIVE },
-    { label: 'Inactive', value: StatusConstant.INACTIVE },
-  ];
-
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     gstin: ['', Validators.pattern(GSTIN_PATTERN)],
@@ -83,8 +66,10 @@ export class SupplierFormComponent implements OnInit {
     phone: ['', Validators.pattern(/^[6-9]\d{9}$/)],
     email: ['', Validators.email],
     address: [''],
-    paymentTerm: [null, Validators.required],
-    status: [StatusConstant.ACTIVE, Validators.required],
+    // not shown on the form — new suppliers default to Net 30; edits keep the saved term
+    paymentTerm: [SupplierPaymentTerm.NET_30],
+    // not shown on the form — new suppliers are Active; edits keep the saved status
+    status: [StatusConstant.ACTIVE],
   });
 
   ngOnInit(): void {

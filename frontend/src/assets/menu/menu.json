@@ -77,15 +77,6 @@
         "mobileIcon": "home",
         "routerLink": "/purchase",
         "menuId": ["MN300003"]
-      },
-      {
-        "subMenuId": "300004",
-        "subMenuName": "Purchase Returns",
-        "subMenuPosition": 4,
-        "icon": "pi pi-replay",
-        "mobileIcon": "home",
-        "routerLink": "/purchase-return",
-        "menuId": ["MN300004"]
       }
     ]
   },

@@ -5,7 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -18,15 +18,12 @@ import { CommonExportComponent } from '@/core/shared/common-export/common-export
 import { CategoryService } from '@/core/service/category.service';
 import { MedicineService } from '@/core/service/medicine.service';
 import { Category } from '@/core/interface/category.interface';
-import { Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
-import { CommonTabViewComponent } from '@/core/shared/common-tab-view/common-tab-view.component';
 import {
   CommonTableConfig,
-  TabItem,
   TableAction,
 } from '@/core/interface/common-table-config';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
@@ -41,20 +38,6 @@ type CategoryRow = Category & {
   /** Number of sub-categories under a top-level category. */
   subCount: number;
   /** Parent category name ('—' for a top-level category). */
-  parentName: string;
-  actions: TableAction[];
-};
-
-/** A medicine flattened to the columns the expansion sub-table renders. */
-type MedicineRow = {
-  id: number;
-  medicineName: string;
-  brandName: string;
-  strengthDisplay: string;
-  form: string;
-  scheduleType: string;
-  gstDisplay: string;
-  status: string;
   actions: TableAction[];
 };
 
@@ -70,7 +53,6 @@ type MedicineRow = {
     CommonFiltersComponent,
     CommonExportComponent,
     CommonStatsComponent,
-    CommonTabViewComponent,
     NgClass,
   ],
   templateUrl: './category-manager.component.html',
@@ -114,61 +96,8 @@ export class CategoryManagerComponent {
     },
   ];
 
-  private readonly EMPTY_MEDICINES: MedicineRow[] = [];
-
-  /** Flat list of every category + sub-category; each row expands to its medicines. */
+  /** Top-level categories — the one list on this screen; each row expands to its sub-categories. */
   readonly categoryRows = signal<CategoryRow[]>(this.buildRows());
-  /** Medicines grouped by category/sub-category name — read by the expansion panel. */
-  private readonly medicineMap = signal<Map<string, MedicineRow[]>>(
-    this.buildMedicineMap(),
-  );
-
-  /** Active tab: 0 = Categories, 1 = Sub-Categories (`?tab=sub` opens the second). */
-  readonly activeTab = signal(
-    inject(ActivatedRoute).snapshot.queryParamMap.get('tab') === 'sub' ? 1 : 0,
-  );
-
-  /** Top-level categories (tab 0) — each expands to its sub-categories. */
-  readonly parentRows = computed(() =>
-    this.categoryRows().filter((c) => c.parentId === null),
-  );
-  /** Sub-categories (tab 1) — each expands to its medicines. */
-  readonly subRows = computed(() =>
-    this.categoryRows().filter((c) => c.parentId !== null),
-  );
-
-  readonly tabData = computed<Record<string, unknown>[]>(
-    () =>
-      (this.activeTab() === 1
-        ? this.subRows()
-        : this.parentRows()) as unknown as Record<string, unknown>[],
-  );
-  readonly tabTableConfig = computed<CommonTableConfig>(() =>
-    this.activeTab() === 1 ? this.SUB_TABLE_CONFIG : this.CATEGORY_TABLE_CONFIG,
-  );
-
-  readonly tabList = computed<TabItem[]>(() => [
-    {
-      value: 0,
-      theme: 'teal',
-      title: this.translate.instant('app.label.categories'),
-      icon: 'pi pi-folder',
-      background: 'primary',
-      color: 'text-primary',
-      notify: true,
-      notificationCount: this.parentRows().length,
-    },
-    {
-      value: 1,
-      theme: 'blue',
-      title: this.translate.instant('app.label.sub.categories'),
-      icon: 'pi pi-sitemap',
-      background: 'info',
-      color: 'text-teal-600',
-      notify: true,
-      notificationCount: this.subRows().length,
-    },
-  ]);
 
   /** Categories grid — each row expands to the sub-categories under it. */
   readonly CATEGORY_TABLE_CONFIG: CommonTableConfig = {
@@ -183,22 +112,6 @@ export class CategoryManagerComponent {
     },
     iconToHeader: { name: 'pi pi-folder' }, // folder glyph before the category name
     initialSortField: ['status'], // renders status as a coloured dot pill
-  };
-
-  /** Sub-categories grid — each row expands to its medicines. */
-  readonly SUB_TABLE_CONFIG: CommonTableConfig = {
-    tableId: 'SUB_CATEGORIES',
-    dataKey: 'id',
-    hasAccordian: true,
-    desktopColumns: {
-      name: 'app.label.sub.category.name',
-      parentName: 'app.label.parent.category',
-      defaultGstDisplay: 'app.label.gst',
-      medicineCount: 'app.label.medicine.count',
-      status: 'app.label.status',
-    },
-    iconToHeader: { name: 'pi pi-folder-open' },
-    initialSortField: ['status'],
   };
 
   /** Sub-categories listed inside an expanded category (no paging, no expansion). */
@@ -221,13 +134,11 @@ export class CategoryManagerComponent {
   /** Sub-categories of a category (all of them, not only the filtered ones). */
   private readonly childMap = computed(() => {
     this.categoryRows(); // refresh with the list
-    const all = this.service.getAll();
-    const names = new Map(all.map((c) => [c.id, c.name]));
     const map = new Map<number, CategoryRow[]>();
-    for (const c of all) {
+    for (const c of this.service.getAll()) {
       if (c.parentId === null) continue;
       const bucket = map.get(c.parentId) ?? [];
-      bucket.push(this.toRowData(c, names));
+      bucket.push(this.toRowData(c));
       map.set(c.parentId, bucket);
     }
     return map;
@@ -237,45 +148,23 @@ export class CategoryManagerComponent {
     return this.childMap().get(row.id) ?? this.EMPTY_CHILDREN;
   }
 
-  /** Child (medicine) sub-table shown inside a category's expansion panel. */
-  readonly MEDICINE_SUB_CONFIG: CommonTableConfig = {
-    tableId: 'CATEGORY_MEDICINES',
-    dataKey: 'id',
-    hasAccordian: false,
-    desktopColumns: {
-      medicineName: 'app.label.medicine.name',
-      brandName: 'app.label.brand',
-      strengthDisplay: 'app.label.strength',
-      form: 'app.label.form',
-      scheduleType: 'app.label.default.schedule',
-      gstDisplay: 'app.label.gst',
-      status: 'app.label.status',
-    },
-    iconToHeader: { medicineName: 'pi pi-link' }, // link badge before the medicine name
-    initialSortField: ['status'],
-  };
-
-  /** Medicines for a given category/sub-category row (stable reference for OnPush). */
-  medicinesFor(row: { name: string }): MedicineRow[] {
-    return this.medicineMap().get(row.name) ?? this.EMPTY_MEDICINES;
-  }
-
   private buildRows(): CategoryRow[] {
     const name = ((this.filters['searchName'] as string) || '')
       .trim()
       .toLowerCase();
     const status = (this.filters['selectedStatus'] as string | null) ?? null;
     const all = this.service.getAll();
-    const byName = new Map(all.map((c) => [c.id, c.name]));
-    // each top-level category followed by its sub-categories
-    const ordered = all
+    // a category shows when it matches, or when one of its sub-categories does
+    return all
       .filter((c) => c.parentId === null)
-      .flatMap((p) => [p, ...all.filter((c) => c.parentId === p.id)]);
-    const orphans = all.filter((c) => !ordered.includes(c));
-    return [...ordered, ...orphans]
-      .filter((c) => this.matches(c, name, status))
-      .map((c) => this.toRowData(c, byName));
+      .filter(
+        (p) =>
+          this.matches(p, name, status) ||
+          all.some((c) => c.parentId === p.id && this.matches(c, name, status)),
+      )
+      .map((c) => this.toRowData(c));
   }
+
 
   /** KPI cards — always over the full list, not the filtered view. */
   readonly stats = computed<StatCard[]>(() => {
@@ -309,21 +198,7 @@ export class CategoryManagerComponent {
     ];
   });
 
-  private buildMedicineMap(): Map<string, MedicineRow[]> {
-    const map = new Map<string, MedicineRow[]>();
-    for (const m of this.medicineService.getAll()) {
-      const row = this.toMedicineRow(m);
-      for (const key of [m.category, m.subCategory].filter(Boolean)) {
-        const bucket = map.get(key) ?? [];
-        bucket.push(row);
-        map.set(key, bucket);
-      }
-    }
-    return map;
-  }
-
-  /** Enrich a category with the precomputed display strings + applicable row actions. */
-  private toRowData(c: Category, names: Map<number, string>): CategoryRow {
+  private toRowData(c: Category): CategoryRow {
     const actions: TableAction[] = [];
     if (c.parentId === null) {
       actions.push({
@@ -351,64 +226,12 @@ export class CategoryManagerComponent {
     return {
       ...c,
       subCount: c.parentId === null ? this.service.getAll().filter((x) => x.parentId === c.id).length : 0,
-      parentName: c.parentId === null ? '—' : (names.get(c.parentId) ?? '—'),
       defaultGstDisplay: this.gstLabel(c.defaultGstSlab),
       actions,
     };
   }
 
-  /** Flatten a medicine to the sub-table columns + per-row edit/delete actions. */
-  private toMedicineRow(m: Medicine): MedicineRow {
-    const { name, strength } = this.splitStrength(m.genericName);
-    return {
-      id: m.id,
-      medicineName: name,
-      brandName: m.brandName,
-      strengthDisplay: strength,
-      form: m.unitOfMeasure,
-      scheduleType: m.scheduleType,
-      gstDisplay: `${m.gstSlab}%`,
-      status: m.status,
-      actions: [
-        {
-          buttonId: ActionConstant.EDIT,
-          icon: 'pi pi-pencil',
-          severity: 'info',
-          type: 'BUTTON',
-        },
-        {
-          buttonId: ActionConstant.DELETE,
-          icon: 'pi pi-trash',
-          severity: 'danger',
-          type: 'BUTTON',
-        },
-      ],
-    };
-  }
-
-  /** Split "Paracetamol 650mg" → { name: "Paracetamol", strength: "650mg" }. */
-  private splitStrength(generic: string): { name: string; strength: string } {
-    const match = generic.match(
-      /\s*(\d[\d.]*\s*(?:mg|mcg|ml|g|iu)[^\s]*)\s*$/i,
-    );
-    if (!match || match.index === undefined) {
-      return { name: generic, strength: '' };
-    }
-    return {
-      name: generic.slice(0, match.index).trim(),
-      strength: match[1].trim(),
-    };
-  }
-
-  handleAction(event: {
-    action: string;
-    tab?: number | Partial<TabItem>;
-    row: unknown;
-  }): void {
-    if (event.action === ActionConstant.TAB_CHANGE) {
-      this.activeTab.set(typeof event.tab === 'number' ? event.tab : 0);
-      return;
-    }
+  handleAction(event: { action: string; row: unknown }): void {
     const row = event.row as unknown as CategoryRow | null;
     if (!row) return;
     switch (event.action) {
@@ -424,23 +247,6 @@ export class CategoryManagerComponent {
     }
   }
 
-  viewAllMedicines(row: { name: string }): void {
-    this.router.navigate(['/medicine'], {
-      queryParams: { category: row.name },
-    });
-  }
-
-  handleMedicineAction(event: { action: string; row: MedicineRow }): void {
-    switch (event.action) {
-      case ActionConstant.EDIT:
-        this.router.navigate(['/medicine/edit', event.row.id]);
-        break;
-      case ActionConstant.DELETE:
-        this.confirmRemoveMedicine(event.row);
-        break;
-    }
-  }
-
   private matches(row: Category, name: string, status: string | null): boolean {
     if (name && !row.name.toLowerCase().includes(name)) return false;
     if (status && row.status !== status) return false;
@@ -449,7 +255,6 @@ export class CategoryManagerComponent {
 
   private refresh(): void {
     this.categoryRows.set(this.buildRows());
-    this.medicineMap.set(this.buildMedicineMap());
   }
 
   search(): void {
@@ -534,26 +339,6 @@ export class CategoryManagerComponent {
     );
   }
 
-  private confirmRemoveMedicine(row: MedicineRow): void {
-    this.appDialogService.open(
-      ConfirmDialogComponent,
-      {
-        styleClass: 'confirm-dialog danger',
-        data: {
-          header: this.translate.instant('app.label.confirmation'),
-          headerIcon: 'fa-solid fa-triangle-exclamation fa-shake',
-          message: this.translate.instant('app.error.delete.confirm'),
-          submitButton: this.translate.instant('app.label.delete'),
-          submitIcon: 'pi pi-trash',
-          image: 'assets/images/delete.svg',
-          cancelButton: this.translate.instant('app.label.cancel'),
-          cancelIcon: 'fa-solid fa-times',
-        },
-      },
-      () => this.removeMedicine(row),
-    );
-  }
-
   private deactivate(row: Category): void {
     this.service.deactivate(row.id);
     this.refresh();
@@ -571,16 +356,6 @@ export class CategoryManagerComponent {
       severity: 'success',
       summary: this.translate.instant('app.label.category'),
       detail: this.translate.instant('app.label.category.deleted'),
-    });
-  }
-
-  private removeMedicine(row: MedicineRow): void {
-    this.medicineService.delete(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.medicine'),
-      detail: this.translate.instant('app.label.medicine.deleted'),
     });
   }
 

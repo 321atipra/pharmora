@@ -229,8 +229,8 @@
                   <input
                     pInputText
                     [id]="'units-' + i"
-                    class="w-full readonly-input"
-                    readonly
+                    class="w-full"
+                    [disabled]="true"
                     [value]="unitsPerPack(i)"
                     placeholder="—"
                   />

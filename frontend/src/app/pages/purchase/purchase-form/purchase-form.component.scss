@@ -1,28 +1,153 @@
-.totals-box {
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
+/* Same look as the Stock-In form: section header extras + summary panel */
+.head-tag {
+  margin-left: auto;
+}
+
+.row-count {
+  min-width: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--app-primary-dark);
+  color: #ffffff;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.approval-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--app-border);
+  font-size: 0.875rem;
+  color: var(--app-text-sec);
 
-  .totals-row {
+  .pi {
+    margin-top: 0.15rem;
+    color: var(--app-primary-dark);
+  }
+}
+
+.summary-panel {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--app-surface);
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  font-size: 0.875rem;
+  color: var(--app-text-sec);
+
+  > span:last-child {
+    color: var(--app-text);
+    font-weight: 600;
+  }
+
+  &--total {
+    margin-top: 0.35rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--app-border);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--app-text-dark);
+
+    > span:last-child {
+      color: var(--app-primary-dark);
+      font-weight: 700;
+    }
+  }
+}
+
+/* Add line popup — same look as the Pack Size popup */
+::ng-deep .item-dialog {
+  width: min(76rem, calc(100vw - 2rem));
+  border-radius: 14px;
+  overflow: hidden;
+
+  .p-dialog-header {
+    padding: 1.25rem 1.75rem;
+    border-top: 4px solid var(--app-primary-dark);
+  }
+
+  .p-dialog-content {
+    padding: 1.25rem 1.75rem 1.5rem;
+  }
+
+  .item-dialog__head {
     display: flex;
-    justify-content: space-between;
-    padding: 0.3rem 0;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
 
-    &.grand {
-      border-top: 1px solid var(--app-border);
-      margin-top: 0.25rem;
-      padding-top: 0.5rem;
-      font-size: 1.05rem;
+  .item-dialog__icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--app-primary) 16%, #ffffff);
+    color: var(--app-primary-dark);
+  }
 
-      strong {
-        color: var(--app-primary-dark);
-      }
+  .p-inputnumber,
+  .p-inputnumber-input {
+    width: 100%;
+  }
+
+  .p-error {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    color: var(--app-danger);
+  }
+
+  .item-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--app-primary) 8%, #ffffff);
+    color: var(--app-text-sec);
+    font-size: 0.9rem;
+
+    strong {
+      color: var(--app-primary-dark);
     }
   }
 
-  .hint-text {
-    display: block;
-    margin-top: 0.5rem;
+  .item-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.8rem;
     color: var(--app-text-muted);
+
+    .pi {
+      margin-top: 0.1rem;
+      color: var(--app-primary-dark);
+    }
+
+    strong {
+      color: var(--app-text);
+    }
+  }
+
+  .item-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
 }

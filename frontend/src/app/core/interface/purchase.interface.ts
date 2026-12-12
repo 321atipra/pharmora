@@ -11,9 +11,24 @@ export type POPackType = 'Strip' | 'Box' | 'Loose';
 export interface POItem {
   medicineId: number;
   medicineName: string;
+  batchNo?: string;
+  /** yyyy-mm-dd */
+  expiryDate?: string;
+  /** Number of packs ordered. */
   qty: number;
-  packType: POPackType;
+  /** Pack type — Strip, Box, Bottle… (older orders: Strip / Box / Loose). */
+  packType: POPackType | string;
+  /** Pack Size picked for the medicine, e.g. "Strip of 10 Tablets". */
+  packUnitId?: number;
+  packLabel?: string;
+  /** Sellable units in one pack (10 for a strip of 10, 1 for a bottle). */
+  unitsPerPack?: number;
+  /** qty × unitsPerPack. */
+  totalQty?: number;
+  /** Purchase rate per pack. */
   rate: number;
+  /** MRP per pack (selling ceiling). */
+  mrp?: number;
   gstSlab: number;
   /** Computed = qty * rate * (1 + gstSlab / 100). */
   lineTotal: number;

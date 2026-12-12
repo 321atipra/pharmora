@@ -873,7 +873,13 @@
       "supplier.added": "Supplier {{name}} added.",
       "supplier.invoice.no": "Supplier Invoice No.",
       "taxable": "Taxable",
-      "selling.price": "Selling Price"
+      "selling.price": "Selling Price",
+      "order.summary": "Order Summary",
+      "total.quantity": "Total Quantity",
+      "purchase.rate": "Purchase Rate",
+      "purchase.rate.per.unit": "Purchase Rate / Unit",
+      "mrp.per.unit": "MRP / Unit",
+      "per.unit.note": "Note — per unit:"
     }
   }
 }

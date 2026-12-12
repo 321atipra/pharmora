@@ -187,56 +187,6 @@
           </div>
         </div>
       </div>
-      <div class="col-12 form-split">
-        <div class="grid formgrid">
-
-          <div class="col-12">
-            <div class="form-section">
-              <span class="form-section__icon"><i class="pi pi-wallet"></i></span>
-              {{ "app.label.commercial.terms" | translate }}
-            </div>
-          </div>
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="paymentTerm">
-              {{ "app.label.payment.term" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-clock" aria-hidden="true"></i>
-              <app-wrap-select
-                id="paymentTerm"
-                formControlName="paymentTerm"
-                [options]="paymentTermOptions"
-                [placeholder]="'app.placeholder.payment.term' | translate"
-              />
-            </div>
-            @if (hasError("paymentTerm")) {
-              <small class="p-error">
-                {{ "app.error.payment.term" | translate }}
-              </small>
-            }
-          </div>
-
-          <div class="col-12 md:col-4 field">
-            <label class="required-field" for="status">
-              {{ "app.label.status" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-check-circle" aria-hidden="true"></i>
-              <app-wrap-select
-                id="status"
-                formControlName="status"
-                [options]="statusOptions"
-                [placeholder]="'app.placeholder.status' | translate"
-              />
-            </div>
-            @if (hasError("status")) {
-              <small class="p-error">
-                {{ "app.error.status" | translate }}
-              </small>
-            }
-          </div>
-        </div>
-      </div>
     </div>
     <div class="form-card__actions">
       <p-button

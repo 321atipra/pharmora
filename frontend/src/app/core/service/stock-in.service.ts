@@ -99,7 +99,7 @@ export class StockInService {
           packLabel: 'Strip of 15 Tablets',
           purchaseRate: 22,
           discountType: 'Percent',
-          discountValue: 2,
+          discountValue: 0,
           gstSlab: 12,
           hsnCode: '30049099',
           batches: [

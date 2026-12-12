@@ -845,7 +845,13 @@
       "supplier.added": "आपूर्तिकर्ता {{name}} जोड़ा गया।",
       "supplier.invoice.no": "आपूर्तिकर्ता इनवॉइस नं.",
       "taxable": "कर योग्य",
-      "selling.price": "बिक्री मूल्य"
+      "selling.price": "बिक्री मूल्य",
+      "order.summary": "ऑर्डर सारांश",
+      "total.quantity": "कुल मात्रा",
+      "purchase.rate": "खरीद दर",
+      "purchase.rate.per.unit": "खरीद दर / यूनिट",
+      "mrp.per.unit": "MRP / यूनिट",
+      "per.unit.note": "नोट — प्रति यूनिट:"
     }
   }
 }

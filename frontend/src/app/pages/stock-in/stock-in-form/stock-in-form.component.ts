@@ -56,7 +56,6 @@ import {
   SaveStockInRequest,
   StockIn,
   StockInBatch,
-  StockInDiscountType,
   StockInLine,
   StockInLineTotals,
   StockInPaymentMode,
@@ -168,10 +167,6 @@ export class StockInFormComponent implements OnInit {
     label: `${r}%`,
     value: r,
   }));
-  readonly discountTypeOptions: SelectOption<string | number>[] = [
-    { label: '%', value: 'Percent' },
-    { label: '₹', value: 'Amount' },
-  ];
   readonly paymentModeOptions: SelectOption<string | number>[] = (
     ['Cash', 'UPI', 'Bank Transfer', 'Card'] as StockInPaymentMode[]
   ).map((m) => ({ label: m, value: m }));
@@ -183,7 +178,6 @@ export class StockInFormComponent implements OnInit {
     receivedDate: [new Date() as Date | null, Validators.required],
     remarks: ['', Validators.maxLength(250)],
     lines: this.fb.array<FormGroup>([]),
-    invoiceDiscount: [0, Validators.min(0)],
     additionalCharges: [0, Validators.min(0)],
     paymentMode: [null as string | null],
     amountPaid: [0, Validators.min(0)],
@@ -227,7 +221,6 @@ export class StockInFormComponent implements OnInit {
         invoiceDate: this.toDate(s.invoiceDate),
         receivedDate: this.toDate(s.receivedDate),
         remarks: s.remarks,
-        invoiceDiscount: s.invoiceDiscount,
         additionalCharges: s.additionalCharges,
         paymentMode: s.paymentMode,
         amountPaid: s.amountPaid,
@@ -259,8 +252,6 @@ export class StockInFormComponent implements OnInit {
       medicineId: [l?.medicineId ?? null, Validators.required],
       packUnitId: [{ value: l?.packUnitId || null, disabled: !l }, Validators.required],
       purchaseRate: [l?.purchaseRate ?? null, [Validators.required, Validators.min(0)]],
-      discountType: [(l?.discountType ?? 'Percent') as StockInDiscountType],
-      discountValue: [l?.discountValue ?? 0, Validators.min(0)],
       gstSlab: [l?.gstSlab ?? null, Validators.required],
       hsnCode: [l?.hsnCode ?? ''],
       batches: this.fb.array<FormGroup>(
@@ -452,15 +443,16 @@ export class StockInFormComponent implements OnInit {
     const lines = this.lines.controls.map((l) => this.lineMoney(l));
     this.lineTotals.set(lines.map(calcLine));
     const v = this.form.getRawValue();
-    this.summary.set(calcSummary(lines, v.invoiceDiscount, v.additionalCharges, v.amountPaid));
+    this.summary.set(calcSummary(lines, 0, v.additionalCharges, v.amountPaid));
   }
 
   private lineMoney(l: AbstractControl): Parameters<typeof calcLine>[0] {
     const v = l.getRawValue() as FormLineValue;
     return {
       purchaseRate: num(v.purchaseRate),
-      discountType: v.discountType,
-      discountValue: num(v.discountValue),
+      // discounts are not used yet — will be added later
+      discountType: 'Percent',
+      discountValue: 0,
       gstSlab: num(v.gstSlab) as GstSlab,
       batches: v.batches.map((b) => ({ ...b, mfgDate: '', expiryDate: '' })),
     };
@@ -583,8 +575,8 @@ export class StockInFormComponent implements OnInit {
           packUnitId: l.packUnitId ?? 0,
           packLabel: unit ? packUnitLabel(unit) : '',
           purchaseRate: num(l.purchaseRate),
-          discountType: l.discountType,
-          discountValue: num(l.discountValue),
+          discountType: 'Percent',
+          discountValue: 0,
           gstSlab: num(l.gstSlab) as GstSlab,
           hsnCode: l.hsnCode,
           batches: l.batches.map((b) => ({
@@ -610,7 +602,7 @@ export class StockInFormComponent implements OnInit {
       store: this.store,
       remarks: (v.remarks ?? '').trim(),
       lines,
-      invoiceDiscount: num(v.invoiceDiscount),
+      invoiceDiscount: 0,
       additionalCharges: num(v.additionalCharges),
       paymentMode: v.paymentMode,
       amountPaid: num(v.amountPaid),
