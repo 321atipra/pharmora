@@ -21,6 +21,8 @@ import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '@/core/service/auth.service';
+import { apiError } from '@/core/service/api.service';
 
 /** At least 8 characters with a letter, a number and a special character. */
 /** Toast channel shared by the page and the pop-up (avoids duplicate toasts). */
@@ -55,6 +57,7 @@ export class ChangePasswordComponent {
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly auth = inject(AuthService);
 
   /** True when shown inside the user-menu pop-up instead of as a full page. */
   readonly embedded = input(false);
@@ -62,6 +65,8 @@ export class ChangePasswordComponent {
   readonly closed = output<void>();
 
   readonly submitted = signal(false);
+  /** True while the change is being sent to the server. */
+  readonly saving = signal(false);
   readonly appName = environment.appName;
   /** Which password fields are currently shown as plain text. */
   private readonly visible = signal<Record<string, boolean>>({});
@@ -120,19 +125,37 @@ export class ChangePasswordComponent {
       return;
     }
 
-    // Prototype — no backend. Simulate a successful password change.
-    this.messageService.add({
-      key: PASSWORD_TOAST_KEY,
-      severity: 'success',
-      summary: this.translate.instant('app.title.password.changed'),
-      detail: this.translate.instant('app.title.password.changed.detail'),
-    });
-    this.form.reset();
-    this.submitted.set(false);
-    if (this.embedded()) {
-      this.closed.emit();
-      return;
-    }
-    setTimeout(() => this.router.navigate(['/']), 1200);
+    if (this.saving()) return;
+    const { currentPassword, newPassword } = this.form.getRawValue() as {
+      currentPassword: string;
+      newPassword: string;
+    };
+    this.saving.set(true);
+    this.auth
+      .changePassword(currentPassword, newPassword)
+      .then(() => {
+        this.messageService.add({
+          key: PASSWORD_TOAST_KEY,
+          severity: 'success',
+          summary: this.translate.instant('app.title.password.changed'),
+          detail: this.translate.instant('app.title.password.changed.detail'),
+        });
+        this.form.reset();
+        this.submitted.set(false);
+        if (this.embedded()) {
+          this.closed.emit();
+          return;
+        }
+        setTimeout(() => this.router.navigate(['/']), 1200);
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          key: PASSWORD_TOAST_KEY,
+          severity: 'error',
+          summary: this.translate.instant('app.title.change.password'),
+          detail: apiError(err),
+        }),
+      )
+      .finally(() => this.saving.set(false));
   }
 }

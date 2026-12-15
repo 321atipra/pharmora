@@ -1,5 +1,4 @@
-import { Injectable, Injector, Type, inject, signal } from '@angular/core';
-import { MessageService } from 'primeng/api';
+import { Injectable, Injector, inject, signal } from '@angular/core';
 import { apiError } from './api.service';
 import { AuditService } from './audit.service';
 import { BatchService } from './batch.service';
@@ -24,8 +23,13 @@ export interface Loadable {
   load(): Promise<void>;
 }
 
-/** Cache names other services use to ask for a reload after a change. */
-const REGISTRY = {
+/**
+ * Cache names other services use to ask for a reload after a change.
+ * Built on first use, not at import time: several of these services import
+ * this file, and reading their classes while the import cycle is still
+ * loading would hit an uninitialised class.
+ */
+const registry = () => ({
   settings: SettingsService,
   packUnit: PackUnitService,
   composition: CompositionService,
@@ -42,9 +46,9 @@ const REGISTRY = {
   sales: SalesService,
   notification: NotificationService,
   audit: AuditService,
-} satisfies Record<string, Type<Loadable>>;
+});
 
-export type CacheName = keyof typeof REGISTRY;
+export type CacheName = keyof ReturnType<typeof registry>;
 
 /**
  * Fills every service's cache from the API after login (screens read the
@@ -57,30 +61,31 @@ export type CacheName = keyof typeof REGISTRY;
 @Injectable({ providedIn: 'root' })
 export class DataSyncService {
   private readonly injector = inject(Injector);
-  private readonly messages = inject(MessageService);
   private loaded: Promise<void> | null = null;
 
   readonly ready = signal(false);
+  /** Why the startup load failed (shown by the app layout), or null. */
+  readonly loadError = signal<string | null>(null);
 
   /** Loads everything once per login; later calls reuse the same promise. */
   loadAll(): Promise<void> {
-    this.loaded ??= this.refresh(...(Object.keys(REGISTRY) as CacheName[]))
-      .then(() => this.ready.set(true))
+    this.loaded ??= this.refresh(...(Object.keys(registry()) as CacheName[]))
+      .then(() => {
+        this.ready.set(true);
+        this.loadError.set(null);
+      })
       .catch((err: unknown) => {
+        // let the next navigation try again
         this.loaded = null;
-        this.messages.add({
-          severity: 'error',
-          summary: 'Could not load data',
-          detail: apiError(err),
-          life: 8000,
-        });
+        this.loadError.set(apiError(err));
       });
     return this.loaded;
   }
 
   /** Reloads the named caches in parallel. */
   async refresh(...names: CacheName[]): Promise<void> {
-    await Promise.all(names.map((n) => this.injector.get(REGISTRY[n]).load()));
+    const services = registry();
+    await Promise.all(names.map((n) => this.injector.get(services[n]).load()));
   }
 
   /** Forget loaded data (on logout). */

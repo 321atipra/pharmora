@@ -22,6 +22,7 @@ import {
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { BatchService, NEAR_EXPIRY_DAYS } from '@/core/service/batch.service';
+import { apiError } from '@/core/service/api.service';
 import { Batch, BatchStatus } from '@/core/interface/batch.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { BatchStatusEnum } from '@/core/constrains/batch.constant';
@@ -121,9 +122,10 @@ export class ExpiryListComponent {
       .getAll()
       .filter(
         (b) =>
-          b.status === BatchStatusEnum.NEAR_EXPIRY ||
+          b.qtyOnHand > 0 &&
+          (b.status === BatchStatusEnum.NEAR_EXPIRY ||
           b.status === BatchStatusEnum.EXPIRED ||
-          b.status === BatchStatusEnum.BLOCKED,
+            b.status === BatchStatusEnum.BLOCKED),
       );
   }
 
@@ -267,22 +269,34 @@ export class ExpiryListComponent {
           cancelIcon: 'fa-solid fa-times',
         },
       },
-      () => this.block(row),
+      () => void this.block(row),
     );
   }
 
-  private block(row: Batch): void {
-    this.service.block(
-      row.id,
-      this.translate.instant('app.label.expiry.hold.reason'),
-    );
-    this.refresh();
+  private async block(row: Batch): Promise<void> {
+    try {
+      await this.service.block(
+        row.id,
+        this.translate.instant('app.label.expiry.hold.reason'),
+      );
+      this.refresh();
+      this.messageService.add({
+        severity: 'success',
+        summary: this.translate.instant('app.title.expiry.management'),
+        detail: this.translate.instant('app.label.batch.blocked', {
+          batch: row.batchNo,
+        }),
+      });
+    } catch (err) {
+      this.toastError(err);
+    }
+  }
+
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.title.expiry.management'),
-      detail: this.translate.instant('app.label.batch.blocked', {
-        batch: row.batchNo,
-      }),
+      detail: apiError(err),
     });
   }
 
@@ -313,20 +327,24 @@ export class ExpiryListComponent {
           cancelIcon: 'fa-solid fa-times',
         },
       },
-      () => this.writeOff(row),
+      () => void this.writeOff(row),
     );
   }
 
-  private writeOff(row: Batch): void {
-    this.service.writeOff(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.expiry.management'),
-      detail: this.translate.instant('app.label.batch.written.off', {
-        batch: row.batchNo,
-      }),
-    });
+  private async writeOff(row: Batch): Promise<void> {
+    try {
+      await this.service.writeOff(row.id);
+      this.refresh();
+      this.messageService.add({
+        severity: 'success',
+        summary: this.translate.instant('app.title.expiry.management'),
+        detail: this.translate.instant('app.label.batch.written.off', {
+          batch: row.batchNo,
+        }),
+      });
+    } catch (err) {
+      this.toastError(err);
+    }
   }
 
 

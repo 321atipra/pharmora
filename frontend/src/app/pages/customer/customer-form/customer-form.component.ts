@@ -179,7 +179,7 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
     return this.form.get('customerType')?.value === CustomerTypeEnum.CREDIT;
   }
 
-  hasError(field: string, error: string = 'required'): boolean {
+  hasError(field: string, error = 'required'): boolean {
     const control = this.form.get(field);
     return (
       !!control && control.hasError(error) && (control.dirty || control.touched)

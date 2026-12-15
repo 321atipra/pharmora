@@ -20,6 +20,7 @@ import { ActionConstant } from '@/core/constrains/action-constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { MedicineService } from '@/core/service/medicine.service';
+import { apiError } from '@/core/service/api.service';
 import { Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
@@ -322,22 +323,38 @@ export class MedicineListComponent {
   }
 
   private deactivate(row: Medicine): void {
-    this.service.deactivate(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.medicine'),
-      detail: this.translate.instant('app.label.medicine.deactivated'),
-    });
+    this.service
+      .deactivate(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.medicine'),
+          detail: this.translate.instant('app.label.medicine.deactivated'),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err));
   }
 
   private remove(row: Medicine): void {
-    this.service.delete(row.id);
-    this.refresh();
+    this.service
+      .delete(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.medicine'),
+          detail: this.translate.instant('app.label.medicine.deleted'),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err));
+  }
+
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.label.medicine'),
-      detail: this.translate.instant('app.label.medicine.deleted'),
+      detail: apiError(err),
     });
   }
 

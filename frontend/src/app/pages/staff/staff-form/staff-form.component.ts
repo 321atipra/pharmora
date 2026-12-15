@@ -184,7 +184,7 @@ export class StaffFormComponent implements OnInit {
     return this.editId !== null;
   }
 
-  hasError(field: string, error: string = 'required'): boolean {
+  hasError(field: string, error = 'required'): boolean {
     const control = this.form.get(field);
     return (
       !!control && control.hasError(error) && (control.dirty || control.touched)

@@ -20,6 +20,8 @@ import { SelectOption } from '@/core/interface/select-option.interface';
 import { Batch } from '@/core/interface/batch.interface';
 import { Medicine } from '@/core/interface/medicine.interface';
 import { BatchService } from '@/core/service/batch.service';
+import { InventoryService } from '@/core/service/inventory.service';
+import { StockSummary } from '@/core/interface/inventory.interface';
 import { MedicineService } from '@/core/service/medicine.service';
 import { LayoutService } from '@/layout/service/layout.service';
 
@@ -82,6 +84,7 @@ const isSellable = (b: Batch): boolean =>
 })
 export class StockListComponent {
   private readonly batchService = inject(BatchService);
+  private readonly inventoryService = inject(InventoryService);
   private readonly medicineService = inject(MedicineService);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
@@ -155,7 +158,11 @@ export class StockListComponent {
 
   /** All rows, rebuilt from the latest medicines + batches. */
   private readonly allRows = computed<StockRow[]>(() =>
-    this.buildRows(this.medicineService.getAll(), this.batchService.getAll()),
+    this.buildRows(
+      this.medicineService.getAll(),
+      this.batchService.getAll(),
+      this.inventoryService.getSummary(),
+    ),
   );
 
   readonly categoryOptions: SelectOption[] = [
@@ -234,14 +241,20 @@ export class StockListComponent {
     ];
   });
 
-  private buildRows(medicines: Medicine[], batches: Batch[]): StockRow[] {
+  private buildRows(
+    medicines: Medicine[],
+    batches: Batch[],
+    summary: StockSummary[],
+  ): StockRow[] {
+    const byMedicine = new Map(summary.map((s) => [s.medicineId, s]));
     return medicines
       .filter((m) => m.status === 'Active')
       .map((m) => {
-        // getAll() is already FEFO-sorted, so the first sellable batch expires first
-        const own = batches.filter((b) => b.medicineId === m.id);
+        // quantities, value and stock level are worked out by the server
+        const stock = byMedicine.get(m.id);
+        const own = batches.filter((b) => b.medicineId === m.id && b.qtyOnHand > 0);
         const sellable = own.filter(isSellable);
-        const availableQty = sellable.reduce((s, b) => s + b.qtyOnHand, 0);
+        const availableQty = stock?.availableQty ?? 0;
         const packs = [
           ...new Set(sellable.map((b) => b.packLabel).filter(Boolean)),
         ];
@@ -252,16 +265,13 @@ export class StockListComponent {
           category: m.category,
           packDisplay: packs.join(', ') || '—',
           availableQty,
-          batchCount: sellable.length,
-          nearestExpiry: sellable.length
-            ? this.formatDate(sellable[0].expiryDate)
+          batchCount: stock?.batchCount ?? 0,
+          nearestExpiry: stock?.nearestExpiry
+            ? this.formatDate(stock.nearestExpiry)
             : '—',
-          stockValue: sellable.reduce(
-            (s, b) => s + b.qtyOnHand * b.costPrice,
-            0,
-          ),
-          reorderLevel: m.reorderLevel,
-          status: this.levelFor(availableQty, m.reorderLevel),
+          stockValue: stock?.stockValue ?? 0,
+          reorderLevel: stock?.reorderLevel ?? m.reorderLevel,
+          status: (stock?.stockLevel as StockLevel | undefined) ?? StockLevel.OUT_OF_STOCK,
           batchRows: own.map((b) => ({
             id: b.id,
             batchNo: b.batchNo,
@@ -276,12 +286,6 @@ export class StockListComponent {
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  private levelFor(qty: number, reorderLevel: number): StockLevel {
-    if (qty <= 0) return StockLevel.OUT_OF_STOCK;
-    if (qty < reorderLevel) return StockLevel.LOW_STOCK;
-    return StockLevel.IN_STOCK;
   }
 
   private formatDate(iso: string): string {

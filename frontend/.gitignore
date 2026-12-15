@@ -42,3 +42,8 @@ testem.log
 Thumbs.db
 .vercel
 .env*
+
+# Playwright
+/e2e/.auth
+/e2e/.results
+/e2e/.report

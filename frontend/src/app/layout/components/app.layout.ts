@@ -5,8 +5,12 @@ import {
   HostListener,
   OnDestroy,
   Renderer2,
+  afterNextRender,
   inject,
 } from '@angular/core';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+import { DataSyncService } from '../../core/service/data-sync.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -32,6 +36,7 @@ import { LayoutService } from '../service/layout.service';
     AppProfileSidebarComponent,
     AppBreadcrumbComponent,
     ProfileDialogsComponent,
+    ToastModule,
   ],
   template: `
     <div class="layout-container" [ngClass]="containerClass">
@@ -53,6 +58,8 @@ import { LayoutService } from '../service/layout.service';
       </div>
       <div app-profilesidebar></div>
       <app-profile-dialogs />
+      <!-- app-wide messages, e.g. the API could not be reached at startup -->
+      <p-toast key="app" />
       <div class="layout-mask animate-fadein"></div>
     </div>
   `,
@@ -65,8 +72,24 @@ export class AppLayoutComponent implements OnDestroy {
   public readonly renderer = inject(Renderer2);
   public readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly sync = inject(DataSyncService);
+  private readonly messages = inject(MessageService);
 
   constructor() {
+    // the startup data load runs before this layout exists, so its error is
+    // kept and shown once the layout's toast host is on screen
+    afterNextRender(() => {
+      const error = this.sync.loadError();
+      if (error) {
+        this.messages.add({
+          key: 'app',
+          severity: 'error',
+          summary: 'Could not load data',
+          detail: error,
+          sticky: true,
+        });
+      }
+    });
     this.layoutService.overlayOpen$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.menuOutsideClickListener ??= this.renderer.listen(
         'document',

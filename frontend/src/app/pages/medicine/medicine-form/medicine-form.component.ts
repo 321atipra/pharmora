@@ -5,6 +5,7 @@ import {
   DestroyRef,
   inject,
   OnInit,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
@@ -32,29 +33,26 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { MedicineService } from '@/core/service/medicine.service';
+import { apiError } from '@/core/service/api.service';
 import { CompositionService } from '@/core/service/composition.service';
 import { CategoryService } from '@/core/service/category.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
 import {
   PackUnit,
   packUnitLabel,
-  sellableUnitsPerPack,
   unitsPerPackLabel,
 } from '@/core/interface/pack-unit.interface';
 import {
-  CreateMedicineRequest,
-  GstSlab,
   Medicine,
   MedicinePack,
   MedicineStatus,
-  PackType,
   PrescriptionRequired,
+  SaveMedicineRequest,
 } from '@/core/interface/medicine.interface';
 import { Category } from '@/core/interface/category.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import {
-  MedicinePackType,
   MedicinePrescriptionRequired,
   MedicineScheduleType,
   MEDICINE_TYPES,
@@ -62,6 +60,8 @@ import {
 } from '@/core/constrains/medicine.constant';
 
 interface PackRowValue {
+  /** Saved pack id (null for a new row). */
+  id: number | null;
   medicineType: string;
   packUnitId: number | null;
   sku: string;
@@ -194,13 +194,14 @@ export class MedicineFormComponent implements OnInit {
   private existing?: Medicine;
   /** Errors show only after the first Save attempt. */
   submitted = false;
+  readonly saving = signal(false);
 
   categoryOptions: SelectOption<string | number>[] = this.categoryService
     .getCategories()
     .filter((c) => c.status === StatusConstant.ACTIVE)
     .map((c) => ({ label: c.name, value: c.name }));
   subCategoryOptions: SelectOption<string | number>[] = [];
-  /** Composition picker: common generics + every ingredient already used on a medicine. */
+  /** Composition picker: active generic names (+ the ones this medicine already has). */
   compositionOptions: SelectOption<string | number>[] = this.buildCompositionOptions();
 
   readonly typeOptions: SelectOption<string | number>[] = MEDICINE_TYPES.map((t) => ({
@@ -295,7 +296,6 @@ export class MedicineFormComponent implements OnInit {
       if (key && !names.has(key)) names.set(key, name.trim());
     };
     this.compositionService.activeNames().forEach(add);
-    this.service.getAll().forEach((m) => splitComposition(m.genericName).forEach(add));
     extra.forEach(add);
     return [...names.values()]
       .sort((a, b) => a.localeCompare(b))
@@ -307,6 +307,7 @@ export class MedicineFormComponent implements OnInit {
     p?: Partial<Omit<MedicinePack, 'packUnitId'>> & { packUnitId: number | null },
   ): FormGroup {
     const row = this.fb.group({
+      id: [p?.id ?? null],
       medicineType: [p?.medicineType ?? null, Validators.required],
       packUnitId: [p?.packUnitId ?? null, Validators.required],
       // not shown — kept so saved values survive an edit (SKU auto, barcode at stock-in)
@@ -452,6 +453,7 @@ export class MedicineFormComponent implements OnInit {
 
   // ── Save ─────────────────────────────────────────────────
   onSubmit(): void {
+    if (this.saving()) return;
     this.submitted = true;
     const value = this.form.getRawValue() as MedicineFormValue;
     this.form.markAllAsTouched();
@@ -493,30 +495,31 @@ export class MedicineFormComponent implements OnInit {
   }
 
   private save(value: MedicineFormValue): void {
-    // GST follows the sub-category's current rate; HSN keeps a saved value or the
-    // medicines default (3004). Barcodes are captured at stock-in.
-    const gst = (this.gstInfo?.rate ?? this.existing?.gstSlab ?? 0) as GstSlab;
-    const packs: MedicinePack[] = value.packs.map((row) => ({
-      medicineType: row.medicineType,
-      packUnitId: row.packUnitId as number,
-      sku: row.sku,
-      barcode: row.barcode?.trim() || undefined,
-      hsnCode: row.hsnCode?.trim() || this.existing?.hsnCode || '3004',
-      gstSlab: gst,
-    }));
-    const first = packs[0];
-    const firstUnit = this.packOf(first.packUnitId);
+    const subCategory = this.findSubCategory();
+    // the picker offers master names only; ids are what the server stores
+    const compositions = (value.compositions ?? []).map((name) =>
+      this.compositionService.findByName(name),
+    );
+    if (!subCategory || compositions.some((c) => !c)) {
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translate.instant('app.label.medicine'),
+        detail: this.translate.instant('app.error.invalid.form'),
+      });
+      return;
+    }
+
+    // GST follows the sub-category (server side); HSN keeps a saved value or the
+    // medicines default (3004). SKUs are assigned by the server; barcodes are
+    // captured at stock-in.
     const rx = value.prescriptionRequired;
     const previousSchedule = this.existing?.scheduleType;
-    const fields = {
-      category: value.category,
-      subCategory: value.subCategory,
+    const payload: SaveMedicineRequest = {
       brandName: value.brandName.trim(),
-      genericName: joinComposition(value.compositions),
-      // medicine-level type mirrors the first pack (read by billing and the list)
-      unitOfMeasure: value.packs[0].medicineType,
+      strength: this.existing?.strength,
       manufacturer: value.manufacturer.trim(),
-      prescriptionRequired: rx,
+      subCategoryId: subCategory.id,
+      compositionIds: compositions.map((c) => c!.id),
       // keep a scheduled drug's schedule; otherwise follow the Rx flag
       scheduleType:
         rx === MedicinePrescriptionRequired.NO
@@ -524,45 +527,49 @@ export class MedicineFormComponent implements OnInit {
           : previousSchedule && previousSchedule !== MedicineScheduleType.OTC
             ? previousSchedule
             : MedicineScheduleType.H,
+      prescriptionRequired: rx === MedicinePrescriptionRequired.YES,
+      // captured at stock-in — safe defaults until then; edits keep theirs
+      reorderLevel: this.existing?.reorderLevel ?? 0,
+      rackLocation: this.existing?.rackLocation,
+      mrp: this.existing?.mrp ?? 0,
       // no Status field — new medicines start Active, edits keep their status
       status: this.existing?.status ?? ('Active' as MedicineStatus),
-      packs,
-      // medicine-level values read by billing — mirror the first pack
-      hsnCode: first.hsnCode,
-      gstSlab: first.gstSlab,
-      barcode: first.barcode ?? '',
-      packType: this.toPackType(firstUnit?.packType),
-      baseUnitConversionFactor: firstUnit ? sellableUnitsPerPack(firstUnit) : 1,
+      packs: value.packs.map((row) => ({
+        id: row.id ?? undefined,
+        packUnitId: row.packUnitId as number,
+        medicineType: row.medicineType,
+        barcode: row.barcode?.trim() || undefined,
+        hsnCode: row.hsnCode?.trim() || this.existing?.hsnCode || '3004',
+      })),
     };
 
-    if (this.existing) {
-      this.service.update(this.existing.id, fields);
-    } else {
-      const payload: CreateMedicineRequest = {
-        ...fields,
-        // captured at stock-in — safe defaults until then
-        reorderLevel: 0,
-        rackLocation: '',
-        mrp: 0,
-        inUse: false,
-      };
-      this.service.create(payload);
-    }
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.medicine'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.medicine.updated' : 'app.label.medicine.saved',
-      ),
-    });
-    setTimeout(() => this.router.navigate(['/medicine']), 400);
-  }
-
-  private toPackType(packType: string | undefined): PackType {
-    if (packType === MedicinePackType.STRIP) return MedicinePackType.STRIP;
-    if (packType === MedicinePackType.BOX) return MedicinePackType.BOX;
-    return MedicinePackType.LOOSE;
+    const isEdit = this.isEdit;
+    const request = this.existing
+      ? this.service.update(this.existing.id, payload)
+      : this.service.create(payload);
+    this.saving.set(true);
+    request
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.medicine'),
+          detail: this.translate.instant(
+            isEdit ? 'app.label.medicine.updated' : 'app.label.medicine.saved',
+          ),
+        });
+        setTimeout(() => this.router.navigate(['/medicine']), 400);
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.label.medicine'),
+          detail: apiError(err),
+        }),
+      )
+      .finally(() => {
+        this.saving.set(false);
+        this.cdr.markForCheck();
+      });
   }
 
   cancel(): void {

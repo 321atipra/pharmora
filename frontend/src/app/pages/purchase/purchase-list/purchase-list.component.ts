@@ -286,7 +286,8 @@ export class PurchaseListComponent {
   }
 
   canApprove(row: PurchaseOrder): boolean {
-    return row.status === StatusConstant.PENDING_APPROVAL;
+    // the API approves draft orders (no separate Pending Approval step)
+    return row.status === StatusConstant.DRAFT;
   }
 
   canReceive(row: PurchaseOrder): boolean {

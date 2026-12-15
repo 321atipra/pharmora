@@ -97,7 +97,7 @@ export class SettingsFormComponent implements OnInit {
     return this.groupName() === SettingGroupName.STORE_PROFILE;
   }
 
-  hasError(field: string, error: string = 'required'): boolean {
+  hasError(field: string, error = 'required'): boolean {
     const control = this.form.get(field);
     return (
       !!control && control.hasError(error) && (control.dirty || control.touched)

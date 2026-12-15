@@ -25,6 +25,7 @@ import { CommonEditTableComponent } from '@/core/shared/common-edit-table/common
 import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { PurchaseService } from '@/core/service/purchase.service';
+import { apiError } from '@/core/service/api.service';
 import { GRNItem, PurchaseOrder } from '@/core/interface/purchase.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 
@@ -32,6 +33,8 @@ import { SelectOption } from '@/core/interface/select-option.interface';
 interface GrnRow {
   id: number;
   medicineId: number;
+  packUnitId?: number;
+  rate: number;
   medicineName: string;
   orderedQty: number;
   batchNo: string;
@@ -169,12 +172,15 @@ export class GrnEntryComponent implements OnInit {
       (po?.items ?? []).map((line, i) => ({
         id: i + 1,
         medicineId: line.medicineId,
+        packUnitId: line.packUnitId,
+        rate: line.rate,
         medicineName: line.medicineName,
         orderedQty: line.qty,
         batchNo: '',
         expiryDate: null,
         mrp: null,
-        receivedQty: line.qty,
+        // what is still to come on this line
+        receivedQty: Math.max(0, line.qty - (line.receivedQty ?? 0)),
         freeQty: 0,
         gstSlab: line.gstSlab,
       })),
@@ -190,13 +196,21 @@ export class GrnEntryComponent implements OnInit {
     return expiry.getTime() <= today.getTime();
   }
 
+  /** Date → "yyyy-mm-dd" in local time (toISOString would shift a day in IST). */
   private toIso(value: unknown): string {
-    if (value instanceof Date) return value.toISOString().slice(0, 10);
+    if (value instanceof Date) {
+      const m = String(value.getMonth() + 1).padStart(2, '0');
+      const d = String(value.getDate()).padStart(2, '0');
+      return `${value.getFullYear()}-${m}-${d}`;
+    }
     if (typeof value === 'string') return value.slice(0, 10);
     return '';
   }
 
-  onSubmit(): void {
+  readonly saving = signal(false);
+
+  async onSubmit(): Promise<void> {
+    if (this.saving()) return;
     this.form.markAllAsTouched();
     const po = this.selectedPo();
     const rows = this.lineRows();
@@ -221,6 +235,8 @@ export class GrnEntryComponent implements OnInit {
 
     const grnItems: GRNItem[] = rows.map((row) => ({
       medicineId: row.medicineId,
+      packUnitId: row.packUnitId,
+      rate: row.rate,
       medicineName: row.medicineName,
       orderedQty: row.orderedQty,
       batchNo: row.batchNo,
@@ -231,23 +247,34 @@ export class GrnEntryComponent implements OnInit {
       gstSlab: row.gstSlab,
     }));
 
-    const posted = this.service.receive({
-      poId: po.id,
-      poNumber: po.poNumber,
-      supplierName: po.supplierName,
-      receiptDate: this.toIso(this.form.get('receiptDate')?.value),
-      items: grnItems,
-    });
+    this.saving.set(true);
+    try {
+      const posted = await this.service.receive({
+        poId: po.id,
+        poNumber: po.poNumber,
+        supplierName: po.supplierName,
+        receiptDate: this.toIso(this.form.get('receiptDate')?.value),
+        items: grnItems,
+      });
 
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.goods.receipt'),
-      detail: this.translate.instant('app.label.grn.posted', {
-        grn: posted.grnNumber,
-      }),
-    });
+      this.messageService.add({
+        severity: 'success',
+        summary: this.translate.instant('app.title.goods.receipt'),
+        detail: this.translate.instant('app.label.grn.posted', {
+          grn: posted.grnNumber,
+        }),
+      });
 
-    setTimeout(() => this.router.navigate(['/purchase']), 500);
+      setTimeout(() => this.router.navigate(['/purchase']), 500);
+    } catch (err) {
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translate.instant('app.title.goods.receipt'),
+        detail: apiError(err),
+      });
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   cancel(): void {
