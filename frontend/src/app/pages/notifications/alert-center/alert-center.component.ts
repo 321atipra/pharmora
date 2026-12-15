@@ -139,8 +139,6 @@ export class AlertCenterComponent {
   ];
 
   readonly exportButtons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
     ExportAction.MARK_ALL_READ,
   ];
 
@@ -392,7 +390,6 @@ export class AlertCenterComponent {
       this.confirmMarkAllRead();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

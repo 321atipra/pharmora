@@ -58,9 +58,6 @@ export class StaffListComponent {
   }
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.NEW,
   ];
 
@@ -238,7 +235,6 @@ export class StaffListComponent {
       this.addStaff();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

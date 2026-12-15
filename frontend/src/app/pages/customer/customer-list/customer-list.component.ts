@@ -54,11 +54,6 @@ export class CustomerListComponent {
     return this.layoutService.isMobile();
   }
 
-  readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
-  ];
 
   readonly typeOptions: SelectOption[] = [
     { label: 'Walk-in', value: CustomerTypeEnum.WALK_IN },
@@ -272,7 +267,6 @@ export class CustomerListComponent {
       this.addCustomer();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

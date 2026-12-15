@@ -176,9 +176,6 @@ export class ReportListComponent {
     return row.id;
   }
 
-  onExport(): void {
-    this.notify();
-  }
 
   private notify(): void {
     this.messageService.add({

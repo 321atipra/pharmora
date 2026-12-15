@@ -57,9 +57,6 @@ export class PurchaseListComponent {
   }
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.GRN,
     ExportAction.THREE_WAY_MATCH,
     ExportAction.NEW_PO,
@@ -319,7 +316,6 @@ export class PurchaseListComponent {
       this.openInvoice();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

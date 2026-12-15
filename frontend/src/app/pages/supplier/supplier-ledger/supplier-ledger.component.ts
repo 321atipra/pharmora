@@ -59,7 +59,6 @@ export class SupplierLedgerComponent implements OnInit {
   private readonly layoutService = inject(LayoutService);
 
   /** Export-bar actions for the ledger list card. */
-  readonly buttons = [ExportAction.EXCEL, ExportAction.PDF];
 
   get isMobile(): boolean {
     return this.layoutService.isMobile();
@@ -165,9 +164,6 @@ export class SupplierLedgerComponent implements OnInit {
     }
   }
 
-  onExport(_action: string): void {
-    this.notify();
-  }
 
   private notify(): void {
     this.messageService.add({

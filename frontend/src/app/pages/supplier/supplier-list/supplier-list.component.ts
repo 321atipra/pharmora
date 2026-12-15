@@ -55,9 +55,6 @@ export class SupplierListComponent {
   }
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.LEDGER,
     ExportAction.NEW,
   ];
@@ -302,7 +299,6 @@ export class SupplierListComponent {
       this.openLedger();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

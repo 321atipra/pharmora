@@ -41,10 +41,8 @@
     [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'"
   >
     <app-common-export [outlined]="true"
-      [buttons]="buttons"
       [title]="'app.title.ledger.entries'"
       [count]="entries().length"
-      (action)="onExport($event)"
     />
     <app-common-table
       [data]="entries()"

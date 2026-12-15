@@ -65,9 +65,6 @@ export class MedicineListComponent {
   private readonly layoutService = inject(LayoutService);
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.NEW,
   ];
 
@@ -364,7 +361,6 @@ export class MedicineListComponent {
       this.addMedicine();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

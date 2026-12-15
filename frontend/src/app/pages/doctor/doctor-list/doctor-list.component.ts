@@ -54,9 +54,6 @@ export class DoctorListComponent {
   }
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.NEW,
   ];
 
@@ -218,10 +215,5 @@ export class DoctorListComponent {
       this.addDoctor();
       return;
     }
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
   }
 }

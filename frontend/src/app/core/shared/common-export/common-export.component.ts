@@ -19,9 +19,9 @@ import { LayoutService } from '@/layout/service/layout.service';
 /**
  * Shared, config-driven export-button row — the `.icon-btn` buttons placed
  * above a list table. Pass `[buttons]` as an array of ids (e.g.
- * `[ExportAction.EXCEL, ExportAction.PDF, ExportAction.NEW]`); each id is
+ * `[ExportAction.NEW]`); each id is
  * resolved to its label/icon/colour from `EXPORT_BUTTON_MAP`. Handle
- * `(action)`, which emits the clicked button's id. Defaults to Excel/PDF/CSV.
+ * `(action)`, which emits the clicked button's id. Shows no buttons by default.
  *
  * Optionally pass `[title]` (an i18n key) and `[count]` to render a compact
  * "<Title> · <count>" header on the left of the bar (fills the empty top-left
@@ -36,7 +36,7 @@ import { LayoutService } from '@/layout/service/layout.service';
   styleUrl: './common-export.component.scss',
 })
 export class CommonExportComponent {
-  /** Button ids to show, in order (e.g. `['EXCEL', 'PDF', 'CSV', 'NEW']`). */
+  /** Button ids to show, in order (e.g. `['NEW', 'LEDGER']`). */
   @Input() set buttons(ids: string[]) {
     this.renderButtons.set(this.resolve(ids));
   }
@@ -62,7 +62,7 @@ export class CommonExportComponent {
     return CommonExportComponent.CREATE_IDS.includes(id);
   }
 
-  /** Emits the clicked button's `id` (e.g. 'EXCEL', 'NEW'). */
+  /** Emits the clicked button's `id` (e.g. 'NEW'). */
   @Output() action = new EventEmitter<string>();
 
   private readonly layoutService = inject(LayoutService);

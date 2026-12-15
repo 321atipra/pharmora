@@ -82,7 +82,7 @@ export class PackUnitListComponent {
     return this.layoutService.isMobile();
   }
 
-  readonly buttons = [ExportAction.EXCEL, ExportAction.PDF, ExportAction.CSV, ExportAction.NEW];
+  readonly buttons = [ExportAction.NEW];
 
   readonly packTypeOptions: SelectOption<string | number>[] = PACK_TYPES.map((t) => ({
     label: t,
@@ -213,11 +213,6 @@ export class PackUnitListComponent {
       this.openDialog();
       return;
     }
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
   }
 
   handleAction(event: { action: string; row: unknown }): void {

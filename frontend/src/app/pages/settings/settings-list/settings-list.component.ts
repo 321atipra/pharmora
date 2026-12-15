@@ -136,9 +136,6 @@ export class SettingsListComponent {
     }
   }
 
-  onExport(): void {
-    this.notify();
-  }
 
   private notify(): void {
     this.messageService.add({

@@ -68,9 +68,6 @@ export class CategoryManagerComponent {
   private readonly layoutService = inject(LayoutService);
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.NEW,
   ];
   readonly statusOptions: SelectOption[] = [
@@ -368,7 +365,6 @@ export class CategoryManagerComponent {
       this.addCategory();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

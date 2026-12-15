@@ -59,9 +59,6 @@ export class InvoiceListComponent {
   }
 
   readonly buttons = [
-    ExportAction.EXCEL,
-    ExportAction.PDF,
-    ExportAction.CSV,
     ExportAction.NEW,
   ];
 
@@ -236,7 +233,6 @@ export class InvoiceListComponent {
       this.newSale();
       return;
     }
-    this.notify();
   }
 
   private notify(): void {

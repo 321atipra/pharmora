@@ -78,7 +78,6 @@ export class ExpiryListComponent {
     { label: 'Blocked', value: BatchStatusEnum.BLOCKED },
   ];
 
-  readonly exportButtons = [ExportAction.EXCEL, ExportAction.PDF];
 
   readonly FILTER_FIELDS: FilterField[] = [
     {
@@ -334,9 +333,6 @@ export class ExpiryListComponent {
     });
   }
 
-  onExport(): void {
-    this.notify();
-  }
 
   private notify(): void {
     this.messageService.add({
