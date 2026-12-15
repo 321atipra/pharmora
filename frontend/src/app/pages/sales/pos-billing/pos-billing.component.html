@@ -22,7 +22,7 @@
   }
 </app-breadcrumbs>
 
-<form [formGroup]="form">
+<form [formGroup]="form" class="print-hide">
   <div class="grid">
     <!-- ── Left / centre: customer + cart ──────────────── -->
     <div class="col-12 lg:col-8 pos-main-col">
@@ -227,7 +227,7 @@
                   {{ "app.label.rate" | translate }} (&#8377;)
                 </th>
                 <th>{{ "app.label.discount.pct" | translate }}</th>
-                <th>{{ "app.label.gst.percent" | translate }}</th>
+                <th>{{ "app.label.gst.incl.pct" | translate }}</th>
                 <th class="text-right">
                   {{ "app.label.line.total" | translate }} (&#8377;)
                 </th>
@@ -271,25 +271,64 @@
                   </td>
                   <td class="text-center">
                     @if (!viewMode()) {
-                      <span class="qty-stepper">
-                        <button
-                          type="button"
-                          (click)="decQty(row)"
-                          [disabled]="row.qty <= 1"
-                        >
-                          <i class="pi pi-minus"></i>
-                        </button>
-                        <span>{{ row.qty }}</span>
-                        <button type="button" (click)="incQty(row)">
-                          <i class="pi pi-plus"></i>
-                        </button>
+                      <span class="qty-split">
+                        @if (row.unitsPerPack > 1) {
+                          <label class="qty-part">
+                            <input
+                              type="number"
+                              class="disc-input"
+                              [id]="'pack-' + row.id"
+                              [value]="row.packQty"
+                              min="0"
+                              step="1"
+                              (change)="onQtyInput(row, 'pack', $event)"
+                            />
+                            <small>{{ row.packType }}</small>
+                          </label>
+                          <label class="qty-part">
+                            <input
+                              type="number"
+                              class="disc-input"
+                              [id]="'loose-' + row.id"
+                              [value]="row.looseQty"
+                              min="0"
+                              step="1"
+                              (change)="onQtyInput(row, 'loose', $event)"
+                            />
+                            <small>{{ row.saleUnit }}</small>
+                          </label>
+                        } @else {
+                          <label class="qty-part">
+                            <input
+                              type="number"
+                              class="disc-input"
+                              [id]="'loose-' + row.id"
+                              [value]="row.qty"
+                              min="1"
+                              step="1"
+                              (change)="onQtyInput(row, 'loose', $event)"
+                            />
+                            <small>{{ row.saleUnit || row.packType }}</small>
+                          </label>
+                        }
                       </span>
+                      <small class="qty-meta">
+                        = {{ row.qty }} {{ row.saleUnit }} ·
+                        {{ "app.label.available" | translate }}: {{ row.stockLabel }}
+                      </small>
                     } @else {
-                      {{ row.qty }}
+                      {{ qtyLabelOf(row) }}
                     }
                   </td>
                   <td class="text-right">
                     &#8377;{{ row.mrp | number: "1.2-2" }}
+                    <small class="rate-meta">/ {{ row.unitsPerPack > 1 ? row.packType : (row.packType || row.saleUnit) }}</small>
+                    @if (row.unitsPerPack > 1) {
+                      <small class="rate-meta block">
+                        &#8377;{{ row.unitPrice | number: "1.2-2" }}
+                        {{ "app.label.per.unit" | translate }}
+                      </small>
+                    }
                     @if (row.printedMrp > row.mrp) {
                       <small class="mrp-struck">
                         {{ "app.label.mrp" | translate }} &#8377;{{ row.printedMrp | number: "1.2-2" }}
@@ -522,7 +561,7 @@
         </div>
         <div class="totals-row">
           <span>
-            {{ "app.label.sub.total" | translate }} ({{ lineRows().length }}
+            {{ "app.label.sub.total.mrp" | translate }} ({{ lineRows().length }}
             {{ "app.label.items" | translate }})
           </span>
           <strong>&#8377;{{ totals().subTotal | number: "1.2-2" }}</strong>
@@ -550,20 +589,18 @@
         </div>
         <div class="totals-divider"></div>
         <div class="totals-row">
-          <span>{{ "app.label.taxable.amount" | translate }}</span>
-          <strong>
-            &#8377;{{
-              totals().subTotal -
-                totals().itemDiscount -
-                totals().billDiscount | number: "1.2-2"
-            }}
-          </strong>
+          <span>{{ "app.label.taxable.value" | translate }}</span>
+          <strong>&#8377;{{ totals().taxableTotal | number: "1.2-2" }}</strong>
         </div>
         <div class="totals-row">
+          <span>{{ "app.label.gst.included" | translate }}</span>
+          <strong>&#8377;{{ totals().gstTotal | number: "1.2-2" }}</strong>
+        </div>
+        <div class="totals-row sub">
           <span>{{ "app.label.cgst" | translate }}</span>
           <strong>&#8377;{{ totals().cgst | number: "1.2-2" }}</strong>
         </div>
-        <div class="totals-row">
+        <div class="totals-row sub">
           <span>{{ "app.label.sgst" | translate }}</span>
           <strong>&#8377;{{ totals().sgst | number: "1.2-2" }}</strong>
         </div>
@@ -646,7 +683,7 @@
           <kbd>F8</kbd>
         </button>
       } @else {
-        <div class="flex justify-content-end">
+        <div class="flex justify-content-end gap-2">
           <p-button
             type="button"
             [label]="'app.label.cancel' | translate"
@@ -655,8 +692,29 @@
             [outlined]="true"
             (onClick)="cancel()"
           />
+          @if (viewInvoice() && status() !== "Held") {
+            <p-button
+              type="button"
+              [label]="'app.label.print' | translate"
+              icon="pi pi-print"
+              (onClick)="print()"
+            />
+          }
         </div>
       }
     </div>
   </div>
 </form>
+
+<!-- A5 printed invoice (preview on screen; the only thing that prints) -->
+@if (viewInvoice(); as inv) {
+  @if (inv.status !== "Held") {
+    <div class="pos-card invoice-preview mb-3">
+      <div class="pos-card-title print-hide">
+        <i class="pi pi-print"></i>
+        {{ "app.title.printed.invoice" | translate }}
+      </div>
+      <app-invoice-print [invoice]="inv" />
+    </div>
+  }
+}

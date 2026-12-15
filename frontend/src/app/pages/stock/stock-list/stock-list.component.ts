@@ -38,7 +38,10 @@ interface BatchRow {
   batchNo: string;
   packDisplay: string;
   expiryDisplay: string;
+  /** Loose units. */
   qtyOnHand: number;
+  /** e.g. "3 Strip + 5 Tablets". */
+  qtyLabel: string;
   mrp: number;
   costPrice: number;
   rackDisplay: string;
@@ -52,8 +55,12 @@ interface StockRow {
   genericName: string;
   category: string;
   packDisplay: string;
-  /** Packs in sellable batches (Active / Near Expiry). */
+  /** Loose units in sellable batches (Active / Near Expiry). */
   availableQty: number;
+  /** availableQty formatted, e.g. "3 Strip + 5 Tablets". */
+  qtyLabel: string;
+  /** Sellable stock in packs — compared with the reorder level (packs). */
+  availablePacks: number;
   batchCount: number;
   nearestExpiry: string;
   stockValue: number;
@@ -104,7 +111,8 @@ export class StockListComponent {
       genericName: 'app.label.generic.name',
       category: 'app.label.category',
       packDisplay: 'app.label.pack.size',
-      availableQty: 'app.label.available.qty',
+      qtyLabel: 'app.label.available',
+      availablePacks: 'app.label.available.packs',
       reorderLevel: 'app.label.reorder.level',
       batchCount: 'app.label.batches',
       nearestExpiry: 'app.label.nearest.expiry',
@@ -116,12 +124,14 @@ export class StockListComponent {
     avatarKey: 'name',
     mobileHeader: [
       { key: 'name', position: 'left' },
-      { key: 'availableQty', position: 'left' },
+      { key: 'qtyLabel', position: 'left' },
       { key: 'status', position: 'right' },
     ],
     mobileSubHeader: {
       genericName: 'app.label.generic.name',
       packDisplay: 'app.label.pack.size',
+      availablePacks: 'app.label.available.packs',
+      reorderLevel: 'app.label.reorder.level',
       batchCount: 'app.label.batches',
       nearestExpiry: 'app.label.nearest.expiry',
       stockValue: 'app.label.stock.value',
@@ -136,7 +146,7 @@ export class StockListComponent {
       batchNo: 'app.label.batch.no',
       packDisplay: 'app.label.pack.size',
       expiryDisplay: 'app.label.expiry.date',
-      qtyOnHand: 'app.label.qty.on.hand',
+      qtyLabel: 'app.label.qty.on.hand',
       mrp: 'app.label.mrp',
       costPrice: 'app.label.cost.price',
       rackDisplay: 'app.label.rack.shelf',
@@ -151,7 +161,7 @@ export class StockListComponent {
     ],
     mobileSubHeader: {
       expiryDisplay: 'app.label.expiry.date',
-      qtyOnHand: 'app.label.qty.on.hand',
+      qtyLabel: 'app.label.qty.on.hand',
       mrp: 'app.label.mrp',
     },
   };
@@ -265,6 +275,8 @@ export class StockListComponent {
           category: m.category,
           packDisplay: packs.join(', ') || '—',
           availableQty,
+          qtyLabel: availableQty > 0 ? stock?.qtyLabel ?? String(availableQty) : '0',
+          availablePacks: stock?.availablePacks ?? 0,
           batchCount: stock?.batchCount ?? 0,
           nearestExpiry: stock?.nearestExpiry
             ? this.formatDate(stock.nearestExpiry)
@@ -278,6 +290,7 @@ export class StockListComponent {
             packDisplay: b.packLabel || '—',
             expiryDisplay: this.formatDate(b.expiryDate),
             qtyOnHand: b.qtyOnHand,
+            qtyLabel: b.qtyLabel,
             mrp: b.mrp,
             costPrice: b.costPrice,
             rackDisplay: b.rack || m.rackLocation || '—',

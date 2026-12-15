@@ -879,3 +879,53 @@ kbd {
   color: var(--app-text-muted);
   text-decoration: line-through;
 }
+
+/* quantity entered as packs + loose units */
+.qty-split {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.qty-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+
+  small {
+    font-size: 0.65rem;
+    color: var(--app-text-muted);
+  }
+}
+
+.qty-meta,
+.rate-meta {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+.rate-meta {
+  display: inline;
+
+  &.block {
+    display: block;
+  }
+}
+
+.totals-row.sub {
+  padding-left: 0.75rem;
+  font-size: 0.85em;
+  color: var(--app-text-sec);
+}
+
+@media print {
+  .invoice-preview {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+  }
+}

@@ -67,7 +67,7 @@ export class BatchListComponent {
       mrp: 'app.label.mrp',
       sellingPriceDisplay: 'app.label.selling.price',
       costPrice: 'app.label.cost.price',
-      qtyOnHand: 'app.label.qty.on.hand',
+      qtyLabel: 'app.label.qty.on.hand',
       rackDisplay: 'app.label.rack.shelf',
       supplierName: 'app.label.supplier',
       status: 'app.label.status',
@@ -86,7 +86,7 @@ export class BatchListComponent {
       expiryDateDisplay: 'app.label.expiry.date',
       mrp: 'app.label.mrp',
       costPrice: 'app.label.cost.price',
-      qtyOnHand: 'app.label.qty.on.hand',
+      qtyLabel: 'app.label.qty.on.hand',
       supplierName: 'app.label.supplier',
     },
   };
@@ -177,7 +177,7 @@ export class BatchListComponent {
   readonly totalStockValue = computed(() =>
     this.service
       .getAll()
-      .reduce((sum, b) => sum + b.qtyOnHand * b.costPrice, 0),
+      .reduce((sum, b) => sum + b.stockValue, 0),
   );
 
   readonly nearExpiryCount = computed(

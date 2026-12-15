@@ -97,7 +97,7 @@ export class ExpiryListComponent {
       medicineName: 'app.label.medicine',
       batchNo: 'app.label.batch.no',
       expiryDateDisplay: 'app.label.expiry.date',
-      qtyOnHand: 'app.label.quantity',
+      qtyLabel: 'app.label.quantity',
       value: 'app.label.value',
       status: 'app.label.status',
     },
@@ -109,7 +109,7 @@ export class ExpiryListComponent {
     ],
     mobileSubHeader: {
       expiryDateDisplay: 'app.label.expiry.date',
-      qtyOnHand: 'app.label.quantity',
+      qtyLabel: 'app.label.quantity',
       value: 'app.label.value',
     },
     tagColumns: ['status'],
@@ -163,7 +163,7 @@ export class ExpiryListComponent {
     });
     return {
       ...b,
-      value: b.qtyOnHand * b.costPrice,
+      value: b.stockValue,
       expiryDateDisplay:
         this.datePipe.transform(b.expiryDate, 'dd-MMM-yyyy') ?? '',
       actions,
@@ -202,7 +202,7 @@ export class ExpiryListComponent {
     return this.service
       .getAll()
       .filter((b) => b.status === status)
-      .reduce((sum, b) => sum + b.qtyOnHand * b.costPrice, 0);
+      .reduce((sum, b) => sum + b.stockValue, 0);
   }
 
   readonly nearExpiryValue = computed(() =>
