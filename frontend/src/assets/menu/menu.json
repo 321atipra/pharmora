@@ -1,8 +1,8 @@
 [
   {
     "menuId": "200000",
-    "menuName": "MASTER & STAFF",
-    "menuPosition": 4,
+    "menuName": "SETUP",
+    "menuPosition": 5,
     "icon": "pi pi-book",
     "mobileIcon": "home",
     "subMenuResponse": [
@@ -55,8 +55,8 @@
   },
   {
     "menuId": "300000",
-    "menuName": "PROCUREMENT",
-    "menuPosition": 5,
+    "menuName": "PURCHASES",
+    "menuPosition": 4,
     "icon": "pi pi-truck",
     "mobileIcon": "home",
     "subMenuResponse": [
@@ -82,7 +82,7 @@
   },
   {
     "menuId": "400000",
-    "menuName": "CASHIER",
+    "menuName": "SALES",
     "menuPosition": 2,
     "icon": "pi pi-shopping-cart",
     "mobileIcon": "home",
@@ -118,7 +118,7 @@
   },
   {
     "menuId": "500000",
-    "menuName": "STOCK",
+    "menuName": "INVENTORY",
     "menuPosition": 3,
     "icon": "pi pi-database",
     "mobileIcon": "home",
