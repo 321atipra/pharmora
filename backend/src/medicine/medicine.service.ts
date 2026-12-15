@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -59,7 +60,8 @@ export class MedicineService {
       const created = await tx.medicine.create({
         data: {
           ...this.fields(dto),
-          code: `TMP-${Date.now()}-${Math.random()}`,
+          // 20 chars, the column's limit
+          code: `TMP-${randomBytes(8).toString('hex')}`,
         },
       });
       const code = medicineCode(created.id);
