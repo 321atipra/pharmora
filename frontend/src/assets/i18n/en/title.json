@@ -219,7 +219,11 @@
       "generic.names": "Generic Names",
       "generic.names.subtitle": "Active ingredients you can pick when adding a medicine.",
       "add.generic.name": "Add Generic Name",
-      "edit.generic.name": "Edit Generic Name"
+      "edit.generic.name": "Edit Generic Name",
+      "master.data": "Master Data",
+      "master.data.subtitle": "Dropdown values used across the app — medicine types, GST slabs, payment terms…",
+      "add.value": "Add Value",
+      "edit.value": "Edit Value"
     }
   }
 }

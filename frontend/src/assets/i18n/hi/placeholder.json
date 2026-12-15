@@ -288,7 +288,8 @@
       "qualification.degree": "जैसे MBBS, MD",
       "clinic.hospital": "क्लिनिक या अस्पताल का नाम दर्ज करें",
       "reenter.password": "नया पासवर्ड फिर से दर्ज करें",
-      "used.for": "जैसे बुखार, दर्द"
+      "used.for": "जैसे बुखार, दर्द",
+      "type": "प्रकार चुनें"
     }
   }
 }

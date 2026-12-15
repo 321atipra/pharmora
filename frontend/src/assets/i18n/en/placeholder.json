@@ -290,7 +290,8 @@
       "qualification.degree": "e.g. MBBS, MD",
       "clinic.hospital": "Enter clinic or hospital name",
       "reenter.password": "Re-enter new password",
-      "used.for": "e.g. Fever, pain"
+      "used.for": "e.g. Fever, pain",
+      "type": "Select Type"
     }
   }
 }

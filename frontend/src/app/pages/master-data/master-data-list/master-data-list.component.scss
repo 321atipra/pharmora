@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+// Same look as the Pack Size / Generic Name popups.
+::ng-deep .lookup-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  border-radius: 14px;
+  overflow: hidden;
+
+  .p-dialog-header {
+    padding: 1.25rem 1.75rem;
+    border-top: 4px solid var(--app-primary-dark);
+  }
+
+  .p-dialog-content {
+    padding: 1.25rem 1.75rem 1.5rem;
+  }
+
+  .lookup-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+  }
+
+  .lookup-dialog__icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--app-primary) 16%, #ffffff);
+    color: var(--app-primary-dark);
+  }
+
+  .p-inputnumber,
+  .p-inputnumber-input {
+    width: 100%;
+  }
+
+  .p-error,
+  .field-hint {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+  }
+
+  .p-error {
+    color: var(--app-danger);
+  }
+
+  .field-hint {
+    color: var(--app-text-muted);
+  }
+
+  .lookup-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--app-border);
+  }
+}

@@ -1,0 +1,139 @@
+<p-toast />
+
+<app-breadcrumbs
+  icon="fa-solid fa-list-check"
+  [title]="'app.title.master.data' | translate"
+  [subtitle]="'app.title.master.data.subtitle' | translate"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
+</app-breadcrumbs>
+
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
+  <app-common-table
+    [data]="rows()"
+    [totalRecords]="rows().length"
+    [config]="TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>
+
+<!-- Add / Edit lookup value -->
+<p-dialog
+  [visible]="dialogOpen()"
+  (visibleChange)="dialogOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="lookup-dialog"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="lookup-dialog__head">
+      <span class="lookup-dialog__icon"><i class="fa-solid fa-list-check"></i></span>
+      {{ (editId !== null ? "app.title.edit.value" : "app.title.add.value") | translate }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="grid formgrid">
+      <div class="col-12 md:col-6 field">
+        <label class="required-field" for="lookupType">
+          {{ "app.label.type" | translate }}
+        </label>
+        <app-wrap-select
+          id="lookupType"
+          formControlName="type"
+          [options]="typeOptions"
+          [placeholder]="'app.placeholder.type' | translate"
+        />
+        @if (hasError("type")) {
+          <small class="p-error">{{ "app.error.type" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-6 field">
+        <label class="required-field" for="lookupValue">
+          {{ "app.label.value" | translate }}
+        </label>
+        <input
+          pInputText
+          id="lookupValue"
+          formControlName="value"
+          class="w-full"
+          [attr.inputmode]="isNumeric ? 'decimal' : null"
+          [maxlength]="valueMax"
+          [placeholder]="'app.placeholder.value' | translate"
+        />
+        @if (hasError("value")) {
+          <small class="p-error">{{ "app.error.value" | translate }}</small>
+        } @else if (hasError("value", "maxlength")) {
+          <small class="p-error">{{ "app.error.value.max" | translate }}</small>
+        } @else if (hasError("value", "number")) {
+          <small class="p-error">{{ "app.error.value.number" | translate }}</small>
+        } @else if (hasError("value", "duplicate")) {
+          <small class="p-error">{{ "app.error.value.duplicate" | translate }}</small>
+        } @else if (systemLocked) {
+          <small class="field-hint">{{ "app.label.lookup.system.locked" | translate }}</small>
+        } @else if (inUseLocked) {
+          <small class="field-hint">{{ "app.label.lookup.in.use.locked" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-6 field">
+        <label for="lookupOrder">{{ "app.label.sort.order" | translate }}</label>
+        <p-inputNumber
+          inputId="lookupOrder"
+          formControlName="sortOrder"
+          class="w-full"
+          styleClass="w-full"
+          [min]="0"
+          [useGrouping]="false"
+          [placeholder]="'app.placeholder.sort.order' | translate"
+        />
+        @if (hasError("sortOrder", "min")) {
+          <small class="p-error">{{ "app.error.sort.order.min" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-6 field">
+        <label class="required-field" for="lookupStatus">
+          {{ "app.label.status" | translate }}
+        </label>
+        <app-wrap-select
+          id="lookupStatus"
+          formControlName="status"
+          [options]="statusOptions"
+          [placeholder]="'app.placeholder.status' | translate"
+        />
+        @if (hasError("status")) {
+          <small class="p-error">{{ "app.error.status" | translate }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="lookup-dialog__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="dialogOpen.set(false)"
+      />
+      <p-button
+        type="submit"
+        [label]="(editId !== null ? 'app.label.update' : 'app.label.save') | translate"
+        icon="pi pi-save"
+        [loading]="saving()"
+      />
+    </div>
+  </form>
+</p-dialog>

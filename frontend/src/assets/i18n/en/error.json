@@ -272,7 +272,14 @@
       "password.rule": "Password must be at least 8 characters and include a letter, number and a special character.",
       "generic.name.duplicate": "This generic name already exists.",
       "generic.name.in.use": "Medicines use this generic name. Mark it Inactive instead.",
-      "used.for.max": "Used for cannot exceed 150 characters."
+      "used.for.max": "Used for cannot exceed 150 characters.",
+      "type": "Type is required.",
+      "value.max": "Value is too long.",
+      "value.number": "Enter a number from 0 to 100.",
+      "value.duplicate": "This value already exists for this type.",
+      "sort.order.min": "Order can’t be negative.",
+      "lookup.system": "Built-in values can’t be deleted.",
+      "lookup.in.use": "Records use this value, so it can’t be deleted — make it inactive instead."
     }
   }
 }

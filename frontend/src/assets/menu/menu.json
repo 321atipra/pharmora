@@ -41,6 +41,15 @@
         "mobileIcon": "home",
         "routerLink": "/pack-size",
         "menuId": ["MN200003"]
+      },
+      {
+        "subMenuId": "200007",
+        "subMenuName": "Master Data",
+        "subMenuPosition": 5,
+        "icon": "pi pi-list",
+        "mobileIcon": "home",
+        "routerLink": "/master-data",
+        "menuId": ["MN200007"]
       }
     ]
   },

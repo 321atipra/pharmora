@@ -936,7 +936,17 @@
       "generic.name.saved": "Generic name saved",
       "generic.name.updated": "Generic name updated",
       "generic.name.deleted": "Generic name deleted",
-      "generic.name.locked": "Medicines use this name, so it cannot be renamed."
+      "generic.name.locked": "Medicines use this name, so it cannot be renamed.",
+      "master.data": "Master Data",
+      "built.in": "Built-in",
+      "used.by": "Used By",
+      "yes": "Yes",
+      "no": "No",
+      "lookup.saved": "Value saved",
+      "lookup.updated": "Value updated",
+      "lookup.deleted": "Value deleted",
+      "lookup.system.locked": "Built-in value — only its order can be changed",
+      "lookup.in.use.locked": "Records use this value — it can’t be renamed, but it can be made inactive"
     }
   }
 }

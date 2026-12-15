@@ -39,6 +39,12 @@ export default [
       import('./pack-unit/pack-unit.routes').then((m) => m.default),
   },
   {
+    path: 'master-data',
+    data: { breadcrumb: 'Master Data' },
+    loadChildren: () =>
+      import('./master-data/master-data.routes').then((m) => m.default),
+  },
+  {
     path: 'supplier',
     data: { breadcrumb: 'Suppliers' },
     loadChildren: () =>
