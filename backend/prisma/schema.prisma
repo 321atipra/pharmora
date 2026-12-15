@@ -1,6 +1,8 @@
 // Pharmora — PostgreSQL schema.
-// Phase 1: login user + Catalogue (categories, GST rates, pack sizes,
-// generic names / compositions, medicines and their packs).
+// Login user, store settings, catalogue, parties (suppliers, customers,
+// doctors, staff), purchasing and stock-in, batches and the stock ledger,
+// sales, notifications and the audit log.
+// Money is Decimal(12,2); business dates are DATE columns.
 
 generator client {
   provider = "prisma-client-js"
@@ -8,7 +10,9 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // migrations need a direct connection; Neon's pooled URL can't run them
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum RecordStatus {
@@ -25,14 +29,15 @@ enum ScheduleType {
 
 // ── Login ──────────────────────────────────────────────
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String   @db.VarChar(100)
-  code         String   @unique @db.VarChar(20)
-  email        String   @unique @db.VarChar(150)
-  phone        String?  @db.VarChar(20)
-  passwordHash String   @map("password_hash")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id           Int        @id @default(autoincrement())
+  name         String     @db.VarChar(100)
+  code         String     @unique @db.VarChar(20)
+  email        String     @unique @db.VarChar(150)
+  phone        String?    @db.VarChar(20)
+  passwordHash String     @map("password_hash")
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -73,12 +78,15 @@ model GstRate {
 
 /// How a medicine is packed, e.g. "Strip of 10 Tablets".
 model PackUnit {
-  id        Int            @id @default(autoincrement())
-  packType  String         @map("pack_type") @db.VarChar(30)
+  id        Int                 @id @default(autoincrement())
+  packType  String              @map("pack_type") @db.VarChar(30)
   quantity  Int
-  baseUnit  String         @map("base_unit") @db.VarChar(30)
+  baseUnit  String              @map("base_unit") @db.VarChar(30)
   packs     MedicinePack[]
-  createdAt DateTime       @default(now()) @map("created_at")
+  batches   Batch[]
+  poItems   PurchaseOrderItem[]
+  stockIns  StockInLine[]
+  createdAt DateTime            @default(now()) @map("created_at")
 
   @@unique([packType, quantity, baseUnit])
   @@map("pack_units")
@@ -117,6 +125,11 @@ model Medicine {
   status               RecordStatus          @default(ACTIVE)
   compositions         MedicineComposition[]
   packs                MedicinePack[]
+  batches              Batch[]
+  stockMovements       StockMovement[]
+  purchaseOrderItems   PurchaseOrderItem[]
+  stockInLines         StockInLine[]
+  salesItems           SalesItem[]
   createdAt            DateTime              @default(now()) @map("created_at")
   updatedAt            DateTime              @updatedAt @map("updated_at")
 
@@ -150,4 +163,424 @@ model MedicinePack {
   hsnCode      String   @map("hsn_code") @db.VarChar(10)
 
   @@map("medicine_packs")
+}
+
+// ── Store ──────────────────────────────────────────────
+
+/// One row (id = 1): the store's own details printed on bills.
+model StoreSettings {
+  id              Int      @id @default(1)
+  storeName       String   @map("store_name") @db.VarChar(150)
+  drugLicenseNo   String   @map("drug_license_no") @db.VarChar(50)
+  gstin           String   @db.VarChar(15)
+  address         String   @db.VarChar(500)
+  phone           String   @db.VarChar(20)
+  email           String   @db.VarChar(150)
+  ownerName       String?  @map("owner_name") @db.VarChar(100)
+  pharmacistName  String?  @map("pharmacist_name") @db.VarChar(100)
+  pharmacistRegNo String?  @map("pharmacist_reg_no") @db.VarChar(50)
+  invoicePrefix   String   @default("INV") @map("invoice_prefix") @db.VarChar(10)
+  /// Days before expiry when a batch counts as "near expiry".
+  nearExpiryDays  Int      @default(90) @map("near_expiry_days")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("store_settings")
+}
+
+/// Running counters for document numbers (INV-2026-0001, PO-2026-0001, GRN-2026-0001).
+model DocumentSequence {
+  key       String @id @db.VarChar(30)
+  lastValue Int    @default(0) @map("last_value")
+
+  @@map("document_sequences")
+}
+
+// ── Parties ────────────────────────────────────────────
+
+model Supplier {
+  id             Int              @id @default(autoincrement())
+  name           String           @db.VarChar(150)
+  gstin          String?          @unique @db.VarChar(15)
+  drugLicenseNo  String?          @map("drug_license_no") @db.VarChar(50)
+  contactPerson  String?          @map("contact_person") @db.VarChar(100)
+  phone          String           @db.VarChar(20)
+  email          String?          @db.VarChar(150)
+  address        String?          @db.VarChar(500)
+  /// Advance, COD, Net 15 … Net 90.
+  paymentTerm    String           @default("Net 30") @map("payment_term") @db.VarChar(20)
+  status         RecordStatus     @default(ACTIVE)
+  ledger         SupplierLedger[]
+  purchaseOrders PurchaseOrder[]
+  stockIns       StockIn[]
+  batches        Batch[]
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@map("suppliers")
+}
+
+/// Purchase raises what we owe (credit); payments and returns reduce it (debit).
+model SupplierLedger {
+  id          Int      @id @default(autoincrement())
+  supplierId  Int      @map("supplier_id")
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  date        DateTime @db.Date
+  /// Purchase, Payment, Purchase Return.
+  txnType     String   @map("txn_type") @db.VarChar(20)
+  referenceNo String   @map("reference_no") @db.VarChar(50)
+  debit       Decimal  @default(0) @db.Decimal(12, 2)
+  credit      Decimal  @default(0) @db.Decimal(12, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([supplierId, date])
+  @@map("supplier_ledger")
+}
+
+model Customer {
+  id            Int               @id @default(autoincrement())
+  name          String            @db.VarChar(100)
+  phone         String            @unique @db.VarChar(20)
+  address       String?           @db.VarChar(500)
+  gstin         String?           @db.VarChar(15)
+  /// Walk-in, Registered, Credit.
+  customerType  String            @default("Registered") @map("customer_type") @db.VarChar(20)
+  creditLimit   Decimal           @default(0) @map("credit_limit") @db.Decimal(12, 2)
+  loyaltyPoints Int               @default(0) @map("loyalty_points")
+  status        RecordStatus      @default(ACTIVE)
+  invoices      SalesInvoice[]
+  payments      CustomerPayment[]
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  @@map("customers")
+}
+
+/// Money a credit customer pays against what they owe.
+model CustomerPayment {
+  id          Int      @id @default(autoincrement())
+  customerId  Int      @map("customer_id")
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  date        DateTime @db.Date
+  amount      Decimal  @db.Decimal(12, 2)
+  paymentMode String   @map("payment_mode") @db.VarChar(20)
+  reference   String?  @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("customer_payments")
+}
+
+model Doctor {
+  id             Int            @id @default(autoincrement())
+  name           String         @db.VarChar(100)
+  registrationNo String         @unique @map("registration_no") @db.VarChar(50)
+  specialization String?        @db.VarChar(100)
+  qualification  String?        @db.VarChar(100)
+  clinic         String?        @db.VarChar(150)
+  phone          String?        @db.VarChar(20)
+  email          String?        @db.VarChar(150)
+  address        String?        @db.VarChar(500)
+  status         RecordStatus   @default(ACTIVE)
+  invoices       SalesInvoice[]
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  @@map("doctors")
+}
+
+model Staff {
+  id                   Int          @id @default(autoincrement())
+  name                 String       @db.VarChar(100)
+  employeeId           String       @unique @map("employee_id") @db.VarChar(30)
+  phone                String       @db.VarChar(20)
+  email                String?      @db.VarChar(150)
+  joiningDate          DateTime     @map("joining_date") @db.Date
+  gender               String?      @db.VarChar(10)
+  dateOfBirth          DateTime?    @map("date_of_birth") @db.Date
+  /// { houseStreet, areaLocality, landmark, city, district, state, pincode }
+  permanentAddress     Json?        @map("permanent_address")
+  communicationAddress Json?        @map("communication_address")
+  sameAsPermanent      Boolean      @default(false) @map("same_as_permanent")
+  pan                  String?      @unique @db.VarChar(10)
+  aadhaar              String?      @unique @db.VarChar(12)
+  status               RecordStatus @default(ACTIVE)
+  createdAt            DateTime     @default(now()) @map("created_at")
+  updatedAt            DateTime     @updatedAt @map("updated_at")
+
+  @@map("staff")
+}
+
+// ── Purchasing ─────────────────────────────────────────
+
+/// Draft → Approved → Partially Received / Received; or Cancelled.
+model PurchaseOrder {
+  id           Int                 @id @default(autoincrement())
+  poNumber     String              @unique @map("po_number") @db.VarChar(30)
+  supplierId   Int                 @map("supplier_id")
+  supplier     Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  orderDate    DateTime            @map("order_date") @db.Date
+  expectedDate DateTime?           @map("expected_date") @db.Date
+  status       String              @default("Draft") @db.VarChar(20)
+  remarks      String?             @db.VarChar(500)
+  subTotal     Decimal             @default(0) @map("sub_total") @db.Decimal(12, 2)
+  gstTotal     Decimal             @default(0) @map("gst_total") @db.Decimal(12, 2)
+  grandTotal   Decimal             @default(0) @map("grand_total") @db.Decimal(12, 2)
+  items        PurchaseOrderItem[]
+  stockIns     StockIn[]
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id         Int           @id @default(autoincrement())
+  orderId    Int           @map("order_id")
+  order      PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  medicineId Int           @map("medicine_id")
+  medicine   Medicine      @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  packUnitId Int           @map("pack_unit_id")
+  packUnit   PackUnit      @relation(fields: [packUnitId], references: [id], onDelete: Restrict)
+  /// Packs ordered.
+  qty        Int
+  /// Purchase rate per pack, excluding GST.
+  rate       Decimal       @db.Decimal(12, 2)
+  gstRate    Int           @map("gst_rate")
+  lineTotal  Decimal       @map("line_total") @db.Decimal(12, 2)
+
+  @@map("purchase_order_items")
+}
+
+/// A goods receipt (GRN) from a supplier invoice. Draft changes nothing;
+/// Posted adds stock and the supplier ledger entry and is then locked.
+model StockIn {
+  id                Int            @id @default(autoincrement())
+  grnNumber         String         @unique @map("grn_number") @db.VarChar(30)
+  supplierId        Int            @map("supplier_id")
+  supplier          Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseOrderId   Int?           @map("purchase_order_id")
+  purchaseOrder     PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  invoiceNo         String         @map("invoice_no") @db.VarChar(50)
+  invoiceDate       DateTime       @map("invoice_date") @db.Date
+  receivedDate      DateTime       @map("received_date") @db.Date
+  remarks           String?        @db.VarChar(500)
+  invoiceDiscount   Decimal        @default(0) @map("invoice_discount") @db.Decimal(12, 2)
+  additionalCharges Decimal        @default(0) @map("additional_charges") @db.Decimal(12, 2)
+  paymentMode       String?        @map("payment_mode") @db.VarChar(20)
+  amountPaid        Decimal        @default(0) @map("amount_paid") @db.Decimal(12, 2)
+  paymentDate       DateTime?      @map("payment_date") @db.Date
+  paymentRef        String?        @map("payment_ref") @db.VarChar(50)
+  dueDate           DateTime?      @map("due_date") @db.Date
+  /// Draft or Posted.
+  status            String         @default("Draft") @db.VarChar(10)
+  subtotal          Decimal        @default(0) @db.Decimal(12, 2)
+  lineDiscount      Decimal        @default(0) @map("line_discount") @db.Decimal(12, 2)
+  taxable           Decimal        @default(0) @db.Decimal(12, 2)
+  gst               Decimal        @default(0) @db.Decimal(12, 2)
+  invoiceTotal      Decimal        @default(0) @map("invoice_total") @db.Decimal(12, 2)
+  postedAt          DateTime?      @map("posted_at")
+  lines             StockInLine[]
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  @@unique([supplierId, invoiceNo])
+  @@map("stock_ins")
+}
+
+model StockInLine {
+  id            Int            @id @default(autoincrement())
+  stockInId     Int            @map("stock_in_id")
+  stockIn       StockIn        @relation(fields: [stockInId], references: [id], onDelete: Cascade)
+  medicineId    Int            @map("medicine_id")
+  medicine      Medicine       @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  packUnitId    Int            @map("pack_unit_id")
+  packUnit      PackUnit       @relation(fields: [packUnitId], references: [id], onDelete: Restrict)
+  /// Supplier rate per pack, excluding GST.
+  purchaseRate  Decimal        @map("purchase_rate") @db.Decimal(12, 2)
+  /// Percent or Amount.
+  discountType  String         @default("Percent") @map("discount_type") @db.VarChar(10)
+  discountValue Decimal        @default(0) @map("discount_value") @db.Decimal(12, 2)
+  gstRate       Int            @map("gst_rate")
+  hsnCode       String         @map("hsn_code") @db.VarChar(10)
+  batches       StockInBatch[]
+
+  @@map("stock_in_lines")
+}
+
+/// One batch received on a stock-in line. Quantities are in packs.
+model StockInBatch {
+  id           Int         @id @default(autoincrement())
+  lineId       Int         @map("line_id")
+  line         StockInLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  batchNo      String      @map("batch_no") @db.VarChar(50)
+  mfgDate      DateTime?   @map("mfg_date") @db.Date
+  expiryDate   DateTime    @map("expiry_date") @db.Date
+  mrp          Decimal     @db.Decimal(12, 2)
+  sellingPrice Decimal     @map("selling_price") @db.Decimal(12, 2)
+  barcode      String?     @db.VarChar(50)
+  rack         String?     @db.VarChar(50)
+  receivedQty  Int         @map("received_qty")
+  freeQty      Int         @default(0) @map("free_qty")
+  rejectedQty  Int         @default(0) @map("rejected_qty")
+  /// Inventory batch this receipt went into (set when posted).
+  batchId      Int?        @map("batch_id")
+  batch        Batch?      @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@map("stock_in_batches")
+}
+
+// ── Stock ──────────────────────────────────────────────
+
+/// Stock of one medicine + pack + batch number + expiry + MRP.
+/// Near Expiry / Expired are worked out from the date, not stored.
+model Batch {
+  id           Int             @id @default(autoincrement())
+  medicineId   Int             @map("medicine_id")
+  medicine     Medicine        @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  packUnitId   Int             @map("pack_unit_id")
+  packUnit     PackUnit        @relation(fields: [packUnitId], references: [id], onDelete: Restrict)
+  batchNo      String          @map("batch_no") @db.VarChar(50)
+  mfgDate      DateTime?       @map("mfg_date") @db.Date
+  expiryDate   DateTime        @map("expiry_date") @db.Date
+  /// Per pack.
+  mrp          Decimal         @db.Decimal(12, 2)
+  sellingPrice Decimal         @map("selling_price") @db.Decimal(12, 2)
+  /// Weighted purchase cost per pack.
+  costPrice    Decimal         @map("cost_price") @db.Decimal(12, 2)
+  qtyOnHand    Int             @default(0) @map("qty_on_hand")
+  barcode      String?         @db.VarChar(50)
+  rack         String?         @db.VarChar(50)
+  supplierId   Int?            @map("supplier_id")
+  supplier     Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  /// Last GRN that added to this batch.
+  grnNumber    String?         @map("grn_number") @db.VarChar(30)
+  /// Active, Blocked or Written Off.
+  state        String          @default("Active") @db.VarChar(15)
+  blockReason  String?         @map("block_reason") @db.VarChar(250)
+  receipts     StockInBatch[]
+  movements    StockMovement[]
+  salesItems   SalesItem[]
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  @@index([medicineId, expiryDate])
+  @@map("batches")
+}
+
+/// Append-only stock ledger. Every change to qtyOnHand writes one row.
+model StockMovement {
+  id           Int      @id @default(autoincrement())
+  date         DateTime @db.Date
+  medicineId   Int      @map("medicine_id")
+  medicine     Medicine @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batchId      Int      @map("batch_id")
+  batch        Batch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  /// Opening, Purchase, Sale, Sales Return, Purchase Return, Adjustment, Write Off.
+  movementType String   @map("movement_type") @db.VarChar(20)
+  refNo        String   @map("ref_no") @db.VarChar(50)
+  inQty        Int      @default(0) @map("in_qty")
+  outQty       Int      @default(0) @map("out_qty")
+  /// Qty × cost per pack.
+  value        Decimal  @default(0) @db.Decimal(12, 2)
+  note         String?  @db.VarChar(250)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([batchId, id])
+  @@index([medicineId, date])
+  @@map("stock_movements")
+}
+
+// ── Sales ──────────────────────────────────────────────
+
+/// Held bills change no stock; Paid / Credit bills take stock off batches;
+/// Cancelled bills put it back.
+model SalesInvoice {
+  id             Int         @id @default(autoincrement())
+  invoiceNumber  String?     @unique @map("invoice_number") @db.VarChar(30)
+  invoiceDate    DateTime    @map("invoice_date") @db.Date
+  customerId     Int?        @map("customer_id")
+  customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerName   String      @map("customer_name") @db.VarChar(100)
+  doctorId       Int?        @map("doctor_id")
+  doctor         Doctor?     @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  prescriptionNo String?     @map("prescription_no") @db.VarChar(50)
+  /// Cash, Card, UPI, Credit.
+  paymentMode    String      @map("payment_mode") @db.VarChar(10)
+  paidAmount     Decimal     @default(0) @map("paid_amount") @db.Decimal(12, 2)
+  /// Held, Paid, Credit, Cancelled.
+  status         String      @db.VarChar(10)
+  subTotal       Decimal     @default(0) @map("sub_total") @db.Decimal(12, 2)
+  itemDiscount   Decimal     @default(0) @map("item_discount") @db.Decimal(12, 2)
+  billDiscount   Decimal     @default(0) @map("bill_discount") @db.Decimal(12, 2)
+  gstTotal       Decimal     @default(0) @map("gst_total") @db.Decimal(12, 2)
+  roundOff       Decimal     @default(0) @map("round_off") @db.Decimal(12, 2)
+  grandTotal     Decimal     @default(0) @map("grand_total") @db.Decimal(12, 2)
+  cancelReason   String?     @map("cancel_reason") @db.VarChar(250)
+  items          SalesItem[]
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  @@index([invoiceDate])
+  @@map("sales_invoices")
+}
+
+model SalesItem {
+  id          Int          @id @default(autoincrement())
+  invoiceId   Int          @map("invoice_id")
+  invoice     SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  medicineId  Int          @map("medicine_id")
+  medicine    Medicine     @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batchId     Int          @map("batch_id")
+  batch       Batch        @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  /// Packs sold.
+  qty         Int
+  /// Price charged per pack (the batch selling price, never above MRP).
+  rate        Decimal      @db.Decimal(12, 2)
+  mrp         Decimal      @db.Decimal(12, 2)
+  discountPct Decimal      @default(0) @map("discount_pct") @db.Decimal(5, 2)
+  gstRate     Int          @map("gst_rate")
+  lineTotal   Decimal      @map("line_total") @db.Decimal(12, 2)
+  /// Cost per pack at the time of sale, for margin reports.
+  costPrice   Decimal      @map("cost_price") @db.Decimal(12, 2)
+
+  @@map("sales_items")
+}
+
+// ── Alerts & audit ─────────────────────────────────────
+
+model Notification {
+  id           Int      @id @default(autoincrement())
+  /// Low Stock, Near Expiry, Expired, Payment Due, Credit Limit, System.
+  category     String   @db.VarChar(20)
+  /// Info, Warning, Critical.
+  severity     String   @db.VarChar(10)
+  title        String   @db.VarChar(150)
+  message      String   @db.VarChar(500)
+  channel      String   @default("In-app") @db.VarChar(10)
+  /// Stops the same alert being raised twice, e.g. "near-expiry:batch:12".
+  dedupeKey    String   @unique @map("dedupe_key") @db.VarChar(100)
+  read         Boolean  @default(false)
+  acknowledged Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+/// Append-only record of every change made through the API.
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  timestamp  DateTime @default(now())
+  userId     Int?     @map("user_id")
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName   String   @map("user_name") @db.VarChar(100)
+  /// Create, Update, Delete, Post, Cancel …
+  action     String   @db.VarChar(20)
+  entity     String   @db.VarChar(50)
+  recordId   String?  @map("record_id") @db.VarChar(50)
+  method     String   @db.VarChar(10)
+  path       String   @db.VarChar(250)
+  afterValue Json?    @map("after_value")
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+
+  @@index([entity, timestamp])
+  @@map("audit_logs")
 }

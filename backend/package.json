@@ -22,7 +22,10 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node --env-file=.env -r ts-node/register prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:deploy:prod": "node --env-file=.env.production node_modules/prisma/build/index.js migrate deploy",
+    "db:seed:prod": "node --env-file=.env.production -r ts-node/register prisma/seed.ts",
+    "db:studio:prod": "node --env-file=.env.production node_modules/prisma/build/index.js studio"
   },
   "dependencies": {
     "@neon/config": "^1.14.22",

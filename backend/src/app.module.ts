@@ -12,7 +12,13 @@ import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    // development reads .env (local database); NODE_ENV=production reads
+    // .env.production (Neon). Variables set by the host always win.
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath:
+        process.env.NODE_ENV === 'production' ? '.env.production' : '.env',
+    }),
     PrismaModule,
     AuthModule,
     CategoryModule,
