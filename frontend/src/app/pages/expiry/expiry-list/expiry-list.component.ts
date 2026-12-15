@@ -15,7 +15,6 @@ import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filt
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 import { StatCard } from '@/core/interface/common-stat-config';
-import { ExportAction } from '@/core/constrains/export.constant';
 import { FilterField } from '@/core/interface/common-filter-config';
 import {
   CommonTableConfig,
@@ -334,11 +333,4 @@ export class ExpiryListComponent {
   }
 
 
-  private notify(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
-  }
 }

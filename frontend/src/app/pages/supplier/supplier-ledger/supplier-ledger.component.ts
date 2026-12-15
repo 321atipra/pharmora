@@ -9,8 +9,7 @@ import {
 import { DatePipe, Location, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MessageService } from 'primeng/api';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ToastModule } from 'primeng/toast';
 import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
@@ -20,7 +19,6 @@ import { CommonExportComponent } from '@/core/shared/common-export/common-export
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { StatCard } from '@/core/interface/common-stat-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
-import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { SupplierService } from '@/core/service/supplier.service';
 import {
@@ -54,8 +52,6 @@ export class SupplierLedgerComponent implements OnInit {
   private readonly service = inject(SupplierService);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
-  private readonly messageService = inject(MessageService);
-  private readonly translate = inject(TranslateService);
   private readonly layoutService = inject(LayoutService);
 
   /** Export-bar actions for the ledger list card. */
@@ -165,11 +161,4 @@ export class SupplierLedgerComponent implements OnInit {
   }
 
 
-  private notify(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
-  }
 }

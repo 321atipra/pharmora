@@ -363,11 +363,4 @@ export class MedicineListComponent {
     }
   }
 
-  private notify(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
-  }
 }

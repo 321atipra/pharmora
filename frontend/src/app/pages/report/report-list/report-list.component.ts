@@ -7,7 +7,6 @@ import {
 import { DatePipe, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
@@ -42,7 +41,6 @@ type ReportRow = Report & { lastGeneratedDisplay: string };
 export class ReportListComponent {
   private readonly service = inject(ReportService);
   private readonly router = inject(Router);
-  private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
   private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
@@ -177,11 +175,4 @@ export class ReportListComponent {
   }
 
 
-  private notify(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
-  }
 }

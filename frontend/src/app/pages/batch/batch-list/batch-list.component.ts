@@ -6,8 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MessageService } from 'primeng/api';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ToastModule } from 'primeng/toast';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
@@ -51,8 +50,6 @@ type BatchRow = Batch & {
 })
 export class BatchListComponent {
   private readonly service = inject(BatchService);
-  private readonly messageService = inject(MessageService);
-  private readonly translate = inject(TranslateService);
   private readonly layoutService = inject(LayoutService);
 
   get isMobile(): boolean {
@@ -263,11 +260,4 @@ export class BatchListComponent {
   }
 
 
-  private notify(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: this.translate.instant('app.label.export'),
-      detail: this.translate.instant('app.label.backend.pending'),
-    });
-  }
 }
