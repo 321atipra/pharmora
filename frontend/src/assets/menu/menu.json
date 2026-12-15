@@ -125,11 +125,11 @@
     "subMenuResponse": [
       {
         "subMenuId": "500001",
-        "subMenuName": "Inventory",
+        "subMenuName": "Available Stock",
         "subMenuPosition": 1,
-        "icon": "pi pi-database",
+        "icon": "pi pi-box",
         "mobileIcon": "home",
-        "routerLink": "/inventory",
+        "routerLink": "/stock",
         "menuId": ["MN500001"]
       },
       {

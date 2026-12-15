@@ -1,0 +1,55 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.stock' | translate"
+  [subtitle]="'app.title.stock.subtitle' | translate"
+  icon="fa-solid fa-boxes-stacked"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [outlined]="true" (action)="onExport()" />
+</app-breadcrumbs>
+
+<!-- Summary KPI cards (shared, config-driven) -->
+<app-common-stats [stats]="stats()" />
+
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
+  <app-common-table
+    [data]="rows()"
+    [totalRecords]="rows().length"
+    [config]="STOCK_TABLE_CONFIG"
+    [rowExpansionTemplate]="batchesTpl"
+  ></app-common-table>
+</div>
+
+<!-- Batch-wise stock for one medicine (row expansion) -->
+<ng-template #batchesTpl let-row>
+  <div class="batch-panel">
+    <div class="batch-panel__title">
+      <i class="pi pi-clone"></i>
+      <span>
+        {{ "app.label.batch.wise.stock" | translate }} · {{ row.name }} ({{
+          row.batchRows.length
+        }})
+      </span>
+    </div>
+
+    @if (row.batchRows.length) {
+      <app-common-table
+        [data]="row.batchRows"
+        [totalRecords]="row.batchRows.length"
+        [config]="BATCH_TABLE_CONFIG"
+      ></app-common-table>
+    } @else {
+      <div class="batch-panel__empty">
+        {{ "app.label.no.batches" | translate }}
+      </div>
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,25 @@
+.batch-panel {
+  background: color-mix(in srgb, var(--app-primary) 3%, #ffffff);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    color: var(--app-text-dark);
+
+    i {
+      color: var(--app-primary-dark);
+    }
+  }
+
+  &__empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--app-text-muted);
+  }
+}

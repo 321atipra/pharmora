@@ -62,10 +62,9 @@ export default [
     loadChildren: () => import('./sales/sales.routes').then((m) => m.default),
   },
   {
-    path: 'inventory',
-    data: { breadcrumb: 'Inventory Management' },
-    loadChildren: () =>
-      import('./inventory/inventory.routes').then((m) => m.default),
+    path: 'stock',
+    data: { breadcrumb: 'Available Stock' },
+    loadChildren: () => import('./stock/stock.routes').then((m) => m.default),
   },
   {
     path: 'batch',

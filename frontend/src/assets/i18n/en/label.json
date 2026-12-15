@@ -921,7 +921,15 @@
       "store.information": "Store Information",
       "password.rule": "Password must be at least 8 characters and include a letter, number and a special character.",
       "show.password": "Show password",
-      "close": "Close"
+      "close": "Close",
+      "in.stock": "In Stock",
+      "out.of.stock": "Out of Stock",
+      "stock.value": "Stock Value",
+      "batches": "Batches",
+      "nearest.expiry": "Nearest Expiry",
+      "available.qty": "Available (Packs)",
+      "batch.wise.stock": "Batch-wise Stock",
+      "no.batches": "No batches for this medicine yet."
     }
   }
 }

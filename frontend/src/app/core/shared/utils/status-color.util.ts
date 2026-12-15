@@ -6,6 +6,15 @@ export const allottedStatusColorMap: { [key: string]: string } = {
   REGISTERED: 'bg-teal-100 text-teal-800',
   WALK_IN: 'bg-blue-100 text-blue-800',
   CREDIT: 'bg-purple-100 text-purple-800',
+  // --- stock levels ---
+  IN_STOCK: 'bg-green-100 text-green-800',
+  LOW_STOCK: 'bg-orange-100 text-orange-800',
+  OUT_OF_STOCK: 'bg-red-100 text-red-800',
+  // --- batch states ---
+  NEAR_EXPIRY: 'bg-orange-100 text-orange-800',
+  EXPIRED: 'bg-red-100 text-red-800',
+  BLOCKED: 'bg-gray-200 text-gray-800',
+  WRITTEN_OFF: 'bg-gray-200 text-gray-800',
   // --- gray ---
   DRAFT: 'bg-gray-100 text-gray-800',
   NEW: 'bg-gray-100 text-gray-800',

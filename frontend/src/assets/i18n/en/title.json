@@ -213,7 +213,9 @@
       "edit.doctor": "Edit Doctor",
       "doctor.create.subtitle": "Create or maintain a doctor profile",
       "keep.account.secure": "Keep Your Account Secure",
-      "keep.account.secure.subtitle": "Update your password regularly to keep your data safe."
+      "keep.account.secure.subtitle": "Update your password regularly to keep your data safe.",
+      "stock": "Available Stock",
+      "stock.subtitle": "Medicines available in your store right now"
     }
   }
 }

@@ -24,20 +24,4 @@ export default [
         (m) => m.StaffFormComponent,
       ),
   },
-  {
-    path: 'roles',
-    data: { breadcrumb: 'Role & Permission Matrix' },
-    loadComponent: () =>
-      import('./role-permission-matrix/role-permission-matrix.component').then(
-        (m) => m.RolePermissionMatrixComponent,
-      ),
-  },
-  {
-    path: 'approval-limits',
-    data: { breadcrumb: 'Approval Limits' },
-    loadComponent: () =>
-      import('./approval-limits/approval-limits.component').then(
-        (m) => m.ApprovalLimitsComponent,
-      ),
-  },
 ] as Routes;
