@@ -45,6 +45,12 @@ export default [
       import('./customer/customer.routes').then((m) => m.default),
   },
   {
+    path: 'doctor',
+    data: { breadcrumb: 'Doctors' },
+    loadChildren: () =>
+      import('./doctor/doctor.routes').then((m) => m.default),
+  },
+  {
     path: 'purchase',
     data: { breadcrumb: 'Purchase Management' },
     loadChildren: () =>

@@ -34,9 +34,18 @@
         "menuId": ["MN200003"]
       },
       {
+        "subMenuId": "200005",
+        "subMenuName": "Doctors",
+        "subMenuPosition": 4,
+        "icon": "pi pi-user-plus",
+        "mobileIcon": "home",
+        "routerLink": "/doctor",
+        "menuId": ["MN200005"]
+      },
+      {
         "subMenuId": "700001",
         "subMenuName": "Staff",
-        "subMenuPosition": 5,
+        "subMenuPosition": 6,
         "icon": "pi pi-id-card",
         "mobileIcon": "home",
         "routerLink": "/staff",

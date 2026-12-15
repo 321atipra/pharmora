@@ -16,6 +16,7 @@ import { LayoutService } from '../service/layout.service';
 import { AppBreadcrumbComponent } from './app.breadcrumb';
 import { AppDialogService } from '../../core/service/app-dialog.service';
 import { AuthService } from '../../core/service/auth.service';
+import { ProfileDialogService } from '../../core/service/profile-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -162,7 +163,17 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
           >
             <i class="fa-solid fa-user text-primary"></i>
             <span class="font-medium text-900">{{
-              'app.label.view.profile' | translate
+              'app.label.my.profile' | translate
+            }}</span>
+          </div>
+          <div
+            class="flex align-items-center gap-3 p-3 border-round-lg cursor-pointer hover:surface-100 transition-colors"
+            (click)="viewStore()"
+            (keypress)="viewStore()"
+          >
+            <i class="fa-solid fa-store text-primary"></i>
+            <span class="font-medium text-900">{{
+              'app.label.store.information' | translate
             }}</span>
           </div>
           <div
@@ -210,6 +221,7 @@ export class AppTopbarComponent {
   private readonly router = inject(Router);
   private readonly appDialogService = inject(AppDialogService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly profileDialogs = inject(ProfileDialogService);
 
   constructor() {
     this.mobile = this.layoutService.isMobile();
@@ -234,6 +246,11 @@ export class AppTopbarComponent {
   }
   viewProfile() {
     this.drawerVisible = false;
+    this.profileDialogs.openUser();
+  }
+  viewStore() {
+    this.drawerVisible = false;
+    this.profileDialogs.openStore();
   }
   changePassword() {
     this.drawerVisible = false;

@@ -907,7 +907,20 @@
       "total.unit": "Total (Unit)",
       "free.quantity.units": "Free Qty (Units)",
       "damaged.quantity.units": "Damaged Qty (Units)",
-      "po.stocked": "{{po}} saved and stock added ({{grn}})."
+      "po.stocked": "{{po}} saved and stock added ({{grn}}).",
+      "registration.no": "Registration No.",
+      "specialization": "Specialization",
+      "clinic.hospital": "Clinic / Hospital",
+      "doctor.saved": "Doctor saved successfully.",
+      "doctor.updated": "Doctor updated successfully.",
+      "doctor.deleted": "Doctor deleted successfully.",
+      "owner.name": "Owner Name",
+      "pharmacist.name": "Pharmacist Name",
+      "pharmacist.reg.no": "Pharmacist Reg. No.",
+      "user.details": "User Details",
+      "store.information": "Store Information",
+      "password.rule": "Password must be at least 8 characters and include a letter, number and a special character.",
+      "show.password": "Show password"
     }
   }
 }

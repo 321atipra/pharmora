@@ -5,16 +5,15 @@ import {
   ViewChild,
   computed,
   inject,
-  signal,
 } from '@angular/core';
 import { NotificationService } from '../../core/service/notification.service';
 import { Router, RouterModule } from '@angular/router';
 import { AvatarModule } from 'primeng/avatar';
 import { Popover, PopoverModule } from 'primeng/popover';
-import { DialogModule } from 'primeng/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AppDialogService } from '../../core/service/app-dialog.service';
 import { AuthService } from '../../core/service/auth.service';
+import { ProfileDialogService } from '../../core/service/profile-dialog.service';
 import { ConfirmDialogComponent } from '../../core/shared/confirm-dialog/confirm-dialog.component';
 import { AppMenuComponent } from './app.menu';
 import { LayoutService } from '../service/layout.service';
@@ -28,7 +27,6 @@ import { environment } from '../../../environments/environment';
     RouterModule,
     AvatarModule,
     PopoverModule,
-    DialogModule,
     AppMenuComponent,
     TranslatePipe,
   ],
@@ -143,13 +141,18 @@ import { environment } from '../../../environments/environment';
           </button>
         </li>
         <li>
+          <button type="button" (click)="openStore()">
+            <i class="pi pi-shop"></i>
+            {{ 'app.label.store.information' | translate }}
+          </button>
+        </li>
+        <li>
           <button type="button" (click)="changePassword()">
             <i class="pi pi-lock"></i>
             {{ 'app.label.change.password' | translate }}
           </button>
         </li>
       </ul>
-
 
       <ul class="user-menu-list">
         <li>
@@ -160,38 +163,6 @@ import { environment } from '../../../environments/environment';
         </li>
       </ul>
     </p-popover>
-
-    <!-- My Profile pop-up -->
-    <p-dialog
-      [visible]="profileOpen()"
-      (visibleChange)="profileOpen.set($event)"
-      [modal]="true"
-      [draggable]="false"
-      [resizable]="false"
-      [dismissableMask]="true"
-      styleClass="profile-dialog"
-      appendTo="body"
-    >
-      <ng-template #header>
-        <div class="profile-dialog__head">
-          <i class="pi pi-user"></i>
-          {{ 'app.label.my.profile' | translate }}
-        </div>
-      </ng-template>
-      <div class="profile-card">
-        <span class="profile-avatar">{{ getUserInitials() }}</span>
-        <div class="profile-name">{{ userName }}</div>
-        <div class="profile-role">{{ 'app.label.administrator' | translate }}</div>
-      </div>
-      <dl class="profile-details">
-        <dt>{{ 'app.label.user.code' | translate }}</dt>
-        <dd>{{ userId }}</dd>
-        <dt>{{ 'app.label.email' | translate }}</dt>
-        <dd>{{ userEmail }}</dd>
-        <dt>{{ 'app.label.role' | translate }}</dt>
-        <dd>{{ 'app.label.administrator' | translate }}</dd>
-      </dl>
-    </p-dialog>
   `,
 })
 export class AppSidebarComponent {
@@ -200,16 +171,12 @@ export class AppSidebarComponent {
   private timeout: ReturnType<typeof setTimeout> | null = null;
 
   readonly userName = 'Admin User';
-  readonly userId = 'PHR-001';
-  readonly userEmail = 'admin@pharmora.in';
-
-
-  readonly profileOpen = signal(false);
 
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly appDialogService = inject(AppDialogService);
   private readonly auth = inject(AuthService);
+  private readonly profileDialogs = inject(ProfileDialogService);
   readonly appName = environment.appName;
 
   readonly layoutService = inject(LayoutService);
@@ -236,7 +203,12 @@ export class AppSidebarComponent {
 
   openProfile(): void {
     this.userMenu.hide();
-    this.profileOpen.set(true);
+    this.profileDialogs.openUser();
+  }
+
+  openStore(): void {
+    this.userMenu.hide();
+    this.profileDialogs.openStore();
   }
 
   changePassword(): void {

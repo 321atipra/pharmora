@@ -206,7 +206,14 @@
       "add.stock.purchase": "ଷ୍ଟକ୍ ଯୋଡନ୍ତୁ (କ୍ରୟ)",
       "add.stock.purchase.subtitle": "ଔଷଧ କ୍ରୟ ବିବରଣୀ ଯୋଡି ଷ୍ଟକ୍ ଅପଡେଟ୍ କରନ୍ତୁ।",
       "edit.stock.purchase": "ଷ୍ଟକ୍ ସମ୍ପାଦନ (କ୍ରୟ)",
-      "purchased.medicines": "କ୍ରୟ କରାଯାଇଥିବା ଔଷଧ"
+      "purchased.medicines": "କ୍ରୟ କରାଯାଇଥିବା ଔଷଧ",
+      "doctor": "ଡାକ୍ତର",
+      "doctor.subtitle": "ପ୍ରେସକ୍ରିପସନ ଲେଖୁଥିବା ଡାକ୍ତରଙ୍କୁ ପରିଚାଳନା କରନ୍ତୁ",
+      "add.doctor": "ଡାକ୍ତର ଯୋଡନ୍ତୁ",
+      "edit.doctor": "ଡାକ୍ତର ସମ୍ପାଦନ କରନ୍ତୁ",
+      "doctor.create.subtitle": "ଡାକ୍ତର ପ୍ରୋଫାଇଲ ତିଆରି କିମ୍ବା ଅଦ୍ୟତନ କରନ୍ତୁ",
+      "keep.account.secure": "ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ସୁରକ୍ଷିତ ରଖନ୍ତୁ",
+      "keep.account.secure.subtitle": "ଆପଣଙ୍କ ଡାଟା ସୁରକ୍ଷିତ ରଖିବା ପାଇଁ ନିୟମିତ ପାସୱାର୍ଡ ବଦଳାନ୍ତୁ।"
     }
   }
 }

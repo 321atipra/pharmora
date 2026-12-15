@@ -284,7 +284,12 @@
       "rate": "Enter rate",
       "mrp": "Enter MRP",
       "selling.price": "Enter selling price",
-      "mfg.date": "Select mfg. date"
+      "mfg.date": "Select mfg. date",
+      "registration.no": "Enter registration number",
+      "specialization": "e.g. General Physician",
+      "qualification.degree": "e.g. MBBS, MD",
+      "clinic.hospital": "Enter clinic or hospital name",
+      "reenter.password": "Re-enter new password"
     }
   }
 }

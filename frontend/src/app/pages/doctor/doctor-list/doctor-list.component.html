@@ -1,0 +1,30 @@
+<p-toast />
+
+<app-breadcrumbs
+  [title]="'app.title.doctor' | translate"
+  [subtitle]="'app.title.doctor.subtitle' | translate"
+  icon="fa-solid fa-user-doctor"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export
+    [buttons]="buttons"
+    [outlined]="true"
+    (action)="onExport($event)"
+  />
+</app-breadcrumbs>
+
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
+  <app-common-table
+    [data]="doctors()"
+    [totalRecords]="doctors().length"
+    [config]="DOCTOR_TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>

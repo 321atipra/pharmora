@@ -13,6 +13,11 @@ export interface StoreProfile {
   address: string;
   phone: string;
   email: string;
+  /** Proprietor / owner shown on bills. */
+  ownerName?: string;
+  /** Registered pharmacist in charge of the store. */
+  pharmacistName?: string;
+  pharmacistRegNo?: string;
   invoicePrefix: string;
   defaultGstSlab: number;
   lowStockAlert: number;

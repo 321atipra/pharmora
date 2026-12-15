@@ -206,7 +206,14 @@
       "add.stock.purchase": "स्टॉक जोड़ें (खरीद)",
       "add.stock.purchase.subtitle": "दवा खरीद विवरण जोड़ें और स्टॉक अपडेट करें।",
       "edit.stock.purchase": "स्टॉक संपादित करें (खरीद)",
-      "purchased.medicines": "खरीदी गई दवाएँ"
+      "purchased.medicines": "खरीदी गई दवाएँ",
+      "doctor": "डॉक्टर",
+      "doctor.subtitle": "पर्चा लिखने वाले डॉक्टरों का प्रबंधन करें",
+      "add.doctor": "डॉक्टर जोड़ें",
+      "edit.doctor": "डॉक्टर संपादित करें",
+      "doctor.create.subtitle": "डॉक्टर प्रोफ़ाइल बनाएं या अपडेट करें",
+      "keep.account.secure": "अपना खाता सुरक्षित रखें",
+      "keep.account.secure.subtitle": "अपना डेटा सुरक्षित रखने के लिए पासवर्ड नियमित रूप से बदलें।"
     }
   }
 }

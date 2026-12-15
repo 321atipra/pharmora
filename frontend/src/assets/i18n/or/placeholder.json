@@ -284,7 +284,12 @@
       "rate": "ଦର ଲେଖନ୍ତୁ",
       "mrp": "MRP ଲେଖନ୍ତୁ",
       "selling.price": "ବିକ୍ରୟ ମୂଲ୍ୟ ଲେଖନ୍ତୁ",
-      "mfg.date": "ନିର୍ମାଣ ତାରିଖ ବାଛନ୍ତୁ"
+      "mfg.date": "ନିର୍ମାଣ ତାରିଖ ବାଛନ୍ତୁ",
+      "registration.no": "ପଞ୍ଜୀକରଣ ନମ୍ବର ଲେଖନ୍ତୁ",
+      "specialization": "ଯେପରି ସାଧାରଣ ଚିକିତ୍ସକ",
+      "qualification.degree": "ଯେପରି MBBS, MD",
+      "clinic.hospital": "କ୍ଲିନିକ କିମ୍ବା ହସପିଟାଲ ନାମ ଲେଖନ୍ତୁ",
+      "reenter.password": "ନୂଆ ପାସୱାର୍ଡ ପୁଣି ଲେଖନ୍ତୁ"
     }
   }
 }

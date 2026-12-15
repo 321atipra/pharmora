@@ -51,7 +51,10 @@ export class SettingsService {
     gstin: '27AACCS4455G1Z2',
     address: '14 MG Road, Pune, Maharashtra 411001',
     phone: '9822012345',
-    email: 'care@medicopharmacy.in',
+    email: 'care@pharmora.in',
+    ownerName: 'Rajesh Patil',
+    pharmacistName: 'Meena Rao',
+    pharmacistRegNo: 'MH-PH-58214',
     invoicePrefix: 'INV-',
     defaultGstSlab: 12,
     lowStockAlert: 10,
@@ -70,8 +73,17 @@ export class SettingsService {
   }
 
   update(id: number, payload: UpdateStoreProfileRequest): void {
-    this._profile.set({ ...payload });
-    const today = new Date().toISOString().slice(0, 10);
+    this._profile.update((current) => ({ ...current, ...payload }));
+    this.touchGroup(id);
+  }
+
+  private touchGroup(id: number): void {
+    const now = new Date();
+    const today = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0'),
+    ].join('-');
     this._groups.update((groups) =>
       groups.map((g) => (g.id === id ? { ...g, updatedAt: today } : g)),
     );

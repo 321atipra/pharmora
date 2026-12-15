@@ -1,0 +1,275 @@
+/* Dialog chrome — p-dialog is appended to <body>, so reach it via ::ng-deep. */
+::ng-deep .info-dialog {
+  border-radius: 18px;
+  overflow: hidden;
+
+  &.info-dialog--user {
+    width: min(27rem, calc(100vw - 2rem));
+  }
+
+  &.info-dialog--store {
+    width: min(40rem, calc(100vw - 2rem));
+  }
+
+  .p-dialog-header {
+    padding: 0.9rem 1.25rem;
+    background: linear-gradient(135deg, var(--app-primary-dark), var(--app-primary));
+    color: #ffffff;
+  }
+
+  .p-dialog-header-actions .p-button,
+  .p-dialog-close-button {
+    color: #ffffff;
+  }
+
+  .p-dialog-header-actions .p-button:hover,
+  .p-dialog-close-button:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .p-dialog-content {
+    padding: 1rem !important;
+  }
+}
+
+.info-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.info-dialog__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--app-primary-dark);
+  font-size: 1.1rem;
+
+  i {
+    font-size: inherit;
+  }
+}
+
+/* ── Hero strip ────────────────────────────────────────── */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 100%, color-mix(in srgb, var(--app-primary) 14%, transparent), transparent 70%),
+    linear-gradient(120deg, color-mix(in srgb, var(--app-primary) 6%, #ffffff), color-mix(in srgb, var(--app-primary) 16%, #ffffff));
+  overflow: hidden;
+}
+
+.hero__art {
+  position: absolute;
+  right: -0.5rem;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.hero--user {
+  min-height: 13rem;
+  padding: 1.25rem 1rem;
+
+  .hero__art {
+    width: 15.5rem;
+  }
+}
+
+.hero__who {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 50%;
+  text-align: center;
+}
+
+.hero__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  background: linear-gradient(135deg, var(--app-primary), var(--app-primary-dark));
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.hero__name {
+  margin: 0.7rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--app-text-dark);
+}
+
+.hero__role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 30%, transparent);
+  background: #ffffff;
+  color: var(--app-text-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  i {
+    color: var(--app-primary-dark);
+  }
+}
+
+.hero--store {
+  gap: 1rem;
+  min-height: 7.5rem;
+  padding: 1rem 1.25rem;
+
+  .hero__art {
+    width: 16rem;
+  }
+}
+
+.hero__store-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--app-primary) 16%, #ffffff);
+  color: var(--app-primary-dark);
+  font-size: 1.4rem;
+
+  i {
+    font-size: inherit;
+  }
+}
+
+.hero__store-name {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--app-text-dark);
+}
+
+/* ── Shopfront art ─────────────────────────────────────── */
+.shop-art {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  .cloud { fill: #ffffff; opacity: 0.8; }
+  .leaf { fill: var(--app-success); opacity: 0.75; }
+  .leaf-2 { fill: color-mix(in srgb, var(--app-success) 60%, #ffffff); }
+  .pot { fill: #ffffff; }
+  .wall { fill: #ffffff; }
+  .awning-base { fill: #ffffff; }
+  .awning-stripe { fill: var(--app-primary); }
+  .sign { fill: var(--app-primary-dark); }
+  .sign-cross-bg { fill: #ffffff; }
+  .sign-cross { fill: var(--app-primary-dark); }
+  .sign-text { fill: #ffffff; font-size: 13px; font-weight: 700; }
+  .window { fill: color-mix(in srgb, var(--app-primary) 12%, #ffffff); stroke: var(--app-primary); stroke-width: 2; }
+  .shelf { stroke: var(--app-primary); stroke-width: 1.5; }
+  .item { fill: var(--app-primary); opacity: 0.7; }
+  .item-2 { fill: var(--app-info); opacity: 0.5; }
+  .door { fill: var(--app-primary); }
+  .door-glass { fill: color-mix(in srgb, var(--app-primary) 25%, #ffffff); }
+  .cross-panel { fill: var(--app-primary); }
+  .cross { fill: #ffffff; }
+}
+
+/* ── Tiles ─────────────────────────────────────────────── */
+.tile-list,
+.detail-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.6rem;
+}
+
+.tile-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 575px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--app-primary) 8%, #ffffff);
+  min-width: 0;
+}
+
+.detail-item--wide {
+  grid-column: 1 / -1;
+}
+
+.detail-item__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
+  color: var(--app-primary-dark);
+  font-size: 1.15rem;
+
+  i {
+    font-size: inherit;
+  }
+}
+
+.detail-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.detail-item__label {
+  font-size: 0.8rem;
+  color: var(--app-text-sec);
+}
+
+.detail-item__value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--app-text-dark);
+  overflow-wrap: anywhere;
+}

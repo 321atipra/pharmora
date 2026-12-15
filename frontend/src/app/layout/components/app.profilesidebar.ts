@@ -14,6 +14,7 @@ import { LayoutService } from '../service/layout.service';
 import { AppDialogService } from '../../core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '../../core/shared/confirm-dialog/confirm-dialog.component';
 import { AuthService } from '../../core/service/auth.service';
+import { ProfileDialogService } from '../../core/service/profile-dialog.service';
 
 @Component({
   selector: '[app-profilesidebar]',
@@ -66,7 +67,20 @@ import { AuthService } from '../../core/service/auth.service';
               <span><i class="pi pi-user text-xl text-primary"></i></span>
               <div class="ml-4">
                 <span class="font-semibold">{{
-                  'app.label.profile' | translate
+                  'app.label.my.profile' | translate
+                }}</span>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a
+              (click)="viewStore()"
+              class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
+            >
+              <span><i class="pi pi-shop text-xl text-primary"></i></span>
+              <div class="ml-4">
+                <span class="font-semibold">{{
+                  'app.label.store.information' | translate
                 }}</span>
               </div>
             </a>
@@ -160,6 +174,7 @@ export class AppProfileSidebarComponent {
   public readonly layoutService = inject(LayoutService);
   private readonly router = inject(Router);
   private readonly appDialogService = inject(AppDialogService);
+  private readonly profileDialogs = inject(ProfileDialogService);
 
   visible = computed(
     () => this.layoutService.layoutState().profileSidebarVisible,
@@ -199,6 +214,11 @@ export class AppProfileSidebarComponent {
 
   viewProfile() {
     this.onDrawerHide();
+    this.profileDialogs.openUser();
+  }
+  viewStore() {
+    this.onDrawerHide();
+    this.profileDialogs.openStore();
   }
   changePassword() {
     this.onDrawerHide();

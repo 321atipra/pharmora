@@ -1,0 +1,135 @@
+<!-- Shopfront illustration (shared by both pop-ups) -->
+<ng-template #shopArt let-withSign>
+  <svg class="shop-art" viewBox="0 0 300 130" aria-hidden="true">
+    <ellipse class="cloud" cx="40" cy="26" rx="22" ry="8" />
+    <ellipse class="cloud" cx="56" cy="20" rx="14" ry="9" />
+    <!-- left plant -->
+    <path class="leaf" d="M36 112c-16-8-20-30-12-44 12 10 16 28 12 44z" />
+    <path class="leaf-2" d="M40 112c6-18 20-28 34-28-4 16-18 26-34 28z" />
+    <rect class="pot" x="30" y="108" width="22" height="14" rx="3" />
+    <!-- building -->
+    <rect class="wall" x="82" y="48" width="170" height="76" rx="3" />
+    <!-- awning -->
+    <path class="awning-base" d="M76 46h182l-8 18H84z" />
+    <path class="awning-stripe" d="M88 46h18l-3 18H92zM124 46h18l-1 18h-16zM160 46h18l1 18h-16zM196 46h18l3 18h-16zM232 46h18l5 18h-16z" />
+    @if (withSign) {
+      <rect class="sign" x="92" y="8" width="150" height="32" rx="7" />
+      <rect class="sign-cross-bg" x="100" y="14" width="20" height="20" rx="4" />
+      <path class="sign-cross" d="M107 18h6v5h5v6h-5v5h-6v-5h-5v-6h5z" />
+      <text class="sign-text" x="126" y="29" textLength="108" lengthAdjust="spacingAndGlyphs">{{ store().storeName }}</text>
+    }
+    <!-- window with shelves -->
+    <rect class="window" x="92" y="72" width="78" height="44" rx="2" />
+    <path class="shelf" d="M92 87h78M92 102h78" />
+    <rect class="item" x="98" y="78" width="7" height="8" rx="1" />
+    <rect class="item-2" x="109" y="80" width="9" height="6" rx="1" />
+    <rect class="item" x="122" y="77" width="6" height="9" rx="1" />
+    <rect class="item-2" x="133" y="79" width="10" height="7" rx="1" />
+    <rect class="item" x="148" y="78" width="7" height="8" rx="1" />
+    <rect class="item-2" x="100" y="94" width="10" height="7" rx="1" />
+    <rect class="item" x="115" y="93" width="7" height="8" rx="1" />
+    <rect class="item-2" x="128" y="95" width="9" height="6" rx="1" />
+    <rect class="item" x="142" y="93" width="6" height="8" rx="1" />
+    <rect class="item-2" x="154" y="94" width="9" height="7" rx="1" />
+    <!-- door -->
+    <rect class="door" x="178" y="72" width="26" height="52" rx="2" />
+    <rect class="door-glass" x="182" y="77" width="18" height="24" rx="1" />
+    <!-- cross panel -->
+    <rect class="cross-panel" x="212" y="80" width="32" height="32" rx="4" />
+    <path class="cross" d="M224 86h8v8h8v8h-8v8h-8v-8h-8v-8h8z" />
+    <!-- right plant -->
+    <path class="leaf" d="M272 118c-14-6-18-26-10-38 11 9 14 24 10 38z" />
+    <path class="leaf-2" d="M274 118c4-16 16-26 26-26-2 14-14 24-26 26z" />
+    <rect class="pot" x="264" y="114" width="20" height="10" rx="3" />
+      </svg>
+</ng-template>
+
+<!-- My Profile -->
+<p-dialog
+  [visible]="dialogs.userOpen()"
+  (visibleChange)="dialogs.userOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  styleClass="info-dialog info-dialog--user"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="info-dialog__head">
+      <span class="info-dialog__icon"><i class="pi pi-user"></i></span>
+      {{ "app.label.my.profile" | translate }}
+    </div>
+  </ng-template>
+
+  <div class="hero hero--user">
+    <div class="hero__who">
+      <span class="hero__avatar">{{ initials }}</span>
+      <h3 class="hero__name">{{ userName }}</h3>
+      <span class="hero__role">
+        <i class="pi pi-shield" aria-hidden="true"></i>
+        {{ "app.label.administrator" | translate }}
+      </span>
+    </div>
+    <div class="hero__art">
+      <ng-container
+        [ngTemplateOutlet]="shopArt"
+        [ngTemplateOutletContext]="{ $implicit: true }"
+      />
+    </div>
+  </div>
+
+  <ul class="tile-list">
+    @for (item of userItems; track item.label) {
+      <li class="detail-item">
+        <span class="detail-item__icon"><i [class]="item.icon"></i></span>
+        <div class="detail-item__text">
+          <span class="detail-item__label">{{ item.label | translate }}</span>
+          <span class="detail-item__value">{{ item.value || "—" }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+</p-dialog>
+
+<!-- Store Information -->
+<p-dialog
+  [visible]="dialogs.storeOpen()"
+  (visibleChange)="dialogs.storeOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  styleClass="info-dialog info-dialog--store"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="info-dialog__head">
+      <span class="info-dialog__icon"><i class="pi pi-shop"></i></span>
+      {{ "app.label.store.information" | translate }}
+    </div>
+  </ng-template>
+
+  <div class="hero hero--store">
+    <span class="hero__store-icon"><i class="pi pi-shop"></i></span>
+    <h3 class="hero__store-name">{{ store().storeName || "—" }}</h3>
+    <div class="hero__art">
+      <ng-container
+        [ngTemplateOutlet]="shopArt"
+        [ngTemplateOutletContext]="{ $implicit: false }"
+      />
+    </div>
+  </div>
+
+  <ul class="detail-grid">
+    @for (item of storeItems(); track item.label) {
+      <li class="detail-item" [class.detail-item--wide]="item.wide">
+        <span class="detail-item__icon"><i [class]="item.icon"></i></span>
+        <div class="detail-item__text">
+          <span class="detail-item__label">{{ item.label | translate }}</span>
+          <span class="detail-item__value">{{ item.value || "—" }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+</p-dialog>

@@ -16,6 +16,7 @@ import { AppSidebarComponent } from './app.sidebar';
 import { AppFooterComponent } from './app.footer';
 import { AppProfileSidebarComponent } from './app.profilesidebar';
 import { AppBreadcrumbComponent } from './app.breadcrumb';
+import { ProfileDialogsComponent } from '../../core/shared/profile-dialogs/profile-dialogs.component';
 import { LayoutService } from '../service/layout.service';
 
 @Component({
@@ -30,6 +31,7 @@ import { LayoutService } from '../service/layout.service';
     AppFooterComponent,
     AppProfileSidebarComponent,
     AppBreadcrumbComponent,
+    ProfileDialogsComponent,
   ],
   template: `
     <div class="layout-container" [ngClass]="containerClass">
@@ -50,6 +52,7 @@ import { LayoutService } from '../service/layout.service';
         }
       </div>
       <div app-profilesidebar></div>
+      <app-profile-dialogs />
       <div class="layout-mask animate-fadein"></div>
     </div>
   `,

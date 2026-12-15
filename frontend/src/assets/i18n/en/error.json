@@ -264,7 +264,12 @@
       "selling.price": "Enter the selling price.",
       "mfg.future": "Mfg. date cannot be in the future.",
       "mfg.after.expiry": "Mfg. date must be before the expiry date.",
-      "damaged.too.many": "Damaged cannot be more than the units received + free."
+      "damaged.too.many": "Damaged cannot be more than the units received + free.",
+      "doctor.name.max": "Doctor name cannot exceed 100 characters.",
+      "registration.no": "Registration number is required.",
+      "registration.no.max": "Registration number cannot exceed 30 characters.",
+      "registration.no.duplicate": "This registration number is already used by another doctor.",
+      "password.rule": "Password must be at least 8 characters and include a letter, number and a special character."
     }
   }
 }

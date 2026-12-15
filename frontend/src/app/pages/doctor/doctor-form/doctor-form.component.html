@@ -1,0 +1,213 @@
+<p-toast />
+
+<app-breadcrumbs
+  icon="fa-solid fa-user-doctor"
+  [title]="
+    (isEdit ? 'app.title.edit.doctor' : 'app.title.add.doctor') | translate
+  "
+  [subtitle]="'app.title.doctor.create.subtitle' | translate"
+  [backButton]="true"
+  (actionClick)="onBreadcrumbAction($event)"
+/>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="form-card form-card--stack">
+    <div class="grid formgrid">
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-user"></i></span>
+              {{ "app.label.basic.details" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="name">
+              {{ "app.label.doctor.name" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-user" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="name"
+                formControlName="name"
+                class="w-full"
+                [placeholder]="'app.placeholder.doctor.name' | translate"
+              />
+            </div>
+            @if (hasError("name", "required")) {
+              <small class="p-error">
+                {{ "app.error.doctor.name" | translate }}
+              </small>
+            } @else if (hasError("name", "maxlength")) {
+              <small class="p-error">
+                {{ "app.error.doctor.name.max" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="registrationNo">
+              {{ "app.label.registration.no" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-id-card" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="registrationNo"
+                formControlName="registrationNo"
+                class="w-full"
+                [placeholder]="'app.placeholder.registration.no' | translate"
+              />
+            </div>
+            @if (hasError("registrationNo", "required")) {
+              <small class="p-error">
+                {{ "app.error.registration.no" | translate }}
+              </small>
+            } @else if (hasError("registrationNo", "maxlength")) {
+              <small class="p-error">
+                {{ "app.error.registration.no.max" | translate }}
+              </small>
+            } @else if (hasError("registrationNo", "duplicate")) {
+              <small class="p-error">
+                {{ "app.error.registration.no.duplicate" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="specialization">
+              {{ "app.label.specialization" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-heart" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="specialization"
+                formControlName="specialization"
+                class="w-full"
+                [placeholder]="'app.placeholder.specialization' | translate"
+              />
+            </div>
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="qualification">
+              {{ "app.label.qualification" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-book" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="qualification"
+                formControlName="qualification"
+                class="w-full"
+                [placeholder]="'app.placeholder.qualification.degree' | translate"
+              />
+            </div>
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="clinic">
+              {{ "app.label.clinic.hospital" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-building" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="clinic"
+                formControlName="clinic"
+                class="w-full"
+                [placeholder]="'app.placeholder.clinic.hospital' | translate"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 form-split">
+        <div class="grid formgrid">
+          <div class="col-12">
+            <div class="form-section">
+              <span class="form-section__icon"><i class="pi pi-phone"></i></span>
+              {{ "app.label.contact.details" | translate }}
+            </div>
+          </div>
+          <div class="col-12 md:col-4 field">
+            <label class="required-field" for="phone">
+              {{ "app.label.phone" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-phone" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="phone"
+                formControlName="phone"
+                class="w-full"
+                [placeholder]="'app.placeholder.phone' | translate"
+              />
+            </div>
+            @if (hasError("phone", "required")) {
+              <small class="p-error">
+                {{ "app.error.phone" | translate }}
+              </small>
+            } @else if (hasError("phone", "pattern")) {
+              <small class="p-error">
+                {{ "app.error.phone.invalid" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="email">
+              {{ "app.label.email" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-envelope" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="email"
+                formControlName="email"
+                class="w-full"
+                [placeholder]="'app.placeholder.email' | translate"
+              />
+            </div>
+            @if (hasError("email", "email")) {
+              <small class="p-error">
+                {{ "app.error.email.invalid" | translate }}
+              </small>
+            }
+          </div>
+
+          <div class="col-12 field">
+            <label for="address">
+              {{ "app.label.address" | translate }}
+            </label>
+            <textarea
+              pTextarea
+              id="address"
+              formControlName="address"
+              class="w-full"
+              rows="2"
+              [placeholder]="'app.placeholder.address' | translate"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-card__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="cancel()"
+      />
+      <p-button
+        type="submit"
+        [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
+        icon="pi pi-save"
+      />
+    </div>
+  </div>
+</form>

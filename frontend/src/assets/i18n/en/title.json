@@ -206,7 +206,14 @@
       "add.stock.purchase": "Add Stock (Purchase)",
       "add.stock.purchase.subtitle": "Add medicine purchase details and update stock.",
       "edit.stock.purchase": "Edit Stock (Purchase)",
-      "purchased.medicines": "Purchased Medicines"
+      "purchased.medicines": "Purchased Medicines",
+      "doctor": "Doctors",
+      "doctor.subtitle": "Manage prescribing doctors",
+      "add.doctor": "Add Doctor",
+      "edit.doctor": "Edit Doctor",
+      "doctor.create.subtitle": "Create or maintain a doctor profile",
+      "keep.account.secure": "Keep Your Account Secure",
+      "keep.account.secure.subtitle": "Update your password regularly to keep your data safe."
     }
   }
 }

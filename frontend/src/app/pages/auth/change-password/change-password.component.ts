@@ -18,6 +18,10 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { environment } from '../../../../environments/environment';
+
+/** At least 8 characters with a letter, a number and a special character. */
+const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 function passwordMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('newPassword')?.value;
@@ -48,18 +52,27 @@ export class ChangePasswordComponent {
   private readonly translate = inject(TranslateService);
 
   readonly submitted = signal(false);
-  readonly showPassword = signal(false);
+  readonly appName = environment.appName;
+  /** Which password fields are currently shown as plain text. */
+  private readonly visible = signal<Record<string, boolean>>({});
 
   readonly form: FormGroup = this.fb.group(
     {
       currentPassword: ['', Validators.required],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      newPassword: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.pattern(PASSWORD_RULE),
+        ],
+      ],
       confirmPassword: ['', Validators.required],
     },
     { validators: passwordMatch },
   );
 
-  hasError(field: string, error: string = 'required'): boolean {
+  hasError(field: string, error = 'required'): boolean {
     const control = this.form.get(field);
     return (
       !!control && control.hasError(error) && (control.dirty || control.touched)
@@ -73,8 +86,12 @@ export class ChangePasswordComponent {
     );
   }
 
-  togglePassword(): void {
-    this.showPassword.update((v) => !v);
+  isVisible(field: string): boolean {
+    return !!this.visible()[field];
+  }
+
+  toggle(field: string): void {
+    this.visible.update((v) => ({ ...v, [field]: !v[field] }));
   }
 
   cancel(): void {
