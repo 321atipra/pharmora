@@ -180,8 +180,10 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
           </div>
           <div
             class="flex align-items-center gap-3 p-3 border-round-lg cursor-pointer hover:surface-100 transition-colors"
+            role="button"
+            tabindex="0"
             (click)="changePassword()"
-            (keypress)="changePassword()"
+            (keydown.enter)="changePassword()"
           >
             <i class="fa-solid fa-key text-indigo-500"></i>
             <span class="font-medium text-900">{{
@@ -195,8 +197,10 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
         <div class="p-2">
           <div
             class="flex align-items-center gap-3 p-3 border-round-lg cursor-pointer hover:surface-100 transition-colors"
+            role="button"
+            tabindex="0"
             (click)="confirmLogout()"
-            (keypress)="confirmLogout()"
+            (keydown.enter)="confirmLogout()"
           >
             <i class="fa-solid fa-right-from-bracket text-red-500"></i>
             <span class="font-medium text-red-500">{{

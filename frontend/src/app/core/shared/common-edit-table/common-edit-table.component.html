@@ -92,6 +92,7 @@
                     <button
                       pButton
                       icon="fa-solid fa-arrow-up-from-bracket"
+                      [attr.aria-label]="'app.label.upload.file' | translate"
                       [text]="true"
                       type="button"
                       (click)="fileInput.click()"
@@ -111,7 +112,11 @@
                       [ngClass]="
                         row[col.field] ? 'text-primary' : 'text-400 cursor-not-allowed'
                       "
+                      role="button"
+                      tabindex="0"
+                      [attr.aria-label]="'app.label.view' | translate"
                       (click)="row[col.field] && previewFile(row[col.field])"
+                      (keydown.enter)="row[col.field] && previewFile(row[col.field])"
                     >
                       <i class="pi" [ngClass]="row[col.field] ? 'pi-eye' : 'pi-eye-slash'"> </i>
                     </a>
@@ -128,7 +133,11 @@
                           ? 'text-primary'
                           : 'text-400 cursor-not-allowed'
                       "
+                      role="button"
+                      tabindex="0"
+                      [attr.aria-label]="'app.label.view' | translate"
                       (click)="row[docField]?.length && onView(row)"
+                      (keydown.enter)="row[docField]?.length && onView(row)"
                     >
                       <i
                         class="pi"
@@ -143,7 +152,11 @@
                   } @else {
                     <a
                       class="text-sm flex align-items-center gap-1 cursor-pointer text-primary"
+                      role="button"
+                      tabindex="0"
+                      [attr.aria-label]="'app.label.view' | translate"
                       (click)="onView(row)"
+                      (keydown.enter)="onView(row)"
                     >
                       <i class="pi pi-eye"></i>
                     </a>
@@ -243,6 +256,7 @@
                   pButton
                   pInitEditableRow
                   icon="fa-solid fa-edit"
+                  [attr.aria-label]="'app.label.edit' | translate"
                   (click)="onRowEditInit(row)"
                   class="bg-white outlined text-[14px] border-teal-500 text-teal-600"
                   text
@@ -256,6 +270,7 @@
                   pButton
                   pSaveEditableRow
                   icon="fa-solid fa-check"
+                  [attr.aria-label]="'app.label.save' | translate"
                   class="bg-white outlined text-[14px] border-green-300 text-green-600"
                   (click)="onRowEditSave(row)"
                   text
@@ -268,6 +283,7 @@
                   [text]="true"
                   pButton
                   icon="fa-solid fa-check"
+                  [attr.aria-label]="'app.label.save' | translate"
                   class="bg-white outlined text-[14px] border-green-300 text-green-600"
                   (click)="onRowEditSave(row)"
                   text
@@ -281,6 +297,7 @@
                   pButton
                   pCancelEditableRow
                   icon="fa-regular fa-xmark"
+                  [attr.aria-label]="'app.label.cancel' | translate"
                   class="bg-white outlined text-[14px] border-red-300 text-red-600"
                   (click)="onRowEditCancel(row)"
                   text
@@ -297,6 +314,7 @@
                   [severity]="action.severity || 'secondary'"
                   [class]="action.class"
                   [pTooltip]="action.tooltip"
+                  [attr.aria-label]="action.tooltip || action.buttonId"
                   tooltipPosition="top"
                   class="bg-white p-button-outlined text-[14px]"
                   (click)="onActionClick(action.buttonId, row)"
@@ -398,6 +416,7 @@
                   <button
                     pButton
                     icon="pi pi-pencil"
+                    [attr.aria-label]="'app.label.edit' | translate"
                     (click)="onRowEditInit(row)"
                     rounded
                   ></button>
@@ -407,6 +426,7 @@
                   <button
                     pButton
                     icon="pi pi-check"
+                    [attr.aria-label]="'app.label.save' | translate"
                     severity="success"
                     (click)="onRowEditSave(row)"
                     rounded
@@ -417,6 +437,7 @@
                   <button
                     pButton
                     icon="pi pi-times"
+                    [attr.aria-label]="'app.label.cancel' | translate"
                     severity="secondary"
                     (click)="onRowEditCancel(row)"
                     rounded

@@ -189,7 +189,7 @@
                                 </div>
                                 }
                             </div>
-                            <div class="flex flex-column align-items-end gap-1"
+                            <div class="flex flex-column align-items-end gap-1" tabindex="-1"
                                 (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
                                 @for (item of rightDisplayFields; track item.key; let idx = $index) {
                                 <div [ngClass]="[item.class || '', idx === 0 ? '' : 'text-xs text-500 mt-1']">

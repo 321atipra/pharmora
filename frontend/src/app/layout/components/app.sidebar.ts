@@ -70,6 +70,7 @@ import { environment } from '../../../environments/environment';
         <button
           class="layout-sidebar-anchor p-link z-2"
           type="button"
+          [attr.aria-label]="'app.label.pin.menu' | translate"
           (click)="anchor()"
         ></button>
       </div>

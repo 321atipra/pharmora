@@ -212,13 +212,14 @@ export class AlertCenterComponent {
     return rows.map((n) => ({
       ...n,
       received: this.datePipe.transform(n.createdAt, 'dd-MMM-yyyy, HH:mm'),
-      state: n.acknowledged
-        ? this.translate.instant('app.label.acknowledged.alerts')
-        : n.read
-          ? this.translate.instant('app.label.read')
-          : this.translate.instant('app.label.unread'),
+      state: this.translate.instant(this.stateKey(n)),
       actions: this.buildActions(n),
     }));
+  }
+
+  private stateKey(n: AppNotification): string {
+    if (n.acknowledged) return 'app.label.acknowledged.alerts';
+    return n.read ? 'app.label.read' : 'app.label.unread';
   }
 
   private buildActions(n: AppNotification): TableAction[] {

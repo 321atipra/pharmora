@@ -929,7 +929,8 @@
       "nearest.expiry": "Nearest Expiry",
       "available.qty": "Available (Packs)",
       "batch.wise.stock": "Batch-wise Stock",
-      "no.batches": "No batches for this medicine yet."
+      "no.batches": "No batches for this medicine yet.",
+      "pin.menu": "Pin menu"
     }
   }
 }

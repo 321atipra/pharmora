@@ -77,7 +77,10 @@ import { ProfileDialogService } from '../../core/service/profile-dialog.service'
           </li>
           <li>
             <a
+              role="button"
+              tabindex="0"
               (click)="changePassword()"
+              (keydown.enter)="changePassword()"
               class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
             >
               <span><i class="pi pi-lock text-xl text-primary"></i></span>
@@ -90,7 +93,10 @@ import { ProfileDialogService } from '../../core/service/profile-dialog.service'
           </li>
           <li>
             <a
+              role="button"
+              tabindex="0"
               (click)="confirmLogout()"
+              (keydown.enter)="confirmLogout()"
               class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
             >
               <span

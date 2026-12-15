@@ -152,8 +152,7 @@ export class ExpiryListComponent {
       severity: 'info',
       tooltip: this.translate.instant('app.label.return.supplier'),
       type: 'BUTTON',
-    });
-    actions.push({
+    }, {
       buttonId: 'WRITE_OFF',
       icon: 'pi pi-trash',
       severity: 'danger',
