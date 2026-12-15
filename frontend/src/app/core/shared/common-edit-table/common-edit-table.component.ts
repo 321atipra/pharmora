@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, NgClass, TitleCasePipe } from '@angular/common';
+import { DatePipe, formatNumber, NgClass, TitleCasePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,7 +34,6 @@ import { ActionConstant } from '@/core/constrains/action-constant';
     TagModule,
     TitleCasePipe,
     DatePipe,
-    DecimalPipe,
     BadgeModule,
     TranslatePipe,
     WrapDatepickerComponent,
@@ -53,6 +52,12 @@ import { ActionConstant } from '@/core/constrains/action-constant';
   providers: [DatePipe],
 })
 export class CommonEditTableComponent<T = any> {
+  /** Currency cell text, e.g. "₹ 1,234.50" ("-" when empty). */
+  amount(value: unknown): string {
+    if (value === null || value === undefined || value === '') return '-';
+    return '₹ ' + formatNumber(Number(value), 'en-US', '1.2-2');
+  }
+
   @Input() editMode: boolean = true;
   @Input() data: T[] = [];
   @Input() totalRecords = 0;

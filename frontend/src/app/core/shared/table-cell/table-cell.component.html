@@ -52,7 +52,7 @@
     <a class="text-primary cursor-pointer flex align-items-center gap-2 font-semibold" href="javascript:void(0)"
       (click)="onLinkClick(row, col, $event)">
       <span class="flex align-items-center gap-2">
-        @if (config.iconToHeader?.[col]) { <i [class]="(config.iconToHeader?.[col] ?? '') + ' text-xs'"></i> }
+        @if (config.iconToHeader?.[col]; as icon) { <i [class]="icon + ' text-xs'"></i> }
         <span>
           {{ formatValue(col, row[col]) }}
         </span>
@@ -87,7 +87,7 @@
           </span>
           }
         } @else {
-          @if (config.iconToHeader?.[col]) { <i [class]="(config.iconToHeader?.[col] ?? '') + ' mr-1 text-xs'"></i> }
+          @if (config.iconToHeader?.[col]; as icon) { <i [class]="icon + ' mr-1 text-xs'"></i> }
           <span>
             {{ formatValue(col, row[col]) }}
           </span>

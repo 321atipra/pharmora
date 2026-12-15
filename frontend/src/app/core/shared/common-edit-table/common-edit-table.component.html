@@ -52,7 +52,7 @@
             <!-- ================= TAG (display-only) ================= -->
             @if (col.type === 'tag') {
               <p-tag
-                [value]="col.currency ? '&#8377; ' + (row[col.field] | number: '1.2-2') : (row[col.field] ?? '-')"
+                [value]="col.currency ? amount(row[col.field]) : (row[col.field] ?? '-')"
                 [severity]="col.severityField ? row[col.severityField] : undefined"
               />
             }
@@ -60,7 +60,7 @@
             <!-- ================= READ ONLY ================= -->
             @if (col.readonly && col.type !== 'badge' && col.type !== 'tag') {
               @if (col.currency) {
-                &#8377; {{ row[col.field] | number: '1.2-2' }}
+                {{ amount(row[col.field]) }}
               } @else if (checkSubletAndOtherChanged(row, col.field)) {
                 {{ row[col.field] ?? '-' }}
                 <p-badge value="S" />
@@ -375,7 +375,7 @@
                     <!-- TAG -->
                     @if (item.type === 'tag') {
                       <p-tag
-                        [value]="item.currency ? '&#8377; ' + (row[item.field] | number: '1.2-2') : (row[item.field] ?? '-')"
+                        [value]="item.currency ? amount(row[item.field]) : (row[item.field] ?? '-')"
                         [severity]="item.severityField ? row[item.severityField] : undefined"
                       />
                     }
