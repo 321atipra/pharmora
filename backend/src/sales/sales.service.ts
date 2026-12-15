@@ -20,6 +20,7 @@ import {
   recordMovement,
   takeStock,
 } from '../stock/stock-ledger';
+import { perPack, qtyLabel, saleUnit, unitFields } from '../stock/units';
 import {
   SALE_STATUS,
   SaleView,
@@ -36,9 +37,21 @@ const INCLUDE = {
     orderBy: { id: 'asc' },
     include: {
       medicine: {
-        select: { brandName: true, strength: true, scheduleType: true },
+        select: {
+          brandName: true,
+          strength: true,
+          scheduleType: true,
+          packs: { select: { packUnitId: true, hsnCode: true } },
+        },
       },
-      batch: { select: { batchNo: true, expiryDate: true, packUnit: true } },
+      batch: {
+        select: {
+          batchNo: true,
+          expiryDate: true,
+          packUnitId: true,
+          packUnit: true,
+        },
+      },
     },
   },
 } satisfies Prisma.SalesInvoiceInclude;
@@ -47,30 +60,45 @@ type SaleRow = Prisma.SalesInvoiceGetPayload<{ include: typeof INCLUDE }>;
 const FINAL: string[] = [SALE_STATUS.PAID, SALE_STATUS.CREDIT];
 const RX_SCHEDULES = ['H', 'H1', 'X'];
 
-/** Bill money, same formula as the billing screen. */
+/**
+ * Bill money, same formula as the billing screen. Prices include GST:
+ * a line is units × (price per pack ÷ units per pack), less its discount;
+ * the GST inside it is worked out backwards for the tax summary. The bill
+ * discount comes off the total, and the total is rounded to the rupee.
+ */
 export function billMoney(
-  items: { qty: number; rate: number; discountPct: number; gstRate: number }[],
+  items: {
+    qty: number;
+    unitsPerPack: number;
+    rate: number;
+    discountPct: number;
+    gstRate: number;
+  }[],
   billDiscount: number,
 ) {
   let subTotal = 0;
   let itemDiscount = 0;
   let gstTotal = 0;
+  let taxableTotal = 0;
   const lines = items.map((i) => {
-    const gross = i.qty * i.rate;
-    const discount = (gross * i.discountPct) / 100;
-    const net = gross - discount;
-    const gst = (net * i.gstRate) / 100;
+    const gross = round2((i.qty * i.rate) / Math.max(1, i.unitsPerPack));
+    const discount = round2((gross * i.discountPct) / 100);
+    const total = round2(gross - discount);
+    const taxable = round2(total / (1 + i.gstRate / 100));
+    const gst = round2(total - taxable);
     subTotal += gross;
     itemDiscount += discount;
     gstTotal += gst;
-    return round2(net + gst);
+    taxableTotal += taxable;
+    return { total, taxable, gst };
   });
-  const raw = Math.max(0, subTotal - itemDiscount + gstTotal - billDiscount);
+  const raw = Math.max(0, round2(subTotal - itemDiscount - billDiscount));
   const grandTotal = Math.round(raw);
   return {
     lines,
     subTotal: round2(subTotal),
     itemDiscount: round2(itemDiscount),
+    taxableTotal: round2(taxableTotal),
     gstTotal: round2(gstTotal),
     roundOff: round2(grandTotal - raw),
     grandTotal,
@@ -128,8 +156,10 @@ export class SalesService {
       batchNo: b.batchNo,
       expiryDate: isoDate(b.expiryDate),
       availableQty: b.qtyOnHand,
+      ...unitFields(b.qtyOnHand, b.packUnit),
       mrp: num(b.mrp),
       sellingPrice: num(b.sellingPrice),
+      unitPrice: round2(num(b.sellingPrice) / perPack(b.packUnit)),
       packUnitId: b.packUnitId,
       packLabel: packLabel(b.packUnit),
       nearExpiry: daysUntil(b.expiryDate) <= nearDays,
@@ -181,7 +211,7 @@ export class SalesService {
     await this.prisma.salesInvoice.delete({ where: { id } });
   }
 
-  /** Cancels a finalised bill and puts the packs back on their batches. */
+  /** Cancels a finalised bill and puts the units back on their batches. */
   async cancel(id: number, reason: string): Promise<SaleView> {
     await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.salesInvoice.updateMany({
@@ -198,7 +228,9 @@ export class SalesService {
       }
       const s = await tx.salesInvoice.findUniqueOrThrow({
         where: { id },
-        include: { items: true },
+        include: {
+          items: { include: { batch: { include: { packUnit: true } } } },
+        },
       });
       for (const item of s.items) {
         await putStock(tx, item.batchId, item.qty);
@@ -210,6 +242,7 @@ export class SalesService {
           refNo: s.invoiceNumber ?? `BILL-${id}`,
           inQty: item.qty,
           unitCost: num(item.costPrice),
+          pack: item.batch.packUnit,
           note: `Cancelled: ${reason.trim()}`,
         });
       }
@@ -226,11 +259,13 @@ export class SalesService {
     return s;
   }
 
-  /** Gives the invoice number and takes the packs off their batches. */
+  /** Gives the invoice number and takes the units off their batches. */
   private async finalise(tx: Tx, id: number): Promise<void> {
     const s = await tx.salesInvoice.findUniqueOrThrow({
       where: { id },
-      include: { items: { include: { batch: true } } },
+      include: {
+        items: { include: { batch: { include: { packUnit: true } } } },
+      },
     });
     const invoiceNumber = await nextNumber(
       tx,
@@ -253,6 +288,7 @@ export class SalesService {
         refNo: invoiceNumber,
         outQty: item.qty,
         unitCost: num(item.costPrice),
+        pack: item.batch.packUnit,
       });
     }
   }
@@ -272,7 +308,7 @@ export class SalesService {
     }
     const batches = await tx.batch.findMany({
       where: { id: { in: batchIds } },
-      include: { medicine: true },
+      include: { medicine: true, packUnit: true },
     });
     const byId = new Map(batches.map((b) => [b.id, b]));
     for (const it of dto.items) {
@@ -288,7 +324,7 @@ export class SalesService {
       }
       if (it.qty > b.qtyOnHand) {
         throw new BadRequestException(
-          `Only ${b.qtyOnHand} packs of ${b.medicine.brandName} (batch ${b.batchNo}) are in stock.`,
+          `Only ${qtyLabel(b.qtyOnHand, b.packUnit)} of ${b.medicine.brandName} (batch ${b.batchNo}) are in stock.`,
         );
       }
     }
@@ -337,6 +373,7 @@ export class SalesService {
         it,
         b,
         rate: num(b.sellingPrice),
+        unitsPerPack: perPack(b.packUnit),
         discountPct: it.discountPct ?? 0,
         gstRate: gst.get(b.medicineId) ?? 0,
       };
@@ -345,6 +382,7 @@ export class SalesService {
     const money = billMoney(
       priced.map((p) => ({
         qty: p.it.qty,
+        unitsPerPack: p.unitsPerPack,
         rate: p.rate,
         discountPct: p.discountPct,
         gstRate: p.gstRate,
@@ -394,6 +432,7 @@ export class SalesService {
         subTotal: dec(money.subTotal),
         itemDiscount: dec(money.itemDiscount),
         billDiscount: dec(billDiscount),
+        taxableTotal: dec(money.taxableTotal),
         gstTotal: dec(money.gstTotal),
         roundOff: dec(money.roundOff),
         grandTotal: dec(money.grandTotal),
@@ -402,11 +441,14 @@ export class SalesService {
         medicineId: p.b.medicineId,
         batchId: p.b.id,
         qty: p.it.qty,
+        unitsPerPack: p.unitsPerPack,
         rate: dec(p.rate),
         mrp: p.b.mrp,
         discountPct: dec(p.discountPct),
         gstRate: p.gstRate,
-        lineTotal: dec(money.lines[idx]),
+        lineTotal: dec(money.lines[idx].total),
+        taxableValue: dec(money.lines[idx].taxable),
+        gstAmount: dec(money.lines[idx].gst),
         costPrice: p.b.costPrice,
       })),
     };
@@ -414,11 +456,31 @@ export class SalesService {
 
   private toView(s: SaleRow): SaleView {
     const grandTotal = num(s.grandTotal);
+    // tax summary per GST rate; CGST and SGST are half each
+    const byRate = new Map<number, { taxable: number; gst: number }>();
+    for (const i of s.items) {
+      const r = byRate.get(i.gstRate) ?? { taxable: 0, gst: 0 };
+      r.taxable += num(i.taxableValue);
+      r.gst += num(i.gstAmount);
+      byRate.set(i.gstRate, r);
+    }
+    const gstSummary = [...byRate.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([gstRate, r]) => {
+        const cgst = round2(r.gst / 2);
+        return {
+          gstRate,
+          taxable: round2(r.taxable),
+          cgst,
+          sgst: round2(r.gst - cgst),
+        };
+      });
     const paidAmount = num(s.paidAmount);
     return {
       id: s.id,
       invoiceNumber: s.invoiceNumber,
       invoiceDate: isoDate(s.invoiceDate),
+      createdAt: s.createdAt.toISOString(),
       customerId: s.customerId,
       customerName: s.customerName,
       customerPhone: s.customer?.phone ?? null,
@@ -434,7 +496,9 @@ export class SalesService {
       subTotal: num(s.subTotal),
       itemDiscount: num(s.itemDiscount),
       billDiscount: num(s.billDiscount),
+      taxableTotal: num(s.taxableTotal),
       gstTotal: num(s.gstTotal),
+      gstSummary,
       roundOff: num(s.roundOff),
       grandTotal,
       cancelReason: s.cancelReason,
@@ -449,12 +513,25 @@ export class SalesService {
         batchNo: i.batch.batchNo,
         expiryDate: isoDate(i.batch.expiryDate),
         packLabel: packLabel(i.batch.packUnit),
+        packType: i.batch.packUnit.packType,
+        saleUnit: saleUnit(i.batch.packUnit),
+        hsnCode:
+          i.medicine.packs.find((p) => p.packUnitId === i.batch.packUnitId)
+            ?.hsnCode ?? null,
         qty: i.qty,
+        unitsPerPack: i.unitsPerPack,
+        // the pack size stored with the line, in case the pack changes later
+        qtyLabel: qtyLabel(i.qty, {
+          ...i.batch.packUnit,
+          quantity: i.unitsPerPack,
+        }),
         rate: num(i.rate),
         mrp: num(i.mrp),
         discountPct: num(i.discountPct),
         gstRate: i.gstRate,
         lineTotal: num(i.lineTotal),
+        taxableValue: num(i.taxableValue),
+        gstAmount: num(i.gstAmount),
       })),
     };
   }

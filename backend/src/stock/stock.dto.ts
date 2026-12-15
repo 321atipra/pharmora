@@ -24,7 +24,9 @@ export class ReasonDto {
 }
 
 export class PurchaseReturnDto extends ReasonDto {
-  @ApiProperty({ description: 'Packs sent back.' })
+  @ApiProperty({
+    description: 'Loose units sent back (tablets …; bottles for ml/g packs).',
+  })
   @IsInt()
   @IsPositive()
   qty!: number;
@@ -40,7 +42,10 @@ export class StockAdjustmentDto extends ReasonDto {
   @IsInt()
   batchId!: number;
 
-  @ApiProperty({ description: 'Packs actually on the shelf after counting.' })
+  @ApiProperty({
+    description:
+      'Loose units actually on the shelf after counting (tablets …; bottles for ml/g packs).',
+  })
   @IsInt()
   @Min(0)
   countedQty!: number;
@@ -87,7 +92,7 @@ export class OpeningStockDto {
   @Min(0)
   costPrice!: number;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'Packs on the shelf (stored as loose units).' })
   @IsInt()
   @IsPositive()
   qty!: number;
@@ -111,8 +116,19 @@ export interface BatchView {
   daysToExpiry: number;
   mrp: number;
   sellingPrice: number;
+  /** Cost per pack. */
   costPrice: number;
+  /** Loose units in stock. */
   qtyOnHand: number;
+  /** qtyOnHand in packs, e.g. 3.5. */
+  packs: number;
+  /** Sellable units in one pack (1 for bottles / tubes). */
+  unitsPerPack: number;
+  /** Name of a loose unit, e.g. "Tablets" (the pack type for bottles). */
+  saleUnit: string;
+  packType: string;
+  /** e.g. "3 Strip + 5 Tablets" */
+  qtyLabel: string;
   stockValue: number;
   barcode: string | null;
   rack: string | null;
@@ -131,8 +147,18 @@ export interface StockSummaryView {
   medicineName: string;
   categoryName: string;
   rackLocation: string | null;
-  /** Sellable packs: active, not expired. */
+  /** Sellable loose units: active, not expired. */
   availableQty: number;
+  /** The same in packs, e.g. 3.5; compared with reorderLevel. */
+  availablePacks: number;
+  /** Sellable units in one pack (1 for bottles / tubes). */
+  unitsPerPack: number;
+  /** Name of a loose unit, e.g. "Tablets" (the pack type for bottles). */
+  saleUnit: string;
+  packType: string;
+  /** e.g. "3 Strip + 5 Tablets" */
+  qtyLabel: string;
+  /** In packs. */
   reorderLevel: number;
   batchCount: number;
   nearestExpiry: string | null;
@@ -149,10 +175,19 @@ export interface MovementView {
   batchNo: string;
   movementType: string;
   refNo: string;
+  /** Loose units in / out. */
   inQty: number;
   outQty: number;
-  /** Packs in the batch after this movement. */
+  /** Loose units in the batch after this movement. */
   balance: number;
+  /** Sellable units in one pack (1 for bottles / tubes). */
+  unitsPerPack: number;
+  /** Name of a loose unit, e.g. "Tablets" (the pack type for bottles). */
+  saleUnit: string;
+  packType: string;
+  /** e.g. "3 Strip + 5 Tablets" */
+  qtyLabel: string;
+
   value: number;
   note: string | null;
 }

@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { daysUntil, toDate } from '../common/dates';
 import { dec, num, round2 } from '../common/money';
+import { PackInfo, unitsValue } from './units';
 
 type Tx = Prisma.TransactionClient;
 
@@ -54,10 +55,13 @@ interface MovementInput {
   batchId: number;
   movementType: string;
   refNo: string;
+  /** Loose units in / out. */
   inQty?: number;
   outQty?: number;
   /** Cost per pack used to value the movement. */
   unitCost: number;
+  /** The batch's pack, to turn units into packs for the value. */
+  pack: PackInfo;
   note?: string | null;
 }
 
@@ -72,15 +76,15 @@ export async function recordMovement(tx: Tx, m: MovementInput): Promise<void> {
       refNo: m.refNo,
       inQty: m.inQty ?? 0,
       outQty: m.outQty ?? 0,
-      value: dec(qty * m.unitCost),
+      value: dec(round2(unitsValue(qty, m.unitCost, m.pack))),
       note: m.note ?? null,
     },
   });
 }
 
 /**
- * Takes packs off a batch. The update only matches while enough stock is
- * left, so two bills selling the last strip can't both succeed.
+ * Takes loose units off a batch. The update only matches while enough
+ * stock is left, so two bills selling the last strip can't both succeed.
  */
 export async function takeStock(
   tx: Tx,
@@ -120,6 +124,7 @@ export interface ReceiveInput {
   sellingPrice: number;
   /** Cost per pack of this receipt. */
   unitCost: number;
+  /** Loose units received (packs × units per pack). */
   qty: number;
   barcode: string | null;
   rack: string | null;
@@ -128,7 +133,7 @@ export interface ReceiveInput {
 }
 
 /**
- * Adds received packs to stock. Joins an existing batch with the same
+ * Adds received units to stock. Joins an existing batch with the same
  * medicine, pack, batch number (any case), expiry and MRP that hasn't been
  * written off; the cost then becomes the weighted average. Otherwise a new
  * batch is made. Returns the batch id.

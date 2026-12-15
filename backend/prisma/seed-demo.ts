@@ -547,6 +547,7 @@ async function main(): Promise<void> {
     });
 
     // ── sales ──────────────────────────────────────────
+    // sale quantities are loose units (tablets, capsules; bottles for ml packs)
     const sales = app.get(SalesService);
     const batchOf = async (medicineId: number): Promise<number> => {
       const [first] = await sales.sellableBatches(medicineId);

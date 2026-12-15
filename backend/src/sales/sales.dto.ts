@@ -38,7 +38,10 @@ export class SaleItemDto {
   @IsInt()
   batchId!: number;
 
-  @ApiProperty({ description: 'Packs sold.' })
+  @ApiProperty({
+    description:
+      'Loose units sold: tablets / capsules, or whole bottles and tubes for ml/g packs.',
+  })
   @IsInt()
   @IsPositive()
   qty!: number;
@@ -137,9 +140,21 @@ export interface SellableBatchView {
   batchId: number;
   batchNo: string;
   expiryDate: string;
+  /** Loose units in stock. */
   availableQty: number;
+  /** Sellable units in one pack (1 for bottles / tubes). */
+  unitsPerPack: number;
+  /** Name of a loose unit, e.g. "Tablets" (the pack type for bottles). */
+  saleUnit: string;
+  packType: string;
+  /** e.g. "3 Strip + 5 Tablets" */
+  qtyLabel: string;
+  /** Per pack, GST included. */
   mrp: number;
+  /** Per pack, GST included. */
   sellingPrice: number;
+  /** sellingPrice ÷ unitsPerPack. */
+  unitPrice: number;
   packUnitId: number;
   packLabel: string;
   nearExpiry: boolean;
@@ -154,18 +169,38 @@ export interface SaleItemView {
   batchNo: string;
   expiryDate: string;
   packLabel: string;
+  packType: string;
+  saleUnit: string;
+  hsnCode: string | null;
+  /** Loose units sold. */
   qty: number;
+  unitsPerPack: number;
+  /** e.g. "3 Strip + 5 Tablets" */
+  qtyLabel: string;
+  /** Price per pack, GST included. */
   rate: number;
   mrp: number;
   discountPct: number;
   gstRate: number;
+  /** Charged for the line, GST included, after the line discount. */
   lineTotal: number;
+  taxableValue: number;
+  gstAmount: number;
+}
+
+export interface GstSummaryRow {
+  gstRate: number;
+  taxable: number;
+  cgst: number;
+  sgst: number;
 }
 
 export interface SaleView {
   id: number;
   invoiceNumber: string | null;
   invoiceDate: string;
+  /** When the bill was made (ISO date-time), for the printed time. */
+  createdAt: string;
   customerId: number | null;
   customerName: string;
   customerPhone: string | null;
@@ -179,7 +214,12 @@ export interface SaleView {
   subTotal: number;
   itemDiscount: number;
   billDiscount: number;
+  /** Items without GST. */
+  taxableTotal: number;
+  /** GST included in the items. */
   gstTotal: number;
+  /** Taxable value, CGST and SGST per GST rate. */
+  gstSummary: GstSummaryRow[];
   roundOff: number;
   grandTotal: number;
   cancelReason: string | null;

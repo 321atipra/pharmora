@@ -5,6 +5,7 @@ import { DATE_RULE } from '../common/rules';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { BATCH_STATE } from '../stock/stock-ledger';
+import { perPack, qtyLabel, toPacks, unitsValue } from '../stock/units';
 
 const FINAL = ['Paid', 'Credit'];
 
@@ -40,7 +41,12 @@ export class ReportService {
       where: { status: { in: FINAL }, invoiceDate: between(r) },
       include: {
         items: {
-          select: { qty: true, costPrice: true, rate: true, discountPct: true },
+          select: {
+            qty: true,
+            unitsPerPack: true,
+            costPrice: true,
+            taxableValue: true,
+          },
         },
       },
     });
@@ -70,8 +76,9 @@ export class ReportService {
       discount += num(b.itemDiscount) + num(b.billDiscount);
       due += Math.max(0, total - num(b.paidAmount));
       for (const i of b.items) {
-        cost += i.qty * num(i.costPrice);
-        netSales += i.qty * num(i.rate) * (1 - num(i.discountPct) / 100);
+        // qty is loose units; cost is per pack
+        cost += (i.qty * num(i.costPrice)) / Math.max(1, i.unitsPerPack);
+        netSales += num(i.taxableValue);
       }
       netSales -= num(b.billDiscount);
       const day = byDay.get(d) ?? { date: d, bills: 0, total: 0 };
@@ -151,6 +158,7 @@ export class ReportService {
     const batches = await this.prisma.batch.findMany({
       where: { qtyOnHand: { gt: 0 }, state: { not: BATCH_STATE.WRITTEN_OFF } },
       include: {
+        packUnit: true,
         medicine: {
           select: {
             subCategory: {
@@ -170,18 +178,20 @@ export class ReportService {
     for (const b of batches) {
       const sc = b.medicine.subCategory;
       const cat = sc.parent?.name ?? sc.name;
-      const c = b.qtyOnHand * num(b.costPrice);
-      const m = b.qtyOnHand * num(b.mrp);
+      // stock is loose units; cost and MRP are per pack
+      const c = unitsValue(b.qtyOnHand, num(b.costPrice), b.packUnit);
+      const m = unitsValue(b.qtyOnHand, num(b.mrp), b.packUnit);
+      const p = b.qtyOnHand / perPack(b.packUnit);
       costValue += c;
       mrpValue += m;
-      packs += b.qtyOnHand;
+      packs += p;
       const e = byCat.get(cat) ?? {
         category: cat,
         packs: 0,
         costValue: 0,
         mrpValue: 0,
       };
-      e.packs += b.qtyOnHand;
+      e.packs = round2(e.packs + p);
       e.costValue = round2(e.costValue + c);
       e.mrpValue = round2(e.mrpValue + m);
       byCat.set(cat, e);
@@ -189,7 +199,7 @@ export class ReportService {
     return {
       asOn: today(),
       batches: batches.length,
-      packs,
+      packs: round2(packs),
       costValue: round2(costValue),
       mrpValue: round2(mrpValue),
       byCategory: [...byCat.values()].sort((a, b) => b.costValue - a.costValue),
@@ -201,7 +211,7 @@ export class ReportService {
     const [saleItems, bills, lines] = await Promise.all([
       this.prisma.salesItem.findMany({
         where: { invoice: { status: { in: FINAL }, invoiceDate: between(r) } },
-        select: { qty: true, rate: true, discountPct: true, gstRate: true },
+        select: { gstRate: true, taxableValue: true, gstAmount: true },
       }),
       this.prisma.salesInvoice.aggregate({
         where: { status: { in: FINAL }, invoiceDate: between(r) },
@@ -235,10 +245,10 @@ export class ReportService {
       return e;
     };
     for (const i of saleItems) {
-      const taxable = i.qty * num(i.rate) * (1 - num(i.discountPct) / 100);
+      // prices include GST; each line stores the split
       const e = row(i.gstRate);
-      e.outputTaxable += taxable;
-      e.outputGst += (taxable * i.gstRate) / 100;
+      e.outputTaxable += num(i.taxableValue);
+      e.outputGst += num(i.gstAmount);
     }
     for (const l of lines) {
       const qty = l.batches.reduce((s, b) => s + b.receivedQty, 0);
@@ -288,6 +298,7 @@ export class ReportService {
       include: {
         medicine: { select: { brandName: true, strength: true } },
         supplier: { select: { name: true } },
+        packUnit: true,
       },
       orderBy: { expiryDate: 'asc' },
     });
@@ -300,7 +311,9 @@ export class ReportService {
       expiryDate: isoDate(b.expiryDate),
       daysToExpiry: daysUntil(b.expiryDate),
       qtyOnHand: b.qtyOnHand,
-      costValue: round2(b.qtyOnHand * num(b.costPrice)),
+      packs: toPacks(b.qtyOnHand, b.packUnit),
+      qtyLabel: qtyLabel(b.qtyOnHand, b.packUnit),
+      costValue: round2(unitsValue(b.qtyOnHand, num(b.costPrice), b.packUnit)),
       supplierName: b.supplier?.name ?? null,
       expired: daysUntil(b.expiryDate) < 0,
     }));

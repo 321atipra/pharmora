@@ -4,6 +4,7 @@ import { daysUntil, isoDate, today } from '../common/dates';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { BATCH_STATE } from '../stock/stock-ledger';
+import { perPack, qtyLabel } from '../stock/units';
 
 export interface NotificationView {
   id: number;
@@ -75,11 +76,11 @@ export class NotificationService {
 
     const batches = await this.prisma.batch.findMany({
       where: { qtyOnHand: { gt: 0 }, state: { not: BATCH_STATE.WRITTEN_OFF } },
-      include: { medicine: { select: { brandName: true } } },
+      include: { medicine: { select: { brandName: true } }, packUnit: true },
     });
     for (const b of batches) {
       const days = daysUntil(b.expiryDate);
-      const what = `${b.medicine.brandName} batch ${b.batchNo} (${b.qtyOnHand} packs)`;
+      const what = `${b.medicine.brandName} batch ${b.batchNo} (${qtyLabel(b.qtyOnHand, b.packUnit)})`;
       if (days < 0) {
         alerts.push({
           dedupeKey: `expired:batch:${b.id}`,
@@ -102,15 +103,22 @@ export class NotificationService {
     const meds = await this.prisma.medicine.findMany({
       where: { status: 'ACTIVE', reorderLevel: { gt: 0 } },
       include: {
-        batches: { where: { state: BATCH_STATE.ACTIVE, qtyOnHand: { gt: 0 } } },
+        batches: {
+          where: { state: BATCH_STATE.ACTIVE, qtyOnHand: { gt: 0 } },
+          include: { packUnit: true },
+        },
       },
     });
     // one low-stock alert per medicine per day while it stays low
     const day = today();
     for (const m of meds) {
-      const qty = m.batches
-        .filter((b) => daysUntil(b.expiryDate) >= 0)
-        .reduce((s, b) => s + b.qtyOnHand, 0);
+      // stock is loose units; the reorder level is in packs
+      const qty =
+        Math.floor(
+          m.batches
+            .filter((b) => daysUntil(b.expiryDate) >= 0)
+            .reduce((s, b) => s + b.qtyOnHand / perPack(b.packUnit), 0) * 10,
+        ) / 10;
       if (qty <= m.reorderLevel) {
         alerts.push({
           dedupeKey: `low-stock:medicine:${m.id}:${day}`,

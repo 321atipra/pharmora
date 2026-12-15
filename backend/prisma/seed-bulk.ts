@@ -1352,7 +1352,13 @@ async function main(): Promise<void> {
         needsRx ||= m.schedule !== 'OTC';
         items.push({
           batchId: batch.batchId,
-          qty: Math.min(int(1, 3), batch.availableQty),
+          // qty is loose units: some loose tablets, mostly whole strips
+          qty: Math.min(
+            batch.unitsPerPack > 1 && rand() < 0.4
+              ? int(1, batch.unitsPerPack)
+              : int(1, 3) * batch.unitsPerPack,
+            batch.availableQty,
+          ),
           discountPct: rand() < 0.15 ? pick([5, 10]) : undefined,
         });
       }

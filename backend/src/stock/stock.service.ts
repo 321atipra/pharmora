@@ -21,6 +21,7 @@ import {
   recordMovement,
   takeStock,
 } from './stock-ledger';
+import { perPack, toPacks, unitFields, unitsValue } from './units';
 import {
   BatchView,
   MovementView,
@@ -56,29 +57,43 @@ export class StockService {
         subCategory: {
           select: { name: true, parent: { select: { name: true } } },
         },
-        batches: { where: { qtyOnHand: { gt: 0 } } },
+        batches: {
+          where: { qtyOnHand: { gt: 0 } },
+          include: { packUnit: true },
+        },
+        packs: { include: { packUnit: true }, orderBy: { id: 'asc' }, take: 1 },
       },
     });
     return meds.map((m) => {
       const sellable = m.batches.filter(isSellable);
-      const available = sellable.reduce((s, b) => s + b.qtyOnHand, 0);
+      // units of different pack sizes can't be added up, so compare packs
+      const availableUnits = sellable.reduce((s, b) => s + b.qtyOnHand, 0);
+      const availablePacks = sellable.reduce(
+        (s, b) => s + b.qtyOnHand / perPack(b.packUnit),
+        0,
+      );
+      const mainPack = m.packs[0]?.packUnit ?? sellable[0]?.packUnit;
       const nearest = sellable
         .map((b) => isoDate(b.expiryDate))
         .sort((a, b) => a.localeCompare(b))[0];
       const value = m.batches.reduce(
-        (s, b) => s + b.qtyOnHand * num(b.costPrice),
+        (s, b) => s + unitsValue(b.qtyOnHand, num(b.costPrice), b.packUnit),
         0,
       );
       let stockLevel: StockSummaryView['stockLevel'] = 'In Stock';
-      if (available === 0) stockLevel = 'Out of Stock';
-      else if (available <= m.reorderLevel) stockLevel = 'Low Stock';
+      if (availableUnits === 0) stockLevel = 'Out of Stock';
+      else if (availablePacks <= m.reorderLevel) stockLevel = 'Low Stock';
       return {
         medicineId: m.id,
         code: m.code,
         medicineName: medName(m),
         categoryName: m.subCategory.parent?.name ?? m.subCategory.name,
         rackLocation: m.rackLocation,
-        availableQty: available,
+        availableQty: availableUnits,
+        availablePacks: round2(availablePacks),
+        ...(mainPack
+          ? unitFields(availableUnits, mainPack)
+          : { unitsPerPack: 1, saleUnit: '', packType: '', qtyLabel: '0' }),
         reorderLevel: m.reorderLevel,
         batchCount: m.batches.length,
         nearestExpiry: nearest ?? null,
@@ -129,7 +144,7 @@ export class StockService {
       },
       include: {
         medicine: { select: { brandName: true, strength: true } },
-        batch: { select: { batchNo: true } },
+        batch: { select: { batchNo: true, packUnit: true } },
       },
       orderBy: [{ date: 'asc' }, { id: 'asc' }],
     });
@@ -150,6 +165,7 @@ export class StockService {
         inQty: r.inQty,
         outQty: r.outQty,
         balance: next,
+        ...unitFields(next, r.batch.packUnit),
         value: num(r.value),
         note: r.note,
       };
@@ -187,10 +203,13 @@ export class StockService {
     return this.batch(id);
   }
 
-  /** Takes all remaining packs out (damaged, expired) and closes the batch. */
+  /** Takes all remaining stock out (damaged, expired) and closes the batch. */
   async writeOff(id: number, reason: string): Promise<BatchView> {
     await this.prisma.$transaction(async (tx) => {
-      const b = await tx.batch.findUnique({ where: { id } });
+      const b = await tx.batch.findUnique({
+        where: { id },
+        include: { packUnit: true },
+      });
       if (!b) throw new NotFoundException('Batch not found.');
       if (b.state === BATCH_STATE.WRITTEN_OFF) {
         throw new ConflictException('This batch is already written off.');
@@ -205,6 +224,7 @@ export class StockService {
           refNo: `WO-${id}`,
           outQty: b.qtyOnHand,
           unitCost: num(b.costPrice),
+          pack: b.packUnit,
           note: reason.trim(),
         });
       }
@@ -216,7 +236,7 @@ export class StockService {
     return this.batch(id);
   }
 
-  /** Sends packs back to the supplier; lowers what we owe them at cost. */
+  /** Sends loose units back to the supplier; lowers what we owe them at cost. */
   async returnToSupplier(
     id: number,
     dto: PurchaseReturnDto,
@@ -225,7 +245,10 @@ export class StockService {
     if (date > today())
       throw new BadRequestException('Return date cannot be in the future.');
     await this.prisma.$transaction(async (tx) => {
-      const b = await tx.batch.findUnique({ where: { id } });
+      const b = await tx.batch.findUnique({
+        where: { id },
+        include: { packUnit: true },
+      });
       if (!b) throw new NotFoundException('Batch not found.');
       if (!b.supplierId) {
         throw new BadRequestException(
@@ -243,6 +266,7 @@ export class StockService {
         refNo,
         outQty: dto.qty,
         unitCost: cost,
+        pack: b.packUnit,
         note: dto.reason.trim(),
       });
       await this.suppliers.addEntry(tx, {
@@ -250,7 +274,7 @@ export class StockService {
         date,
         txnType: LEDGER.PURCHASE_RETURN,
         referenceNo: refNo,
-        debit: round2(dto.qty * cost),
+        debit: round2(unitsValue(dto.qty, cost, b.packUnit)),
       });
     });
     return this.batch(id);
@@ -259,7 +283,10 @@ export class StockService {
   /** Physical count: sets the batch to what is on the shelf. */
   async adjust(dto: StockAdjustmentDto): Promise<BatchView> {
     await this.prisma.$transaction(async (tx) => {
-      const b = await tx.batch.findUnique({ where: { id: dto.batchId } });
+      const b = await tx.batch.findUnique({
+        where: { id: dto.batchId },
+        include: { packUnit: true },
+      });
       if (!b) throw new NotFoundException('Batch not found.');
       if (b.state === BATCH_STATE.WRITTEN_OFF) {
         throw new ConflictException('A written-off batch cannot be adjusted.');
@@ -288,6 +315,7 @@ export class StockService {
         inQty: diff > 0 ? diff : 0,
         outQty: diff < 0 ? -diff : 0,
         unitCost: num(b.costPrice),
+        pack: b.packUnit,
         note: dto.reason.trim(),
       });
     });
@@ -302,13 +330,15 @@ export class StockService {
     }
     const pack = await this.prisma.medicinePack.findFirst({
       where: { medicineId: dto.medicineId, packUnitId: dto.packUnitId },
-      include: { medicine: true },
+      include: { medicine: true, packUnit: true },
     });
     if (!pack)
       throw new BadRequestException(
         'The medicine is not set up with this pack.',
       );
 
+    // entered in packs; stock is kept in loose units
+    const units = dto.qty * perPack(pack.packUnit);
     const id = await this.prisma.$transaction(async (tx) => {
       const batchId = await receiveIntoBatch(tx, {
         medicineId: dto.medicineId,
@@ -319,7 +349,7 @@ export class StockService {
         mrp: dto.mrp,
         sellingPrice: dto.sellingPrice ?? dto.mrp,
         unitCost: dto.costPrice,
-        qty: dto.qty,
+        qty: units,
         barcode: null,
         rack: dto.rack?.trim() || pack.medicine.rackLocation,
         supplierId: null,
@@ -331,8 +361,9 @@ export class StockService {
         batchId,
         movementType: MOVEMENT.OPENING,
         refNo: 'OPENING',
-        inQty: dto.qty,
+        inQty: units,
         unitCost: dto.costPrice,
+        pack: pack.packUnit,
       });
       return batchId;
     });
@@ -363,7 +394,9 @@ export class StockService {
       sellingPrice: num(b.sellingPrice),
       costPrice: num(b.costPrice),
       qtyOnHand: b.qtyOnHand,
-      stockValue: round2(b.qtyOnHand * num(b.costPrice)),
+      ...unitFields(b.qtyOnHand, b.packUnit),
+      packs: toPacks(b.qtyOnHand, b.packUnit),
+      stockValue: round2(unitsValue(b.qtyOnHand, num(b.costPrice), b.packUnit)),
       barcode: b.barcode,
       rack: b.rack,
       supplierId: b.supplierId,

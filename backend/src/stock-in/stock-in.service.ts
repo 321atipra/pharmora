@@ -28,6 +28,7 @@ import {
   StockInLineDto,
   StockInView,
 } from './stock-in.dto';
+import { perPack } from '../stock/units';
 
 type Tx = Prisma.TransactionClient;
 
@@ -157,7 +158,8 @@ export class StockInService {
         const unitCost = billed > 0 ? round2(money.taxable / billed) : 0;
 
         for (const b of line.batches) {
-          const qty = accepted(b);
+          // received in packs; stock is kept in loose units
+          const qty = accepted(b) * perPack(line.packUnit);
           if (qty <= 0) continue;
           const batchId = await receiveIntoBatch(tx, {
             medicineId: line.medicineId,
@@ -186,6 +188,7 @@ export class StockInService {
             refNo: s.grnNumber,
             inQty: qty,
             unitCost,
+            pack: line.packUnit,
           });
         }
 
