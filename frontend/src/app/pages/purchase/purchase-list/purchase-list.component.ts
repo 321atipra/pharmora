@@ -217,7 +217,7 @@ export class PurchaseListComponent {
   private buildSupplierOptions(): SelectOption[] {
     const names = Array.from(
       new Set(this.service.getAll().map((o) => o.supplierName)),
-    ).sort();
+    ).sort((a, b) => a.localeCompare(b));
     return names.map((name) => ({ label: name, value: name }));
   }
 
@@ -311,7 +311,6 @@ export class PurchaseListComponent {
     }
     if (action === ExportAction.THREE_WAY_MATCH) {
       this.openInvoice();
-      return;
     }
   }
 

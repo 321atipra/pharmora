@@ -211,7 +211,6 @@ export class PackUnitListComponent {
   onExport(action: string): void {
     if (action === ExportAction.NEW) {
       this.openDialog();
-      return;
     }
   }
 

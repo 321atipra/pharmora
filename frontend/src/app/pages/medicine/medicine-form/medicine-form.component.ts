@@ -101,11 +101,11 @@ function typesOf(m: Medicine): string {
   const types = m.packs?.length
     ? m.packs.map((p) => p.medicineType ?? m.unitOfMeasure)
     : [m.unitOfMeasure];
-  return [...new Set(types.map((t) => norm(t)))].sort().join('|');
+  return [...new Set(types.map((t) => norm(t)))].sort((a, b) => a.localeCompare(b)).join('|');
 }
 
 function typesOfRows(rows: PackRowValue[]): string {
-  return [...new Set(rows.map((r) => norm(r.medicineType)))].sort().join('|');
+  return [...new Set(rows.map((r) => norm(r.medicineType)))].sort((a, b) => a.localeCompare(b)).join('|');
 }
 
 /** Lower-cased, trimmed — for duplicate comparisons. */

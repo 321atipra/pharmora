@@ -12,7 +12,6 @@ import { ToastModule } from 'primeng/toast';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
-import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CommonStatsComponent } from '@/core/shared/common-stats/common-stats.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
@@ -75,7 +74,6 @@ const isSellable = (b: Batch): boolean =>
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
-    CommonExportComponent,
     CommonStatsComponent,
     NgClass,
   ],

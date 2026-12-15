@@ -819,8 +819,8 @@ export class PosBillingComponent implements OnInit, OnDestroy {
 
   /** F7 — recall the most recently held bill straight into the cart. */
   recallLatest(): void {
-    const held = this.heldBills();
-    if (held.length === 0) {
+    const last = this.heldBills().at(-1);
+    if (!last) {
       this.messageService.add({
         severity: 'info',
         summary: this.translate.instant('app.title.pos.billing'),
@@ -828,7 +828,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       });
       return;
     }
-    this.recall(held[held.length - 1]);
+    this.recall(last);
   }
 
   recall(invoice: SalesInvoice): void {

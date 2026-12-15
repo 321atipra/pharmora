@@ -363,7 +363,6 @@ export class CategoryManagerComponent {
   onExport(action: string): void {
     if (action === ExportAction.NEW) {
       this.addCategory();
-      return;
     }
   }
 

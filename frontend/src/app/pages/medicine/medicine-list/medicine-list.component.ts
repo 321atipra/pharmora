@@ -359,7 +359,6 @@ export class MedicineListComponent {
   onExport(action: string): void {
     if (action === ExportAction.NEW) {
       this.addMedicine();
-      return;
     }
   }
 

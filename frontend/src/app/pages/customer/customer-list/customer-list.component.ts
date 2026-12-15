@@ -11,7 +11,6 @@ import { ToastModule } from 'primeng/toast';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
-import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -22,7 +21,6 @@ import { Customer } from '@/core/interface/customer.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { CustomerTypeEnum } from '@/core/constrains/customer.constant';
-import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { NgClass } from '@angular/common';
 
@@ -36,7 +34,6 @@ import { NgClass } from '@angular/common';
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
-    CommonExportComponent,
     NgClass,
   ],
   templateUrl: './customer-list.component.html',
@@ -262,11 +259,5 @@ export class CustomerListComponent {
     return row.id;
   }
 
-  onExport(action: string): void {
-    if (action === ExportAction.NEW) {
-      this.addCustomer();
-      return;
-    }
-  }
 
 }

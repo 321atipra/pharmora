@@ -233,7 +233,6 @@ export class StaffListComponent {
   onExport(action: string): void {
     if (action === ExportAction.NEW) {
       this.addStaff();
-      return;
     }
   }
 

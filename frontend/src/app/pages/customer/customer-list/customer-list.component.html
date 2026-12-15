@@ -12,11 +12,6 @@
     (search)="search()"
     (reset)="reset()"
   ></app-common-filters>
-  <span class="page-head-sep"></span>
-  <app-common-export
-    [outlined]="true"
-    (action)="onExport($event)"
-  />
 </app-breadcrumbs>
 
 <div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">

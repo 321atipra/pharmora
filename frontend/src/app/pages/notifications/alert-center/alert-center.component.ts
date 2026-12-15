@@ -387,8 +387,7 @@ export class AlertCenterComponent {
 
   onExport(action: string): void {
     if (action === ExportAction.MARK_ALL_READ) {
-      this.confirmMarkAllRead();
-      return;
+      this.confirmMarkAllRead();
     }
   }
 

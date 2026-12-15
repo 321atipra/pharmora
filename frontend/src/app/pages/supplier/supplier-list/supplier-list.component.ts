@@ -297,7 +297,6 @@ export class SupplierListComponent {
     }
     if (action === ExportAction.LEDGER) {
       this.openLedger();
-      return;
     }
   }
 

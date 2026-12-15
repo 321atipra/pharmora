@@ -13,7 +13,6 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { CommonTableComponent } from '@/core/shared/common-table/common-table.component';
 import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
-import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { AuditService } from '@/core/service/audit.service';
@@ -39,7 +38,6 @@ type AuditRow = AuditLog & { timestampDisplay: string };
     BreadcrumbsComponent,
     CommonTableComponent,
     CommonFiltersComponent,
-    CommonExportComponent,
     ActionSeverityPipe,
     NgClass,
   ],

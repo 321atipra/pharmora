@@ -213,7 +213,6 @@ export class DoctorListComponent {
   onExport(action: string): void {
     if (action === ExportAction.NEW) {
       this.addDoctor();
-      return;
     }
   }
 }

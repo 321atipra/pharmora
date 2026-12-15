@@ -228,7 +228,6 @@ export class InvoiceListComponent {
   onExport(action: string): void {
     if (action === ExportAction.NEW) {
       this.newSale();
-      return;
     }
   }
 
