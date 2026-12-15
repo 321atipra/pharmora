@@ -125,7 +125,17 @@ export class MedicineService {
 
   async remove(id: number): Promise<void> {
     await this.get(id);
-    // Phase 2: refuse when the medicine has stock or transactions (then it can only be deactivated).
+    const [batches, orders, receipts, sales] = await Promise.all([
+      this.prisma.batch.count({ where: { medicineId: id } }),
+      this.prisma.purchaseOrderItem.count({ where: { medicineId: id } }),
+      this.prisma.stockInLine.count({ where: { medicineId: id } }),
+      this.prisma.salesItem.count({ where: { medicineId: id } }),
+    ]);
+    if (batches + orders + receipts + sales > 0) {
+      throw new ConflictException(
+        'This medicine has stock or transactions, so it can only be deactivated.',
+      );
+    }
     await this.prisma.medicine.delete({ where: { id } });
   }
 

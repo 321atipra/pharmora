@@ -102,8 +102,28 @@ async function seedCompositions(): Promise<void> {
   }
 }
 
+/** Placeholder store details (edit them in Settings); never overwrites saved ones. */
+async function seedStore(): Promise<void> {
+  await prisma.storeSettings.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      storeName: 'Pharmora Pharmacy',
+      drugLicenseNo: 'TO-BE-UPDATED',
+      gstin: 'TO-BE-UPDATED',
+      address: 'Store address to be updated',
+      phone: '9000000000',
+      email: 'care@pharmora.in',
+      invoicePrefix: 'INV',
+      nearExpiryDays: 90,
+    },
+  });
+}
+
 async function main(): Promise<void> {
   await seedAdmin();
+  await seedStore();
   await seedCategories();
   await seedPackUnits();
   await seedCompositions();

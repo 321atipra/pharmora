@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { isoDate, toDate, today } from '../common/dates';
 import { toApiStatus, toDbStatus } from '../common/status';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -19,16 +20,6 @@ const DETAIL = {
   _count: { select: { medicines: true, children: true } },
 } satisfies Prisma.CategoryInclude;
 type CategoryRow = Prisma.CategoryGetPayload<{ include: typeof DETAIL }>;
-
-/** yyyy-MM-dd of a database date (stored at UTC midnight). */
-const isoDate = (d: Date): string => d.toISOString().slice(0, 10);
-/** Today's local date as yyyy-MM-dd. */
-const today = (): string => {
-  const now = new Date();
-  return isoDate(
-    new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())),
-  );
-};
 
 /** The latest rate whose start date has arrived. */
 export function currentGst(
@@ -100,7 +91,7 @@ export class CategoryService {
             ? {
                 create: {
                   rate: dto.gstRate,
-                  effectiveFrom: new Date(dto.gstEffectiveFrom ?? today()),
+                  effectiveFrom: toDate(dto.gstEffectiveFrom ?? today()),
                 },
               }
             : undefined,
@@ -145,7 +136,7 @@ export class CategoryService {
       data: {
         categoryId: id,
         rate: dto.rate,
-        effectiveFrom: new Date(dto.effectiveFrom),
+        effectiveFrom: toDate(dto.effectiveFrom),
       },
     });
     return this.toView(await this.get(id));
