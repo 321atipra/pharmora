@@ -10,13 +10,3 @@ export enum StockMovementType {
   PURCHASE_RETURN = 'Purchase Return',
   ADJUSTMENT = 'Adjustment',
 }
-
-/**
- * Stock adjustment direction (SCR-INV-002).
- * Named `...Enum` to avoid colliding with the `AdjustmentType` union
- * type alias in inventory.interface.ts. Values are verbatim.
- */
-export enum AdjustmentTypeEnum {
-  INCREASE = 'Increase',
-  DECREASE = 'Decrease',
-}

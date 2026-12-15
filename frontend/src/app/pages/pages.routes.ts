@@ -27,12 +27,6 @@ export default [
       import('./category/category.routes').then((m) => m.default),
   },
   {
-    path: 'stock-in',
-    data: { breadcrumb: 'Stock-In' },
-    loadChildren: () =>
-      import('./stock-in/stock-in.routes').then((m) => m.default),
-  },
-  {
     path: 'pack-size',
     data: { breadcrumb: 'Pack Sizes' },
     loadChildren: () =>
@@ -57,21 +51,9 @@ export default [
       import('./purchase/purchase.routes').then((m) => m.default),
   },
   {
-    path: 'purchase-return',
-    data: { breadcrumb: 'Purchase Return' },
-    loadChildren: () =>
-      import('./purchase-return/purchase-return.routes').then((m) => m.default),
-  },
-  {
     path: 'sales',
     data: { breadcrumb: 'Sales' },
     loadChildren: () => import('./sales/sales.routes').then((m) => m.default),
-  },
-  {
-    path: 'sales-return',
-    data: { breadcrumb: 'Sales Return' },
-    loadChildren: () =>
-      import('./sales-return/sales-return.routes').then((m) => m.default),
   },
   {
     path: 'inventory',
@@ -88,12 +70,6 @@ export default [
     path: 'expiry',
     data: { breadcrumb: 'Expiry Management' },
     loadChildren: () => import('./expiry/expiry.routes').then((m) => m.default),
-  },
-  {
-    path: 'discount',
-    data: { breadcrumb: 'Discount Rules' },
-    loadChildren: () =>
-      import('./discount/discount.routes').then((m) => m.default),
   },
   {
     path: 'notifications',

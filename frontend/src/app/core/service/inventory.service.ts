@@ -1,18 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import {
-  CreateStockAdjustmentRequest,
-  PhysicalCountLine,
-  StockAdjustment,
-  StockLedgerEntry,
-} from '../interface/inventory.interface';
+import { StockLedgerEntry } from '../interface/inventory.interface';
 import { MedicineService } from './medicine.service';
 import { BatchService } from './batch.service';
-
-/**
- * Clerk-level adjustment value threshold in INR (BR-INV-03).
- * Adjustments at/above this route to the Store Manager for approval.
- */
-export const ADJUSTMENT_APPROVAL_LIMIT = 2000;
 
 @Injectable({ providedIn: 'root' })
 export class InventoryService {
@@ -192,57 +181,6 @@ export class InventoryService {
     },
   ]);
 
-  private readonly _adjustments = signal<StockAdjustment[]>([
-    {
-      id: 1,
-      adjNumber: 'ADJ-2026-0001',
-      date: '2026-07-02',
-      medicineId: 6,
-      medicineName: 'Glycomet 500',
-      batchNo: 'GLY500-B14',
-      type: 'Decrease',
-      qty: 6,
-      reason: 'Damage',
-      remarks: 'Six strips water-damaged in transit.',
-      status: 'Approved',
-      requestedBy: 'Inventory Clerk',
-      approvedBy: 'Store Manager',
-    },
-    {
-      id: 2,
-      adjNumber: 'ADJ-2026-0002',
-      date: '2026-07-03',
-      medicineId: 9,
-      medicineName: 'Alprax 0.5',
-      batchNo: 'ALP-2402',
-      type: 'Decrease',
-      qty: 10,
-      reason: 'Theft',
-      remarks: 'Shortfall found during shelf audit.',
-      status: 'Approved',
-      requestedBy: 'Inventory Clerk',
-      approvedBy: 'Store Manager',
-    },
-    {
-      id: 3,
-      adjNumber: 'ADJ-2026-0003',
-      date: '2026-07-07',
-      medicineId: 5,
-      medicineName: 'Cetzine',
-      batchNo: 'CET-2404',
-      type: 'Increase',
-      qty: 12,
-      reason: 'Count Correction',
-      remarks: 'Recount found extra strips in reserve rack.',
-      status: 'Pending Approval',
-      requestedBy: 'Inventory Clerk',
-      approvedBy: '',
-    },
-  ]);
-
-  private nextAdjId = 4;
-  private nextAdjSeq = 4;
-
   // ── Stock Ledger (SCR-INV-001) ──────────────────────────
   /** Ledger sorted chronologically with a running per-batch balance. */
   getLedger(): StockLedgerEntry[] {
@@ -310,61 +248,4 @@ export class InventoryService {
       .filter((m) => m.status === 'Active')
       .filter((m) => this.sellableQty(m.id) === 0).length;
   }
-
-  // ── Stock Adjustment (SCR-INV-002) ──────────────────────
-  getAdjustments(): StockAdjustment[] {
-    return this._adjustments();
-  }
-
-  peekAdjNumber(): string {
-    return `ADJ-2026-${String(this.nextAdjSeq).padStart(4, '0')}`;
-  }
-
-  /** REQ-INV-03 — new adjustment enters the approval queue. */
-  createAdjustment(payload: CreateStockAdjustmentRequest): StockAdjustment {
-    const record: StockAdjustment = {
-      ...payload,
-      id: this.nextAdjId++,
-      adjNumber: this.peekAdjNumber(),
-      date: TODAY_ISO,
-      status: 'Pending Approval',
-      approvedBy: '',
-    };
-    this.nextAdjSeq++;
-    this._adjustments.update((list) => [...list, record]);
-    return record;
-  }
-
-  approveAdjustment(id: number, approvedBy: string): void {
-    this._adjustments.update((list) =>
-      list.map((a) =>
-        a.id === id ? { ...a, status: 'Approved', approvedBy } : a,
-      ),
-    );
-  }
-
-  rejectAdjustment(id: number): void {
-    this._adjustments.update((list) =>
-      list.map((a) => (a.id === id ? { ...a, status: 'Rejected' } : a)),
-    );
-  }
-
-  // ── Physical Stock Count (SCR-INV-003) ──────────────────
-  /** REQ-INV-04 — snapshot count sheet of live batches. */
-  getCountLines(): PhysicalCountLine[] {
-    return this.batchService
-      .getAll()
-      .filter((b) => b.status !== 'Written Off')
-      .map((b) => ({
-        medicineId: b.medicineId,
-        medicineName: b.medicineName,
-        batchNo: b.batchNo,
-        systemQty: b.qtyOnHand,
-        physicalQty: b.qtyOnHand,
-        variance: 0,
-      }));
-  }
 }
-
-/** ISO yyyy-mm-dd for the fixed prototype reference date (2026-07-09). */
-const TODAY_ISO = '2026-07-09';

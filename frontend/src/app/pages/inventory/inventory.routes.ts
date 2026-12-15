@@ -9,20 +9,4 @@ export default [
         (m) => m.StockLedgerComponent,
       ),
   },
-  {
-    path: 'adjustment',
-    data: { breadcrumb: 'Stock Adjustment' },
-    loadComponent: () =>
-      import('./stock-adjustment/stock-adjustment.component').then(
-        (m) => m.StockAdjustmentComponent,
-      ),
-  },
-  {
-    path: 'count',
-    data: { breadcrumb: 'Physical Stock Count' },
-    loadComponent: () =>
-      import('./physical-count/physical-count.component').then(
-        (m) => m.PhysicalCountComponent,
-      ),
-  },
 ] as Routes;

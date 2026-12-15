@@ -346,15 +346,6 @@ export class SalesService {
   }): number {
     return lineTotalOf(item);
   }
-
-  /** Recorded returned quantity per invoice line (mock — always 0 here). */
-  returnedQty(
-    _invoiceId: number,
-    _medicineId: number,
-    _batchNo: string,
-  ): number {
-    return 0;
-  }
 }
 
 export type { SaleItem };

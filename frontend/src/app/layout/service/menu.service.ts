@@ -25,7 +25,7 @@ export class MenuService {
 
   /**
    * The menu page that owns `path`: the longest child link that equals it
-   * or is a parent of it (so /inventory/adjustment beats /inventory).
+   * or is a parent of it (so /purchase/create beats /purchase).
    * Null when the page is not in the menu.
    */
   findActive(path: string): { groupIndex: number; link: string; label: string } | null {

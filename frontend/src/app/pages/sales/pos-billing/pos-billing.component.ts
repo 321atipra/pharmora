@@ -854,10 +854,6 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     });
   }
 
-  goToReturns(): void {
-    this.router.navigate(['/sales-return/create']);
-  }
-
   exchange(): void {
     this.messageService.add({
       severity: 'info',
