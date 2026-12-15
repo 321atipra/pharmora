@@ -6,6 +6,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { NotificationService } from '../../core/service/notification.service';
 import { Router, RouterModule } from '@angular/router';
 import { AvatarModule } from 'primeng/avatar';
@@ -13,6 +14,7 @@ import { Popover, PopoverModule } from 'primeng/popover';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AppDialogService } from '../../core/service/app-dialog.service';
 import { AuthService } from '../../core/service/auth.service';
+import { CURRENT_USER, userInitials } from '../../core/constrains/current-user.constant';
 import { ProfileDialogService } from '../../core/service/profile-dialog.service';
 import { ConfirmDialogComponent } from '../../core/shared/confirm-dialog/confirm-dialog.component';
 import { AppMenuComponent } from './app.menu';
@@ -122,34 +124,55 @@ import { environment } from '../../../environments/environment';
     </div>
 
     <!-- User menu (top-menu layout): name, role and account actions -->
-    <p-popover #userMenu styleClass="user-menu-pop" appendTo="body">
+    <p-popover
+      #userMenu
+      styleClass="user-menu-pop"
+      appendTo="body"
+      (onShow)="setBackdrop(true)"
+      (onHide)="setBackdrop(false)"
+    >
+      <!-- Who is signed in (information only, not clickable) -->
       <div class="user-menu-head">
-        <span class="user-menu-avatar">{{ getUserInitials() }}</span>
-        <div>
-          <div class="user-menu-name">{{ userName }}</div>
-          <div class="user-menu-role">
-            {{ 'app.label.administrator' | translate }}
+        <div class="user-menu-who">
+          <span class="user-menu-avatar">{{ getUserInitials() }}</span>
+          <div>
+            <div class="user-menu-name">{{ userName }}</div>
+            <div class="user-menu-role">
+              {{ 'app.label.administrator' | translate }}
+            </div>
           </div>
         </div>
+        <dl class="user-menu-info">
+          <div>
+            <dt>
+              <i class="pi pi-envelope" aria-hidden="true"></i>
+              <span class="sr-only">{{ 'app.label.email' | translate }}</span>
+            </dt>
+            <dd>{{ user.email }}</dd>
+          </div>
+          <div>
+            <dt>
+              <i class="pi pi-phone" aria-hidden="true"></i>
+              <span class="sr-only">{{ 'app.label.phone' | translate }}</span>
+            </dt>
+            <dd>{{ user.phone }}</dd>
+          </div>
+        </dl>
       </div>
 
       <ul class="user-menu-list">
         <li>
-          <button type="button" (click)="openProfile()">
-            <i class="pi pi-user"></i>
-            {{ 'app.label.my.profile' | translate }}
-          </button>
-        </li>
-        <li>
           <button type="button" (click)="openStore()">
             <i class="pi pi-shop"></i>
             {{ 'app.label.store.information' | translate }}
+            <i class="pi pi-angle-right user-menu-chevron" aria-hidden="true"></i>
           </button>
         </li>
         <li>
           <button type="button" (click)="changePassword()">
             <i class="pi pi-lock"></i>
             {{ 'app.label.change.password' | translate }}
+            <i class="pi pi-angle-right user-menu-chevron" aria-hidden="true"></i>
           </button>
         </li>
       </ul>
@@ -170,7 +193,9 @@ export class AppSidebarComponent {
   @ViewChild('userMenu') userMenu!: Popover;
   private timeout: ReturnType<typeof setTimeout> | null = null;
 
-  readonly userName = 'Admin User';
+  readonly user = CURRENT_USER;
+  private readonly document = inject(DOCUMENT);
+  readonly userName = CURRENT_USER.name;
 
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
@@ -201,9 +226,9 @@ export class AppSidebarComponent {
     }
   }
 
-  openProfile(): void {
-    this.userMenu.hide();
-    this.profileDialogs.openUser();
+  /** Blurs the page while the user menu is open (styled in _sidebar_horizontal.scss). */
+  setBackdrop(open: boolean): void {
+    this.document.body.classList.toggle('user-menu-open', open);
   }
 
   openStore(): void {
@@ -213,7 +238,7 @@ export class AppSidebarComponent {
 
   changePassword(): void {
     this.userMenu.hide();
-    void this.router.navigate(['/auth/change-password']);
+    this.profileDialogs.openPassword();
   }
 
   confirmLogout(): void {
@@ -240,9 +265,7 @@ export class AppSidebarComponent {
   }
 
   getUserInitials(): string {
-    const parts = this.userName.trim().split(/\s+/);
-    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-    return (parts[0].charAt(0) + parts.at(-1)!.charAt(0)).toUpperCase();
+    return userInitials(this.userName);
   }
 
   anchor(): void {

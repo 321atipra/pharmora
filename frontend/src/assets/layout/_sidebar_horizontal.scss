@@ -406,8 +406,31 @@
 }
 
 /* ── Header user menu (appended to <body>) ─────────────────────────────── */
+/* Blurred backdrop while the user menu is open (class toggled by the sidebar). */
+body.user-menu-open::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  /* below the top bar (z 1000) so the bar and avatar stay sharp */
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  animation: user-menu-dim 0.15s ease-out;
+}
+
+@keyframes user-menu-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+body.user-menu-open .user-menu-pop {
+  z-index: 1001 !important;
+}
+
 .user-menu-pop {
-  width: 17rem;
+  width: 21rem;
   border-radius: 14px !important;
   overflow: hidden;
 
@@ -417,11 +440,17 @@
 
   .user-menu-head {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1rem 1.1rem;
     background: color-mix(in srgb, var(--app-primary) 10%, #ffffff);
     border-bottom: 1px solid var(--app-border);
+  }
+
+  .user-menu-who {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   .user-menu-avatar {
@@ -444,6 +473,36 @@
   .user-menu-role {
     font-size: 0.8rem;
     color: var(--app-text-sec);
+  }
+
+  /* Read-only details inside the tinted header — muted, not buttons. */
+  .user-menu-info {
+    margin: 0;
+    padding: 0.7rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    border-top: 1px dashed color-mix(in srgb, var(--app-primary) 35%, transparent);
+
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    dt {
+      display: inline-flex;
+      color: var(--app-text-muted);
+      font-size: 0.8rem;
+    }
+
+    dd {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--app-text-sec);
+      overflow-wrap: anywhere;
+    }
   }
 
   .user-menu-list {
@@ -470,13 +529,27 @@
       text-align: left;
       cursor: pointer;
 
+      font-weight: 500;
+
       i {
         width: 1rem;
         color: var(--app-primary-dark);
       }
 
+      .user-menu-chevron {
+        margin-left: auto;
+        color: var(--app-text-muted);
+        transition: transform 0.15s;
+      }
+
       &:hover {
-        background: var(--app-surface);
+        background: color-mix(in srgb, var(--app-primary) 10%, #ffffff);
+        color: var(--app-primary-dark);
+
+        .user-menu-chevron {
+          transform: translateX(2px);
+          color: var(--app-primary-dark);
+        }
       }
 
       &.is-logout,

@@ -16,6 +16,7 @@ import { LayoutService } from '../service/layout.service';
 import { AppBreadcrumbComponent } from './app.breadcrumb';
 import { AppDialogService } from '../../core/service/app-dialog.service';
 import { AuthService } from '../../core/service/auth.service';
+import { CURRENT_USER, userInitials } from '../../core/constrains/current-user.constant';
 import { ProfileDialogService } from '../../core/service/profile-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 
@@ -132,6 +133,15 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
             </div>
           </div>
           <div class="flex align-items-start gap-3">
+            <i class="fa-solid fa-phone text-primary mt-1"></i>
+            <div class="flex flex-column">
+              <span class="text-500 text-xs">{{
+                'app.label.phone' | translate
+              }}</span>
+              <span class="font-medium text-900">{{ phone }}</span>
+            </div>
+          </div>
+          <div class="flex align-items-start gap-3">
             <i class="fa-solid fa-clock text-teal-500 mt-1"></i>
             <div class="flex flex-column">
               <span class="text-500 text-xs">{{
@@ -158,18 +168,10 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
         <div class="p-2 flex flex-column gap-1">
           <div
             class="flex align-items-center gap-3 p-3 border-round-lg cursor-pointer hover:surface-100 transition-colors"
-            (click)="viewProfile()"
-            (keypress)="viewProfile()"
-          >
-            <i class="fa-solid fa-user text-primary"></i>
-            <span class="font-medium text-900">{{
-              'app.label.my.profile' | translate
-            }}</span>
-          </div>
-          <div
-            class="flex align-items-center gap-3 p-3 border-round-lg cursor-pointer hover:surface-100 transition-colors"
             (click)="viewStore()"
-            (keypress)="viewStore()"
+            (keydown.enter)="viewStore()"
+            tabindex="0"
+            role="button"
           >
             <i class="fa-solid fa-store text-primary"></i>
             <span class="font-medium text-900">{{
@@ -210,9 +212,10 @@ export class AppTopbarComponent {
   drawerVisible = false;
   mobile = false;
 
-  readonly userName = 'Admin User';
-  readonly email = 'admin@medico.com';
-  readonly userId = 'PHR-001';
+  readonly userName = CURRENT_USER.name;
+  readonly email = CURRENT_USER.email;
+  readonly phone = CURRENT_USER.phone;
+  readonly userId = CURRENT_USER.code;
   readonly lastLogin = new Date();
 
   private readonly translate = inject(TranslateService);
@@ -228,9 +231,7 @@ export class AppTopbarComponent {
   }
 
   getUserInitials(): string {
-    const parts = this.userName.trim().split(/\s+/);
-    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-    return (parts[0].charAt(0) + parts.at(-1)!.charAt(0)).toUpperCase();
+    return userInitials(this.userName);
   }
 
   onLogoClick(): void {
@@ -244,17 +245,13 @@ export class AppTopbarComponent {
   onMenuButtonClick(): void {
     this.layoutService.onMenuToggle();
   }
-  viewProfile() {
-    this.drawerVisible = false;
-    this.profileDialogs.openUser();
-  }
   viewStore() {
     this.drawerVisible = false;
     this.profileDialogs.openStore();
   }
   changePassword() {
     this.drawerVisible = false;
-    this.router.navigate(['/auth/change-password']);
+    this.profileDialogs.openPassword();
   }
 
   confirmLogout() {

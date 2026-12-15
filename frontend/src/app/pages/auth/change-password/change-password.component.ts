@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  input,
+  output,
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -21,6 +23,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { environment } from '../../../../environments/environment';
 
 /** At least 8 characters with a letter, a number and a special character. */
+/** Toast channel shared by the page and the pop-up (avoids duplicate toasts). */
+export const PASSWORD_TOAST_KEY = 'password';
+
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 function passwordMatch(group: AbstractControl): ValidationErrors | null {
@@ -50,6 +55,11 @@ export class ChangePasswordComponent {
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
+
+  /** True when shown inside the user-menu pop-up instead of as a full page. */
+  readonly embedded = input(false);
+  /** Emitted (embedded mode) when the pop-up should close. */
+  readonly closed = output<void>();
 
   readonly submitted = signal(false);
   readonly appName = environment.appName;
@@ -95,6 +105,10 @@ export class ChangePasswordComponent {
   }
 
   cancel(): void {
+    if (this.embedded()) {
+      this.closed.emit();
+      return;
+    }
     this.router.navigate(['/']);
   }
 
@@ -108,12 +122,17 @@ export class ChangePasswordComponent {
 
     // Prototype — no backend. Simulate a successful password change.
     this.messageService.add({
+      key: PASSWORD_TOAST_KEY,
       severity: 'success',
       summary: this.translate.instant('app.title.password.changed'),
       detail: this.translate.instant('app.title.password.changed.detail'),
     });
     this.form.reset();
     this.submitted.set(false);
+    if (this.embedded()) {
+      this.closed.emit();
+      return;
+    }
     setTimeout(() => this.router.navigate(['/']), 1200);
   }
 }

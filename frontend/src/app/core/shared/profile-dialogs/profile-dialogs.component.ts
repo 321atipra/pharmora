@@ -4,9 +4,10 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
+import { ToastModule } from 'primeng/toast';
+import { ChangePasswordComponent } from '@/pages/auth/change-password/change-password.component';
 import { ProfileDialogService } from '@/core/service/profile-dialog.service';
 import { SettingsService } from '@/core/service/settings.service';
 
@@ -19,14 +20,14 @@ interface DetailItem {
 }
 
 /**
- * The "My Profile" and "Store Information" pop-ups, opened from the user
- * menu through ProfileDialogService. Read-only — data is maintained in the DB.
+ * The user-menu pop-ups (Store Information, Change Password), opened
+ * through ProfileDialogService. Read-only — data is maintained in the DB.
  */
 @Component({
   selector: 'app-profile-dialogs',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DialogModule, NgTemplateOutlet],
+  imports: [TranslatePipe, DialogModule, ToastModule, ChangePasswordComponent],
   templateUrl: './profile-dialogs.component.html',
   styleUrl: './profile-dialogs.component.scss',
 })
@@ -34,26 +35,9 @@ export class ProfileDialogsComponent {
   readonly dialogs = inject(ProfileDialogService);
   private readonly settings = inject(SettingsService);
 
-  /** Same mock user the sidebar shows (no user service yet). */
-  readonly userName = 'Admin User';
-  readonly userEmail = 'admin@pharmora.in';
-  readonly userPhone = '9822012345';
-  readonly initials = this.userName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-
-  readonly userItems: DetailItem[] = [
-    { label: 'app.label.email', value: this.userEmail, icon: 'pi pi-envelope' },
-    { label: 'app.label.phone', value: this.userPhone, icon: 'pi pi-phone' },
-  ];
-
   /** Re-read each time the pop-up opens so edits in Settings show up. */
   readonly store = computed(() => {
     this.dialogs.storeOpen();
-    this.dialogs.userOpen();
     return this.settings.getProfile();
   });
 
