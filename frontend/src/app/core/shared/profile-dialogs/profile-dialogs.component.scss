@@ -12,6 +12,7 @@
   }
 
   .p-dialog-header {
+    margin: 0 !important;
     padding: 0.9rem 1.25rem;
     background: linear-gradient(135deg, var(--app-primary-dark), var(--app-primary));
     color: #ffffff;
@@ -29,6 +30,7 @@
   }
 
   .p-dialog-content {
+    margin: 0 !important;
     padding: 1rem !important;
   }
 }
