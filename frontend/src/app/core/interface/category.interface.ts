@@ -25,4 +25,18 @@ export interface Category {
   medicineCount: number;
 }
 
-export type CreateCategoryRequest = Omit<Category, 'id' | 'medicineCount'>;
+/** Editable fields of a category or sub-category (PUT /api/categories/:id). */
+export interface UpdateCategoryRequest {
+  name: string;
+  code?: string;
+  description?: string;
+  status: CategoryStatus;
+}
+
+/** POST /api/categories — set parentId and gstRate to create a sub-category. */
+export interface CreateCategoryRequest extends UpdateCategoryRequest {
+  parentId?: number;
+  gstRate?: number;
+  /** yyyy-MM-dd; the server defaults it to today. */
+  gstEffectiveFrom?: string;
+}

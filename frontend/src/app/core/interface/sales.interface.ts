@@ -25,14 +25,18 @@ export interface SaleItem {
   medicineId: number;
   medicineName: string;
   batchNo: string;
-  /** Batch Inventory id (absent on older invoices). */
+  /** Batch Inventory id the packs are taken from. */
   batchId?: number;
   /** Pack sold, e.g. "Strip of 15 Tablets". */
   packUnitId?: number;
   packLabel?: string;
+  expiryDate?: string;
   scheduleType: ScheduleType;
   qty: number;
+  /** Price charged per pack (the batch selling price). */
   mrp: number;
+  /** Printed MRP of the batch, per pack. */
+  printedMrp?: number;
   discountPct: number;
   gstSlab: number;
   /** Computed = qty * mrp * (1 - discountPct / 100) * (1 + gstSlab / 100). */
@@ -41,12 +45,14 @@ export interface SaleItem {
 
 /** Doctor + Rx reference captured for Schedule H/H1/X lines (BR-SAL-03). */
 export interface PrescriptionRef {
+  doctorId: number | null;
   doctorName: string;
   prescriptionNo: string;
 }
 
 export interface SalesInvoice {
   id: number;
+  /** Given by the server when the bill is finalised; held bills show "BILL-<id>". */
   invoiceNumber: string;
   invoiceDate: string;
   /** Nullable for walk-in customers. */
@@ -54,17 +60,30 @@ export interface SalesInvoice {
   customerName: string;
   items: SaleItem[];
   subTotal: number;
+  itemDiscount: number;
+  billDiscount: number;
   discountTotal: number;
   gstTotal: number;
   roundOff: number;
   grandTotal: number;
   paymentMode: PaymentMode;
   paidAmount: number;
+  balanceDue: number;
   status: SalesInvoiceStatus;
+  cancelReason?: string;
   prescriptionRef?: PrescriptionRef;
 }
 
-export type CreateSalesInvoiceRequest = Omit<
-  SalesInvoice,
-  'id' | 'invoiceNumber'
->;
+/** Body of POST /api/sales and PUT /api/sales/:id — the server prices the lines. */
+export interface SaveSaleRequest {
+  status: 'Held' | 'Paid' | 'Credit';
+  invoiceDate?: string;
+  customerId?: number | null;
+  customerName?: string;
+  doctorId?: number | null;
+  prescriptionNo?: string;
+  paymentMode: PaymentMode;
+  paidAmount?: number;
+  billDiscount?: number;
+  items: { batchId: number; qty: number; discountPct: number }[];
+}

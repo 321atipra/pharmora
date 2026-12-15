@@ -18,6 +18,7 @@ import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
+import { apiError } from '@/core/service/api.service';
 import { DoctorService } from '@/core/service/doctor.service';
 import { Doctor } from '@/core/interface/doctor.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
@@ -190,13 +191,23 @@ export class DoctorListComponent {
   }
 
   private remove(row: Doctor): void {
-    this.service.delete(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.doctor'),
-      detail: this.translate.instant('app.label.doctor.deleted'),
-    });
+    this.service
+      .delete(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.title.doctor'),
+          detail: this.translate.instant('app.label.doctor.deleted'),
+        });
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.title.doctor'),
+          detail: apiError(err),
+        }),
+      );
   }
 
   handleAction(event: { action: string; row: Doctor }): void {

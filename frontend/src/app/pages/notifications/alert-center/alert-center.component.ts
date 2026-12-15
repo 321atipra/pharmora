@@ -25,6 +25,7 @@ import { FilterField } from '@/core/interface/common-filter-config';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { NotificationService } from '@/core/service/notification.service';
+import { apiError } from '@/core/service/api.service';
 import { AppNotification } from '@/core/interface/notification.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import {
@@ -247,9 +248,9 @@ export class AlertCenterComponent {
 
   handleAction(event: { action: string; row: AlertRow }): void {
     if (event.action === ALERT_ACTION.MARK_READ) {
-      this.markRead(event.row);
+      void this.markRead(event.row);
     } else if (event.action === ALERT_ACTION.ACKNOWLEDGE) {
-      this.acknowledge(event.row);
+      void this.acknowledge(event.row);
     }
   }
 
@@ -337,8 +338,13 @@ export class AlertCenterComponent {
   ]);
 
   // ── Actions ────────────────────────────────────────────
-  markRead(row: AppNotification): void {
-    this.service.markRead(row.id);
+  async markRead(row: AppNotification): Promise<void> {
+    try {
+      await this.service.markRead(row.id);
+    } catch (err) {
+      this.showError(err);
+      return;
+    }
     this.refresh();
     this.messageService.add({
       severity: 'success',
@@ -347,8 +353,13 @@ export class AlertCenterComponent {
     });
   }
 
-  acknowledge(row: AppNotification): void {
-    this.service.acknowledge(row.id);
+  async acknowledge(row: AppNotification): Promise<void> {
+    try {
+      await this.service.acknowledge(row.id);
+    } catch (err) {
+      this.showError(err);
+      return;
+    }
     this.refresh();
     this.messageService.add({
       severity: 'success',
@@ -372,12 +383,17 @@ export class AlertCenterComponent {
           cancelIcon: 'fa-solid fa-times',
         },
       },
-      () => this.markAllRead(),
+      () => void this.markAllRead(),
     );
   }
 
-  private markAllRead(): void {
-    this.service.markAllRead();
+  private async markAllRead(): Promise<void> {
+    try {
+      await this.service.markAllRead();
+    } catch (err) {
+      this.showError(err);
+      return;
+    }
     this.refresh();
     this.messageService.add({
       severity: 'success',
@@ -386,9 +402,18 @@ export class AlertCenterComponent {
     });
   }
 
+  private showError(err: unknown): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: this.translate.instant('app.title.alert.center'),
+      detail: apiError(err),
+    });
+  }
+
   onExport(action: string): void {
     if (action === ExportAction.MARK_ALL_READ) {
-      this.confirmMarkAllRead();
+      this.confirmMarkAllRead();
+
     }
   }
 

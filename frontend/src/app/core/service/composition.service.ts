@@ -1,64 +1,65 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Composition,
   SaveCompositionRequest,
 } from '../interface/composition.interface';
+import { ApiService } from './api.service';
+import type { Loadable } from './data-sync.service';
 
-/** Generic name / composition master — prototype, in-memory (ARCH-05). */
+/** Generic name as GET /api/compositions returns it. */
+interface CompositionDto {
+  id: number;
+  name: string;
+  usedFor: string | null;
+  status: 'Active' | 'Inactive';
+  medicineCount: number;
+}
+
+const toComposition = (c: CompositionDto): Composition => ({
+  id: c.id,
+  name: c.name,
+  usedFor: c.usedFor ?? undefined,
+  status: c.status,
+  medicineCount: c.medicineCount,
+});
+
+/** Exactly the fields the API accepts (an empty usedFor is dropped and clears it). */
+const toBody = (p: SaveCompositionRequest): SaveCompositionRequest => ({
+  name: p.name,
+  usedFor: p.usedFor,
+  status: p.status,
+});
+
+/**
+ * Generic name / composition master from the API, cached in a signal so
+ * screens can read it synchronously. Changes go to the server first; the
+ * cache is updated only when the server accepts them.
+ */
 @Injectable({ providedIn: 'root' })
-export class CompositionService {
-  private readonly _items = signal<Composition[]>([
-    { id: 1, name: 'Aceclofenac', status: 'Active' },
-    { id: 2, name: 'Albendazole', status: 'Active' },
-    { id: 3, name: 'Alprazolam', status: 'Active' },
-    { id: 4, name: 'Ambroxol', status: 'Active' },
-    { id: 5, name: 'Amlodipine', usedFor: 'High blood pressure', status: 'Active' },
-    { id: 6, name: 'Amoxicillin', usedFor: 'Bacterial infections', status: 'Active' },
-    { id: 7, name: 'Atorvastatin', usedFor: 'High cholesterol', status: 'Active' },
-    { id: 8, name: 'Azithromycin', usedFor: 'Bacterial infections', status: 'Active' },
-    { id: 9, name: 'Caffeine', status: 'Active' },
-    { id: 10, name: 'Calcium Carbonate', status: 'Active' },
-    { id: 11, name: 'Cefixime', status: 'Active' },
-    { id: 12, name: 'Cetirizine', usedFor: 'Allergy', status: 'Active' },
-    { id: 13, name: 'Chlorpheniramine', status: 'Active' },
-    { id: 14, name: 'Cholecalciferol (Vitamin D3)', status: 'Active' },
-    { id: 15, name: 'Ciprofloxacin', status: 'Active' },
-    { id: 16, name: 'Clavulanic Acid', status: 'Active' },
-    { id: 17, name: 'Clopidogrel', status: 'Active' },
-    { id: 18, name: 'Dextromethorphan', status: 'Active' },
-    { id: 19, name: 'Diclofenac', status: 'Active' },
-    { id: 20, name: 'Domperidone', status: 'Active' },
-    { id: 21, name: 'Doxycycline', status: 'Active' },
-    { id: 22, name: 'Folic Acid', status: 'Active' },
-    { id: 23, name: 'Glimepiride', status: 'Active' },
-    { id: 24, name: 'Guaifenesin', status: 'Active' },
-    { id: 25, name: 'Ibuprofen', usedFor: 'Pain, inflammation', status: 'Active' },
-    { id: 26, name: 'Insulin Glargine', status: 'Active' },
-    { id: 27, name: 'Levocetirizine', status: 'Active' },
-    { id: 28, name: 'Losartan', status: 'Active' },
-    { id: 29, name: 'Metformin', usedFor: 'Type 2 diabetes', status: 'Active' },
-    { id: 30, name: 'Metronidazole', status: 'Active' },
-    { id: 31, name: 'Montelukast', status: 'Active' },
-    { id: 32, name: 'Multivitamin', status: 'Active' },
-    { id: 33, name: 'Omeprazole', status: 'Active' },
-    { id: 34, name: 'Ondansetron', status: 'Active' },
-    { id: 35, name: 'Oral Rehydration Salts', status: 'Active' },
-    { id: 36, name: 'Pantoprazole', usedFor: 'Acidity, ulcers', status: 'Active' },
-    { id: 37, name: 'Paracetamol', usedFor: 'Fever, pain', status: 'Active' },
-    { id: 38, name: 'Phenylephrine', status: 'Active' },
-    { id: 39, name: 'Ranitidine', status: 'Active' },
-    { id: 40, name: 'Rosuvastatin', status: 'Active' },
-    { id: 41, name: 'Salbutamol', usedFor: 'Asthma', status: 'Active' },
-    { id: 42, name: 'Telmisartan', status: 'Active' },
-    { id: 43, name: 'Zinc', status: 'Active' },
-  ]);
-  private nextId = 44;
+export class CompositionService implements Loadable {
+  private readonly api = inject(ApiService);
+  private readonly _items = signal<Composition[]>([]);
 
   /** Read-only signal for lists. */
   readonly items = this._items.asReadonly();
 
+  async load(): Promise<void> {
+    const rows = await this.api.get<CompositionDto[]>('compositions');
+    this._items.set(rows.map(toComposition));
+  }
+
   getAll(): Composition[] {
     return this._items();
+  }
+
+  getById(id: number): Composition | undefined {
+    return this._items().find((c) => c.id === id);
+  }
+
+  /** Generic name by its name (case-insensitive). */
+  findByName(name: string): Composition | undefined {
+    const key = name.trim().toLowerCase();
+    return this._items().find((c) => c.name.trim().toLowerCase() === key);
   }
 
   /** Names offered in the medicine Composition picker. */
@@ -68,7 +69,7 @@ export class CompositionService {
       .map((c) => c.name);
   }
 
-  /** Same name (case-insensitive) already exists, excluding one id. */
+  /** Same name (case-insensitive) already exists, excluding one id. Quick check; the server enforces it too. */
   isNameTaken(name: string, excludeId?: number): boolean {
     const key = name.trim().toLowerCase();
     return this._items().some(
@@ -76,19 +77,24 @@ export class CompositionService {
     );
   }
 
-  create(payload: SaveCompositionRequest): Composition {
-    const created: Composition = { ...payload, id: this.nextId++ };
-    this._items.update((items) => [...items, created]);
-    return created;
-  }
-
-  update(id: number, payload: SaveCompositionRequest): void {
-    this._items.update((items) =>
-      items.map((c) => (c.id === id ? { ...c, ...payload } : c)),
+  async create(payload: SaveCompositionRequest): Promise<Composition> {
+    const saved = toComposition(
+      await this.api.post<CompositionDto>('compositions', toBody(payload)),
     );
+    this._items.update((items) => [...items, saved]);
+    return saved;
   }
 
-  delete(id: number): void {
+  async update(id: number, payload: SaveCompositionRequest): Promise<Composition> {
+    const saved = toComposition(
+      await this.api.put<CompositionDto>(`compositions/${id}`, toBody(payload)),
+    );
+    this._items.update((items) => items.map((c) => (c.id === id ? saved : c)));
+    return saved;
+  }
+
+  async delete(id: number): Promise<void> {
+    await this.api.delete(`compositions/${id}`);
     this._items.update((items) => items.filter((c) => c.id !== id));
   }
 }

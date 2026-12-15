@@ -18,7 +18,9 @@ import {
 import { DialogService } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { Observable, from } from 'rxjs';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
+import { authInterceptor } from './core/service/auth.interceptor';
 
 function deepMerge(
   target: TranslationObject,
@@ -119,6 +121,7 @@ export const appConfig: ApplicationConfig = {
       withEnabledBlockingInitialNavigation(),
     ),
     provideAnimations(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     providePrimeNG({
       theme: {
         preset: MedicoPreset,

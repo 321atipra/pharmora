@@ -1,272 +1,125 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   CreatePurchaseOrderRequest,
   GRN,
+  GRNItem,
   MatchRow,
-  POItem,
-  PurchaseInvoice,
+  POStatus,
   PurchaseOrder,
 } from '../interface/purchase.interface';
+import { StockIn } from '../interface/stock-in.interface';
+import { ApiService, str } from './api.service';
+import type { Loadable } from './data-sync.service';
+import { StockInService } from './stock-in.service';
 
 /** ASSM-PUR-01 — Purchase Officer auto-approve limit in INR. */
 export const PO_AUTO_APPROVE_LIMIT = 25000;
 /** ASSM-PUR-01 — Store Manager upper limit in INR (Owner above this). */
 export const PO_STORE_MANAGER_LIMIT = 200000;
 
-function lineTotalOf(item: {
-  qty: number;
-  rate: number;
-  gstSlab: number;
-}): number {
-  return Math.round(item.qty * item.rate * (1 + item.gstSlab / 100) * 100) / 100;
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** Purchase order as GET /api/purchase-orders returns it. */
+interface PurchaseOrderDto {
+  id: number;
+  poNumber: string;
+  supplierId: number;
+  supplierName: string;
+  orderDate: string;
+  expectedDate: string | null;
+  status: string;
+  remarks: string | null;
+  subTotal: number;
+  gstTotal: number;
+  grandTotal: number;
+  items: {
+    id: number;
+    medicineId: number;
+    medicineName: string;
+    packUnitId: number;
+    packLabel: string;
+    qty: number;
+    receivedQty: number;
+    rate: number;
+    gstRate: number;
+    lineTotal: number;
+  }[];
 }
 
-function withComputed(
-  po: Omit<PurchaseOrder, 'subTotal' | 'gstTotal' | 'grandTotal' | 'items'> & {
-    items: Omit<POItem, 'lineTotal'>[];
-  },
-): PurchaseOrder {
-  const items: POItem[] = po.items.map((i) => ({
-    ...i,
-    lineTotal: lineTotalOf(i),
-  }));
-  const subTotal = items.reduce((s, i) => s + i.qty * i.rate, 0);
-  const gstTotal = items.reduce(
-    (s, i) => s + (i.qty * i.rate * i.gstSlab) / 100,
-    0,
-  );
-  return { ...po, items, subTotal, gstTotal, grandTotal: subTotal + gstTotal };
+const toOrder = (d: PurchaseOrderDto): PurchaseOrder => ({
+  id: d.id,
+  poNumber: d.poNumber,
+  supplierId: d.supplierId,
+  supplierName: d.supplierName,
+  orderDate: d.orderDate,
+  expectedDate: str(d.expectedDate),
+  status: d.status as POStatus,
+  items: d.items.map((i) => ({
+    medicineId: i.medicineId,
+    medicineName: i.medicineName,
+    qty: i.qty,
+    receivedQty: i.receivedQty,
+    packType: i.packLabel.split(' ')[0] ?? '',
+    packUnitId: i.packUnitId,
+    packLabel: i.packLabel,
+    rate: i.rate,
+    gstSlab: i.gstRate,
+    lineTotal: i.lineTotal,
+  })),
+  subTotal: d.subTotal,
+  gstTotal: d.gstTotal,
+  grandTotal: d.grandTotal,
+  remarks: str(d.remarks),
+  approvedBy: '',
+});
+
+/**
+ * Body for POST / PUT /api/purchase-orders. The API takes one line per
+ * medicine + pack, so lines for the same pack (e.g. two batches) are merged:
+ * packs are added up and the rate is the packs-weighted average.
+ */
+function toBody(p: CreatePurchaseOrderRequest) {
+  const lines = new Map<string, { medicineId: number; packUnitId: number; qty: number; value: number }>();
+  for (const it of p.items) {
+    const packUnitId = it.packUnitId as number;
+    const key = `${it.medicineId}:${packUnitId}`;
+    const line = lines.get(key) ?? { medicineId: it.medicineId, packUnitId, qty: 0, value: 0 };
+    line.qty += Number(it.qty) || 0;
+    line.value += (Number(it.qty) || 0) * (Number(it.rate) || 0);
+    lines.set(key, line);
+  }
+  return {
+    supplierId: p.supplierId,
+    orderDate: p.orderDate,
+    expectedDate: p.expectedDate,
+    remarks: p.remarks,
+    items: [...lines.values()].map((l) => ({
+      medicineId: l.medicineId,
+      packUnitId: l.packUnitId,
+      qty: l.qty,
+      rate: l.qty > 0 ? round2(l.value / l.qty) : 0,
+    })),
+  };
 }
 
+/**
+ * Purchase orders from the API. The server gives PO numbers, works out
+ * totals and GST, and moves an order to (Partially) Received when stock-ins
+ * against it are posted. Goods are received through Stock-In with the
+ * order's id — there is no separate GRN or supplier-invoice store; the GRN
+ * and 3-way-match views are derived from the stock-ins linked to an order.
+ */
 @Injectable({ providedIn: 'root' })
-export class PurchaseService {
-  private readonly _orders = signal<PurchaseOrder[]>([
-    withComputed({
-      id: 1,
-      poNumber: 'PO-2026-0001',
-      supplierId: 1,
-      supplierName: 'MedPlus Distributors',
-      orderDate: '2026-06-18',
-      expectedDate: '2026-06-24',
-      status: 'Approved',
-      remarks: 'Monthly analgesic and antibiotic replenishment.',
-      approvedBy: 'Store Manager',
-      items: [
-        {
-          medicineId: 1,
-          medicineName: 'Dolo 650',
-          qty: 200,
-          packType: 'Strip',
-          rate: 22,
-          gstSlab: 12,
-        },
-        {
-          medicineId: 2,
-          medicineName: 'Mox 500',
-          qty: 150,
-          packType: 'Strip',
-          rate: 48,
-          gstSlab: 12,
-        },
-      ],
-    }),
-    withComputed({
-      id: 2,
-      poNumber: 'PO-2026-0002',
-      supplierId: 2,
-      supplierName: 'Apollo Pharmacy Supply',
-      orderDate: '2026-06-28',
-      expectedDate: '2026-07-05',
-      status: 'Pending Approval',
-      remarks: 'High-value insulin order awaiting owner approval.',
-      approvedBy: '',
-      items: [
-        {
-          medicineId: 7,
-          medicineName: 'Lantus',
-          qty: 300,
-          packType: 'Box',
-          rate: 640,
-          gstSlab: 5,
-        },
-        {
-          medicineId: 3,
-          medicineName: 'Azithral 250',
-          qty: 100,
-          packType: 'Strip',
-          rate: 82,
-          gstSlab: 12,
-        },
-      ],
-    }),
-    withComputed({
-      id: 3,
-      poNumber: 'PO-2026-0003',
-      supplierId: 4,
-      supplierName: 'Cipla Wholesale Depot',
-      orderDate: '2026-06-10',
-      expectedDate: '2026-06-15',
-      status: 'Received',
-      remarks: 'Antacid and antidiabetic stock — fully received.',
-      approvedBy: 'Store Manager',
-      items: [
-        {
-          medicineId: 4,
-          medicineName: 'Pan 40',
-          qty: 120,
-          packType: 'Strip',
-          rate: 66,
-          gstSlab: 12,
-        },
-        {
-          medicineId: 6,
-          medicineName: 'Glycomet 500',
-          qty: 180,
-          packType: 'Strip',
-          rate: 16,
-          gstSlab: 5,
-        },
-      ],
-    }),
-    withComputed({
-      id: 4,
-      poNumber: 'PO-2026-0004',
-      supplierId: 3,
-      supplierName: 'Sun Distributors',
-      orderDate: '2026-07-02',
-      expectedDate: '2026-07-09',
-      status: 'Draft',
-      remarks: 'Draft OTC order pending review.',
-      approvedBy: '',
-      items: [
-        {
-          medicineId: 5,
-          medicineName: 'Cetzine',
-          qty: 200,
-          packType: 'Strip',
-          rate: 18,
-          gstSlab: 5,
-        },
-      ],
-    }),
-    withComputed({
-      id: 5,
-      poNumber: 'PO-2026-0005',
-      supplierId: 1,
-      supplierName: 'MedPlus Distributors',
-      orderDate: '2026-06-20',
-      expectedDate: '2026-06-27',
-      status: 'Partially Received',
-      remarks: 'First delivery received; balance pending.',
-      approvedBy: 'Store Manager',
-      items: [
-        {
-          medicineId: 8,
-          medicineName: 'Uprise D3',
-          qty: 100,
-          packType: 'Box',
-          rate: 92,
-          gstSlab: 18,
-        },
-        {
-          medicineId: 9,
-          medicineName: 'Alprax 0.5',
-          qty: 60,
-          packType: 'Strip',
-          rate: 38,
-          gstSlab: 12,
-        },
-      ],
-    }),
-    withComputed({
-      id: 6,
-      poNumber: 'PO-2026-0006',
-      supplierId: 2,
-      supplierName: 'Apollo Pharmacy Supply',
-      orderDate: '2026-06-05',
-      expectedDate: '2026-06-11',
-      status: 'Cancelled',
-      remarks: 'Cancelled — duplicate of PO-2026-0001.',
-      approvedBy: '',
-      items: [
-        {
-          medicineId: 1,
-          medicineName: 'Dolo 650',
-          qty: 50,
-          packType: 'Strip',
-          rate: 22,
-          gstSlab: 12,
-        },
-      ],
-    }),
-  ]);
-  private nextId = 7;
-  private nextPoSeq = 7;
+export class PurchaseService implements Loadable {
+  private readonly api = inject(ApiService);
+  private readonly stockInService = inject(StockInService);
+  private readonly _orders = signal<PurchaseOrder[]>([]);
+  readonly items = this._orders.asReadonly();
 
-  private readonly _grns = signal<GRN[]>([
-    {
-      id: 1,
-      grnNumber: 'GRN-2026-0501',
-      poId: 3,
-      poNumber: 'PO-2026-0003',
-      supplierName: 'Cipla Wholesale Depot',
-      receiptDate: '2026-06-14',
-      items: [
-        {
-          medicineId: 4,
-          medicineName: 'Pan 40',
-          orderedQty: 120,
-          batchNo: 'PAN40-A21',
-          expiryDate: '2027-08-31',
-          mrp: 96,
-          receivedQty: 120,
-          freeQty: 10,
-          gstSlab: 12,
-        },
-        {
-          medicineId: 6,
-          medicineName: 'Glycomet 500',
-          orderedQty: 180,
-          batchNo: 'GLY500-B14',
-          expiryDate: '2027-11-30',
-          mrp: 24.5,
-          receivedQty: 180,
-          freeQty: 12,
-          gstSlab: 5,
-        },
-      ],
-    },
-  ]);
-  private nextGrnId = 2;
-  private nextGrnSeq = 502;
-
-  /** Mock supplier invoices for the 3-way match screen. */
-  private readonly _invoices = signal<PurchaseInvoice[]>([
-    {
-      id: 1,
-      invoiceNumber: 'PINV-2026-0301',
-      supplierInvoiceNo: 'CIPLA/26-27/1188',
-      poId: 3,
-      invoiceDate: '2026-06-15',
-      items: [
-        // Pan 40 rate billed higher than PO — deliberate mismatch.
-        {
-          medicineId: 4,
-          medicineName: 'Pan 40',
-          qty: 120,
-          rate: 70,
-          gstSlab: 12,
-        },
-        {
-          medicineId: 6,
-          medicineName: 'Glycomet 500',
-          qty: 180,
-          rate: 16,
-          gstSlab: 5,
-        },
-      ],
-    },
-  ]);
+  async load(): Promise<void> {
+    const rows = await this.api.get<PurchaseOrderDto[]>('purchase-orders');
+    this._orders.set(rows.map(toOrder));
+  }
 
   getAll(): PurchaseOrder[] {
     return this._orders();
@@ -283,99 +136,183 @@ export class PurchaseService {
     );
   }
 
-  /** POs that have a recorded GRN + supplier invoice (for 3-way match). */
+  /** POs with at least one posted stock-in (the supplier invoice) — for 3-way match. */
   getMatchablePOs(): PurchaseOrder[] {
-    const invoicedPoIds = new Set(this._invoices().map((i) => i.poId));
-    return this._orders().filter((o) => invoicedPoIds.has(o.id));
+    const ids = new Set(
+      this.postedReceipts().map((s) => s.purchaseOrderId),
+    );
+    return this._orders().filter((o) => ids.has(o.id));
   }
 
+  /** Goods received against a PO, merged from its posted stock-ins. */
   getGrnByPo(poId: number): GRN | undefined {
-    return this._grns().find((g) => g.poId === poId);
-  }
-
-  /** Next auto-generated PO number (REQ-PUR-11). */
-  peekPoNumber(): string {
-    return `PO-2026-${String(this.nextPoSeq).padStart(4, '0')}`;
-  }
-
-  create(payload: CreatePurchaseOrderRequest): PurchaseOrder {
-    const order = withComputed({
-      ...payload,
-      id: this.nextId++,
-      poNumber: this.peekPoNumber(),
-      items: payload.items,
-    });
-    this.nextPoSeq++;
-    this._orders.update((orders) => [...orders, order]);
-    return order;
-  }
-
-  update(id: number, payload: Partial<CreatePurchaseOrderRequest>): void {
-    this._orders.update((orders) =>
-      orders.map((o) => {
-        if (o.id !== id) return o;
-        const merged = { ...o, ...payload };
-        return withComputed({ ...merged, items: merged.items });
-      }),
-    );
-  }
-
-  /** REQ-PUR-01 — value-band approval; sets status Approved + approver. */
-  approve(id: number, approvedBy: string): void {
-    this._orders.update((orders) =>
-      orders.map((o) =>
-        o.id === id ? { ...o, status: 'Approved', approvedBy } : o,
-      ),
-    );
-  }
-
-  cancel(id: number): void {
-    this._orders.update((orders) =>
-      orders.map((o) => (o.id === id ? { ...o, status: 'Cancelled' } : o)),
-    );
-  }
-
-  /** REQ-PUR-07/09 — post a GRN, auto stock-in, update PO status. */
-  receive(grn: Omit<GRN, 'id' | 'grnNumber'>): GRN {
-    const posted: GRN = {
-      ...grn,
-      id: this.nextGrnId++,
-      grnNumber: `GRN-2026-${this.nextGrnSeq++}`,
+    const po = this.getById(poId);
+    const receipts = this.postedReceipts(poId);
+    if (!po || !receipts.length) return undefined;
+    const items: GRNItem[] = [];
+    for (const r of receipts) {
+      for (const l of r.lines) {
+        const ordered = po.items.find(
+          (i) => i.medicineId === l.medicineId && i.packUnitId === l.packUnitId,
+        );
+        for (const b of l.batches) {
+          items.push({
+            medicineId: l.medicineId,
+            medicineName: l.medicineName,
+            packUnitId: l.packUnitId,
+            rate: l.purchaseRate,
+            orderedQty: ordered?.qty ?? 0,
+            batchNo: b.batchNo,
+            expiryDate: b.expiryDate,
+            mrp: b.mrp,
+            receivedQty: b.receivedQty,
+            freeQty: b.freeQty,
+            gstSlab: l.gstSlab,
+          });
+        }
+      }
+    }
+    const last = receipts[receipts.length - 1];
+    return {
+      id: last.id,
+      grnNumber: receipts.map((r) => r.grnNumber).join(', '),
+      poId,
+      poNumber: po.poNumber,
+      supplierName: po.supplierName,
+      receiptDate: last.receivedDate,
+      items,
     };
-    this._grns.update((list) => [...list, posted]);
-
-    const fullyReceived = grn.items.every((i) => i.receivedQty >= i.orderedQty);
-    this._orders.update((orders) =>
-      orders.map((o) =>
-        o.id === grn.poId
-          ? { ...o, status: fullyReceived ? 'Received' : 'Partially Received' }
-          : o,
-      ),
-    );
-    return posted;
   }
 
-  /** REQ-PUR-08 — build 3-way match rows for a PO. */
+  /** The PO number is given by the server when the order is first saved. */
+  peekPoNumber(): string {
+    return 'Assigned on save';
+  }
+
+  /** Saves a new draft order. */
+  async create(payload: CreatePurchaseOrderRequest): Promise<PurchaseOrder> {
+    const saved = toOrder(await this.api.post<PurchaseOrderDto>('purchase-orders', toBody(payload)));
+    this.upsertCache(saved);
+    return saved;
+  }
+
+  /** Only a draft order can be changed. */
+  async update(id: number, payload: CreatePurchaseOrderRequest): Promise<PurchaseOrder> {
+    const saved = toOrder(await this.api.put<PurchaseOrderDto>(`purchase-orders/${id}`, toBody(payload)));
+    this.upsertCache(saved);
+    return saved;
+  }
+
+  /** REQ-PUR-01 — approves a draft order (the approver name is not stored by the API). */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async approve(id: number, _approvedBy?: string): Promise<PurchaseOrder> {
+    const saved = toOrder(await this.api.post<PurchaseOrderDto>(`purchase-orders/${id}/approve`));
+    this.upsertCache(saved);
+    return saved;
+  }
+
+  async cancel(id: number): Promise<PurchaseOrder> {
+    const saved = toOrder(await this.api.post<PurchaseOrderDto>(`purchase-orders/${id}/cancel`));
+    this.upsertCache(saved);
+    return saved;
+  }
+
+  /** Only a draft order with no stock-in can be deleted. */
+  async delete(id: number): Promise<void> {
+    await this.api.delete(`purchase-orders/${id}`);
+    this._orders.update((orders) => orders.filter((o) => o.id !== id));
+  }
+
+  /**
+   * REQ-PUR-07/09 — receive goods against a PO: saves and posts a stock-in
+   * linked to the order (stock, ledgers and the PO status change on the
+   * server). The GRN screen has no supplier invoice number, so the receipt
+   * is filed as "<PO number>-R<n>".
+   */
+  async receive(grn: Omit<GRN, 'id' | 'grnNumber'>): Promise<GRN> {
+    const po = this.getById(grn.poId);
+    if (!po) throw new Error('Purchase order not found.');
+    const seq = this.stockInService.getByPurchaseOrder(po.id).length + 1;
+    const items = grn.items.filter((i) => (Number(i.receivedQty) || 0) + (Number(i.freeQty) || 0) > 0);
+    const posted = await this.stockInService.post({
+      supplierId: po.supplierId,
+      supplierName: po.supplierName,
+      purchaseOrderId: po.id,
+      invoiceNo: `${po.poNumber}-R${seq}`,
+      invoiceDate: grn.receiptDate,
+      receivedDate: grn.receiptDate,
+      store: 'Main Store',
+      remarks: '',
+      lines: items.map((i) => {
+        const ordered = po.items.find(
+          (p) => p.medicineId === i.medicineId && (i.packUnitId === undefined || p.packUnitId === i.packUnitId),
+        );
+        return {
+          medicineId: i.medicineId,
+          medicineName: i.medicineName,
+          medicineCode: '',
+          packUnitId: (i.packUnitId ?? ordered?.packUnitId) as number,
+          packLabel: ordered?.packLabel ?? '',
+          purchaseRate: i.rate ?? ordered?.rate ?? 0,
+          discountType: 'Percent',
+          discountValue: 0,
+          gstSlab: i.gstSlab as StockIn['lines'][number]['gstSlab'],
+          hsnCode: '',
+          batches: [
+            {
+              batchNo: i.batchNo,
+              mfgDate: '',
+              expiryDate: i.expiryDate,
+              mrp: i.mrp,
+              sellingPrice: i.mrp,
+              barcode: '',
+              rack: '',
+              receivedQty: Number(i.receivedQty) || 0,
+              freeQty: Number(i.freeQty) || 0,
+              rejectedQty: 0,
+            },
+          ],
+        };
+      }),
+      invoiceDiscount: 0,
+      additionalCharges: 0,
+      paymentMode: null,
+      amountPaid: 0,
+      paymentDate: '',
+      paymentRef: '',
+      dueDate: '',
+    });
+    // posting already reloads purchase / batch / ledger caches
+    return { ...grn, id: posted.id, grnNumber: posted.grnNumber };
+  }
+
+  /**
+   * REQ-PUR-08 — 3-way match rows for a PO: ordered (PO), received into
+   * stock (accepted packs) and billed (packs + rate + GST on the supplier
+   * invoice entered with the stock-in).
+   */
   getMatchRows(poId: number): MatchRow[] {
     const po = this.getById(poId);
-    const grn = this.getGrnByPo(poId);
-    const invoice = this._invoices().find((i) => i.poId === poId);
     if (!po) return [];
-
+    const receipts = this.postedReceipts(poId);
     return po.items.map((poItem) => {
-      const grnItem = grn?.items.find(
-        (g) => g.medicineId === poItem.medicineId,
+      const lines = receipts.flatMap((r) =>
+        r.lines.filter(
+          (l) => l.medicineId === poItem.medicineId && l.packUnitId === poItem.packUnitId,
+        ),
       );
-      const invItem = invoice?.items.find(
-        (i) => i.medicineId === poItem.medicineId,
+      const batches = lines.flatMap((l) => l.batches);
+      const grnQty = batches.reduce(
+        (s, b) => s + b.receivedQty + b.freeQty - b.rejectedQty,
+        0,
       );
-      const grnQty = grnItem?.receivedQty ?? 0;
-      const invoiceQty = invItem?.qty ?? 0;
-      const invoiceRate = invItem?.rate ?? 0;
-      const invoiceGst = invItem?.gstSlab ?? 0;
+      const invoiceQty = batches.reduce((s, b) => s + b.receivedQty, 0);
+      const last = lines[lines.length - 1];
+      const invoiceRate = last?.purchaseRate ?? 0;
+      const invoiceGst = last?.gstSlab ?? 0;
       const matched =
-        poItem.qty === grnQty &&
-        grnQty === invoiceQty &&
+        poItem.qty === invoiceQty &&
+        grnQty >= invoiceQty &&
         poItem.rate === invoiceRate &&
         poItem.gstSlab === invoiceGst;
       return {
@@ -390,5 +327,24 @@ export class PurchaseService {
         matched,
       };
     });
+  }
+
+  private postedReceipts(poId?: number): StockIn[] {
+    return this.stockInService
+      .getAll()
+      .filter(
+        (s) =>
+          s.status === 'Posted' &&
+          s.purchaseOrderId !== undefined &&
+          (poId === undefined || s.purchaseOrderId === poId),
+      );
+  }
+
+  private upsertCache(saved: PurchaseOrder): void {
+    this._orders.update((orders) =>
+      orders.some((o) => o.id === saved.id)
+        ? orders.map((o) => (o.id === saved.id ? saved : o))
+        : [saved, ...orders],
+    );
   }
 }

@@ -1,91 +1,107 @@
-import { Injectable, signal } from '@angular/core';
-import { CreateStaffRequest, Staff } from '../interface/staff.interface';
+import { Injectable, inject, signal } from '@angular/core';
+import {
+  CreateStaffRequest,
+  Staff,
+  StaffAddress,
+  StaffGender,
+} from '../interface/staff.interface';
+import { ApiService } from './api.service';
+import type { Loadable } from './data-sync.service';
 
+/** Staff member as the API returns it. */
+interface StaffDto {
+  id: number;
+  name: string;
+  employeeId: string;
+  phone: string;
+  email: string | null;
+  joiningDate: string;
+  gender: string | null;
+  dateOfBirth: string | null;
+  permanentAddress: StaffAddress | null;
+  communicationAddress: StaffAddress | null;
+  sameAsPermanent: boolean;
+  pan: string | null;
+  /** Masked in GET /api/staff; full in GET /api/staff/:id and save responses. */
+  aadhaar: string | null;
+  status: 'Active' | 'Inactive';
+}
+
+const toStaff = (d: StaffDto): Staff => ({
+  id: d.id,
+  name: d.name,
+  employeeId: d.employeeId,
+  phone: d.phone,
+  email: d.email ?? '',
+  joiningDate: d.joiningDate,
+  gender: (d.gender as StaffGender | null) ?? undefined,
+  dateOfBirth: d.dateOfBirth ?? undefined,
+  permanentAddress: d.permanentAddress ?? undefined,
+  communicationAddress: d.communicationAddress ?? undefined,
+  sameAsPermanent: d.sameAsPermanent,
+  pan: d.pan ?? undefined,
+  aadhaar: d.aadhaar ?? undefined,
+  status: d.status,
+});
+
+/** The list cache only ever holds masked Aadhaar numbers, like GET /api/staff. */
+const masked = (s: Staff): Staff => ({
+  ...s,
+  aadhaar:
+    s.aadhaar && /^\d{12}$/.test(s.aadhaar)
+      ? `XXXX XXXX ${s.aadhaar.slice(-4)}`
+      : s.aadhaar,
+});
+
+/** Exactly the fields AddressDto accepts. */
+const toAddress = (a: StaffAddress | undefined) =>
+  a
+    ? {
+        houseStreet: a.houseStreet,
+        areaLocality: a.areaLocality,
+        landmark: a.landmark,
+        city: a.city,
+        district: a.district,
+        state: a.state,
+        pincode: a.pincode,
+      }
+    : undefined;
+
+/** Exactly the fields SaveStaffDto accepts. */
+const toBody = (p: CreateStaffRequest) => ({
+  name: p.name,
+  employeeId: p.employeeId,
+  phone: p.phone,
+  email: p.email,
+  joiningDate: p.joiningDate,
+  gender: p.gender,
+  dateOfBirth: p.dateOfBirth,
+  permanentAddress: toAddress(p.permanentAddress),
+  communicationAddress: p.sameAsPermanent
+    ? undefined
+    : toAddress(p.communicationAddress),
+  sameAsPermanent: p.sameAsPermanent,
+  pan: p.pan,
+  aadhaar: p.aadhaar,
+  status: p.status,
+});
+
+/**
+ * Staff from the API, cached in a signal so screens can read them
+ * synchronously (Aadhaar masked). The edit form loads the full record with
+ * `fetch`. Changes go to the server first; the cache is updated only when
+ * the server accepts them (errors are thrown to the caller).
+ */
 @Injectable({ providedIn: 'root' })
-export class StaffService {
-  private readonly _items = signal<Staff[]>([
-    {
-      id: 1,
-      name: 'Rajesh Menon',
-      employeeId: 'EMP-001',
-      phone: '9845011223',
-      email: 'rajesh.menon@pharmora.in',
-      joiningDate: '2019-04-15',
-      status: 'Active',
-      inUse: true,
-    },
-    {
-      id: 2,
-      name: 'Kavya Nair',
-      employeeId: 'EMP-002',
-      phone: '9812234455',
-      email: 'kavya.nair@pharmora.in',
-      joiningDate: '2020-07-01',
-      status: 'Active',
-      inUse: true,
-    },
-    {
-      id: 3,
-      name: 'Suresh Iyer',
-      employeeId: 'EMP-003',
-      phone: '9823345566',
-      email: 'suresh.iyer@pharmora.in',
-      joiningDate: '2021-01-20',
-      status: 'Active',
-      inUse: true,
-    },
-    {
-      id: 4,
-      name: 'Anjali Deshpande',
-      employeeId: 'EMP-004',
-      phone: '9890456677',
-      email: 'anjali.deshpande@pharmora.in',
-      joiningDate: '2022-03-10',
-      status: 'Active',
-      inUse: false,
-    },
-    {
-      id: 5,
-      name: 'Vikram Singh',
-      employeeId: 'EMP-005',
-      phone: '9840567788',
-      email: 'vikram.singh@pharmora.in',
-      joiningDate: '2022-09-05',
-      status: 'Active',
-      inUse: true,
-    },
-    {
-      id: 6,
-      name: 'Pooja Reddy',
-      employeeId: 'EMP-006',
-      phone: '9847678899',
-      email: 'pooja.reddy@pharmora.in',
-      joiningDate: '2023-02-18',
-      status: 'Inactive',
-      inUse: false,
-    },
-    {
-      id: 7,
-      name: 'Mohammed Faiz',
-      employeeId: 'EMP-007',
-      phone: '9822789900',
-      email: 'mohammed.faiz@pharmora.in',
-      joiningDate: '2021-11-12',
-      status: 'Active',
-      inUse: true,
-    },
-    {
-      id: 8,
-      name: 'Neha Kulkarni',
-      employeeId: 'EMP-008',
-      phone: '9811890011',
-      email: 'neha.kulkarni@pharmora.in',
-      joiningDate: '2023-06-25',
-      status: 'Active',
-      inUse: false,
-    },
-  ]);
-  private nextId = 9;
+export class StaffService implements Loadable {
+  private readonly api = inject(ApiService);
+  private readonly _items = signal<Staff[]>([]);
+  readonly items = this._items.asReadonly();
+
+  async load(): Promise<void> {
+    const rows = await this.api.get<StaffDto[]>('staff');
+    this._items.set(rows.map(toStaff));
+  }
 
   getAll(): Staff[] {
     return this._items();
@@ -95,20 +111,29 @@ export class StaffService {
     return this._items().find((i) => i.id === id);
   }
 
-  create(payload: CreateStaffRequest): void {
-    this._items.update((items) => [
-      ...items,
-      { ...payload, id: this.nextId++, inUse: false },
-    ]);
+  /** One staff member with the full Aadhaar number (for the edit form). */
+  async fetch(id: number): Promise<Staff> {
+    return toStaff(await this.api.get<StaffDto>(`staff/${id}`));
   }
 
-  update(id: number, payload: Partial<CreateStaffRequest>): void {
-    this._items.update((items) =>
-      items.map((i) => (i.id === id ? { ...i, ...payload } : i)),
+  async create(payload: CreateStaffRequest): Promise<Staff> {
+    const saved = toStaff(await this.api.post<StaffDto>('staff', toBody(payload)));
+    this._items.update((items) => [...items, masked(saved)]);
+    return saved;
+  }
+
+  async update(id: number, payload: CreateStaffRequest): Promise<Staff> {
+    const saved = toStaff(
+      await this.api.put<StaffDto>(`staff/${id}`, toBody(payload)),
     );
+    this._items.update((items) =>
+      items.map((i) => (i.id === id ? masked(saved) : i)),
+    );
+    return saved;
   }
 
-  delete(id: number): void {
+  async delete(id: number): Promise<void> {
+    await this.api.delete(`staff/${id}`);
     this._items.update((items) => items.filter((i) => i.id !== id));
   }
 }

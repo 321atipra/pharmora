@@ -19,6 +19,7 @@ import { ActionConstant } from '@/core/constrains/action-constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { StaffService } from '@/core/service/staff.service';
+import { apiError } from '@/core/service/api.service';
 import { Staff } from '@/core/interface/staff.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
@@ -213,13 +214,23 @@ export class StaffListComponent {
   }
 
   private remove(row: Staff): void {
-    this.service.delete(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.staff'),
-      detail: this.translate.instant('app.label.staff.deleted'),
-    });
+    this.service
+      .delete(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.title.staff'),
+          detail: this.translate.instant('app.label.staff.deleted'),
+        });
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.title.staff'),
+          detail: apiError(err),
+        }),
+      );
   }
 
   handleAction(event: { action: string; row: Staff }): void {

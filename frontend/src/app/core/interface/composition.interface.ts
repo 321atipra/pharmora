@@ -7,6 +7,8 @@ export interface Composition {
   /** Optional note on what it treats, e.g. "Fever, pain". */
   usedFor?: string;
   status: CompositionStatus;
+  /** Medicines that use this name (from the API; blocks rename / delete when > 0). */
+  medicineCount: number;
 }
 
-export type SaveCompositionRequest = Omit<Composition, 'id'>;
+export type SaveCompositionRequest = Omit<Composition, 'id' | 'medicineCount'>;

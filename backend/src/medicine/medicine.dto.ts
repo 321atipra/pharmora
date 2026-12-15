@@ -63,11 +63,11 @@ export class SaveMedicineDto {
   @MaxLength(50)
   strength?: string;
 
-  @ApiProperty({ example: 'Micro Labs' })
+  @ApiPropertyOptional({ example: 'Micro Labs' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(150)
-  manufacturer!: string;
+  manufacturer?: string;
 
   @ApiProperty({
     example: 101,
@@ -76,16 +76,16 @@ export class SaveMedicineDto {
   @IsInt()
   subCategoryId!: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: [Number],
     example: [1],
-    description: 'Generic name ids, in display order.',
+    description: 'Generic name ids, in display order (optional).',
   })
+  @IsOptional()
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayUnique()
   @IsInt({ each: true })
-  compositionIds!: number[];
+  compositionIds?: number[];
 
   @ApiProperty({ enum: SCHEDULE_TYPES })
   @IsIn(SCHEDULE_TYPES)
@@ -143,6 +143,8 @@ export interface MedicineView {
   rackLocation: string | null;
   mrp: number;
   status: ApiStatus;
+  /** Has stock or transactions, so it cannot be deleted (only deactivated). */
+  inUse: boolean;
   packs: {
     id: number;
     packUnitId: number;

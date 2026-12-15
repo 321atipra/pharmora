@@ -36,13 +36,15 @@ import { ActionConstant } from '@/core/constrains/action-constant';
 import { SalesService } from '@/core/service/sales.service';
 import { MedicineService } from '@/core/service/medicine.service';
 import { CustomerService } from '@/core/service/customer.service';
+import { DoctorService } from '@/core/service/doctor.service';
+import { apiError } from '@/core/service/api.service';
 import {
-  CreateSalesInvoiceRequest,
   PaymentMode,
   SaleBatch,
   SaleItem,
   SalesInvoice,
   SalesInvoiceStatus,
+  SaveSaleRequest,
   ScheduleType,
 } from '@/core/interface/sales.interface';
 import { Customer, CustomerPurchase } from '@/core/interface/customer.interface';
@@ -124,6 +126,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   private readonly service = inject(SalesService);
   private readonly medicineService = inject(MedicineService);
   private readonly customerService = inject(CustomerService);
+  private readonly doctorService = inject(DoctorService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -137,6 +140,10 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   readonly invoiceNumber = signal<string>('');
   readonly scheduled = signal(false);
   readonly showNote = signal(false);
+  /** A save / hold is on its way to the server. */
+  readonly saving = signal(false);
+  /** Held bill recalled into the cart — saving updates it instead of adding a new bill. */
+  private readonly recalledId = signal<number | null>(null);
 
   /** Registered customer resolved via phone lookup — null = walk-in form. */
   readonly customer = signal<Customer | null>(null);
@@ -154,6 +161,12 @@ export class PosBillingComponent implements OnInit, OnDestroy {
         label: `${m.brandName} (${m.genericName})`,
         value: m.id,
       }));
+
+  /** Doctors for the Rx capture (active ones only can be picked on a new bill). */
+  doctorOptions: SelectOption<number>[] = this.doctorService
+    .getAll()
+    .filter((d) => d.status === StatusConstant.ACTIVE)
+    .map((d) => ({ label: d.name, value: d.id }));
 
   /** Quick-add chips — most recently sold medicines, padded with actives. */
   readonly quickPicks: QuickPick[] = this.buildQuickPicks();
@@ -200,7 +213,10 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   heldBills(): SalesInvoice[] {
     return this.service
       .getAll()
-      .filter((i) => i.status === InvoiceStatus.HELD);
+      .filter(
+        (i) => i.status === InvoiceStatus.HELD && i.id !== this.recalledId(),
+      )
+      .sort((a, b) => a.id - b.id);
   }
 
   readonly topSearch: FormControl = this.fb.control('');
@@ -219,7 +235,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     paidAmount: [null],
     note: [''],
     prescription: this.fb.group({
-      doctorName: [''],
+      doctorId: [null as number | null],
       prescriptionNo: [''],
     }),
   });
@@ -250,10 +266,11 @@ export class PosBillingComponent implements OnInit, OnDestroy {
           paymentMode: existing.paymentMode,
           paidAmount: existing.paidAmount,
           prescription: {
-            doctorName: existing.prescriptionRef?.doctorName ?? '',
+            doctorId: existing.prescriptionRef?.doctorId ?? null,
             prescriptionNo: existing.prescriptionRef?.prescriptionNo ?? '',
           },
         });
+        this.addDoctorOption(existing.prescriptionRef);
         if (existing.customerId) {
           this.resolveCustomer(existing.customerId);
         }
@@ -282,7 +299,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       F2: () => this.focusById('topSearch'),
       F3: () => this.focusById('barcode'),
       F4: () => this.focusById('paidAmount'),
-      F6: () => this.hold(),
+      F6: () => void this.hold(),
       F7: () => this.recallLatest(),
       F8: () => this.save(),
       Escape: () => this.clear(),
@@ -339,10 +356,18 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     const found = this.customerService.getById(customerId) ?? null;
     this.customer.set(found);
     if (found) {
-      const purchases = [...this.customerService.getPurchases(found.id)].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
-      this.lastPurchase.set(purchases[0] ?? null);
+      this.lastPurchase.set(null);
+      // purchase history is per customer on the server; failure just hides it
+      void this.customerService
+        .loadPurchases(found.id)
+        .then((rows) => {
+          if (this.customer()?.id !== found.id) return;
+          const purchases = [...rows].sort(
+            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+          );
+          this.lastPurchase.set(purchases[0] ?? null);
+        })
+        .catch(() => this.lastPurchase.set(null));
     } else {
       this.lastPurchase.set(null);
     }
@@ -618,11 +643,11 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       genericName: medicine?.genericName ?? '',
       batchId: item.batchId ?? batch?.batchId,
       batchNo: item.batchNo,
-      expiryDate: batch?.expiryDate ?? '',
+      expiryDate: item.expiryDate ?? batch?.expiryDate ?? '',
       packUnitId: item.packUnitId ?? batch?.packUnitId,
       packLabel: item.packLabel ?? batch?.packLabel ?? '',
       packOptions: this.packOptionsOf(item.medicineId),
-      printedMrp: batch?.mrp ?? item.mrp,
+      printedMrp: item.printedMrp ?? batch?.mrp ?? item.mrp,
       stock: batch?.availableQty ?? 0,
       scheduleType: item.scheduleType,
       qty: item.qty,
@@ -684,7 +709,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
 
   /** BR-SAL-03 — Rx capture becomes mandatory when a scheduled drug is present. */
   private syncPrescriptionValidators(required: boolean): void {
-    const doctor = this.prescription.get('doctorName');
+    const doctor = this.prescription.get('doctorId');
     const rxNo = this.prescription.get('prescriptionNo');
     if (required) {
       doctor?.setValidators([Validators.required]);
@@ -722,44 +747,44 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   }
 
   // ── Checkout ──────────────────────────────────────────
-  private buildPayload(status: SalesInvoiceStatus): CreateSalesInvoiceRequest {
+  /** Exactly what the API needs: it prices the lines and works out the totals itself. */
+  private buildPayload(status: SaveSaleRequest['status']): SaveSaleRequest {
     const raw = this.form.getRawValue();
-    const items: SaleItem[] = this.lineRows().map((r) => ({
-      medicineId: r.medicineId,
-      medicineName: r.medicineName,
-      batchNo: r.batchNo,
-      batchId: r.batchId,
-      packUnitId: r.packUnitId,
-      packLabel: r.packLabel,
-      scheduleType: r.scheduleType,
-      qty: r.qty,
-      mrp: r.mrp,
-      discountPct: r.discountPct,
-      gstSlab: r.gstSlab,
-      lineTotal: this.service.lineTotal(r),
-    }));
-    const t = this.totals();
+    const customerId = (raw.customerId as number | null) ?? null;
     return {
-      invoiceDate: new Date().toISOString().slice(0, 10),
-      customerId: raw.customerId ?? null,
-      customerName: raw.customerName,
-      items,
-      subTotal: t.subTotal,
-      discountTotal: +(t.itemDiscount + t.billDiscount).toFixed(2),
-      gstTotal: t.gstTotal,
-      roundOff: t.roundOff,
-      grandTotal: t.grandTotal,
-      paymentMode: raw.paymentMode,
-      paidAmount:
-        status === InvoiceStatus.CREDIT ? 0 : Number(raw.paidAmount) || 0,
       status,
-      prescriptionRef: this.scheduled()
-        ? {
-            doctorName: raw.prescription.doctorName,
-            prescriptionNo: raw.prescription.prescriptionNo,
-          }
+      customerId: customerId ?? undefined,
+      customerName: customerId
+        ? undefined
+        : String(raw.customerName ?? '').trim() || undefined,
+      doctorId: this.scheduled() ? (raw.prescription.doctorId ?? undefined) : undefined,
+      prescriptionNo: this.scheduled()
+        ? String(raw.prescription.prescriptionNo ?? '').trim() || undefined
         : undefined,
+      paymentMode: raw.paymentMode,
+      billDiscount: Number(raw.billDiscount) || 0,
+      items: this.lineRows()
+        .filter((r) => r.batchId !== undefined)
+        .map((r) => ({
+          batchId: r.batchId as number,
+          qty: r.qty,
+          discountPct: Number(r.discountPct) || 0,
+        })),
     };
+  }
+
+  /** Shows the doctor of a saved bill even if they are no longer active. */
+  private addDoctorOption(ref?: { doctorId: number | null; doctorName: string }): void {
+    if (!ref?.doctorId || this.doctorOptions.some((o) => o.value === ref.doctorId)) return;
+    this.doctorOptions = [...this.doctorOptions, { label: ref.doctorName, value: ref.doctorId }];
+  }
+
+  private toastError(err: unknown): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: this.translate.instant('app.title.pos.billing'),
+      detail: apiError(err),
+    });
   }
 
   private validForCheckout(): boolean {
@@ -792,7 +817,8 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  hold(): void {
+  async hold(): Promise<void> {
+    if (this.saving()) return;
     if (this.lineRows().length === 0) {
       this.messageService.add({
         severity: 'warn',
@@ -804,10 +830,17 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     const customerName =
       String(this.form.get('customerName')?.value ?? '').trim() ||
       this.translate.instant('app.label.walk.in');
-    this.service.hold({
-      ...this.buildPayload(InvoiceStatus.HELD),
-      customerName,
-    });
+    const payload = this.buildPayload(InvoiceStatus.HELD);
+    if (!payload.customerId) payload.customerName = customerName;
+    this.saving.set(true);
+    try {
+      await this.service.hold(payload, this.recalledId() ?? undefined);
+    } catch (err) {
+      this.toastError(err);
+      return;
+    } finally {
+      this.saving.set(false);
+    }
     this.messageService.add({
       severity: 'info',
       summary: this.translate.instant('app.title.pos.billing'),
@@ -837,13 +870,19 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       customerId: invoice.customerId,
       customerName: invoice.customerName,
       paymentMode: invoice.paymentMode,
+      billDiscount: invoice.billDiscount,
+      prescription: {
+        doctorId: invoice.prescriptionRef?.doctorId ?? null,
+        prescriptionNo: invoice.prescriptionRef?.prescriptionNo ?? '',
+      },
     });
+    this.addDoctorOption(invoice.prescriptionRef);
     if (invoice.customerId) {
       this.resolveCustomer(invoice.customerId);
     }
     this.lineRows.set(invoice.items.map((it) => this.itemToRow(it)));
-    // The held copy is superseded by this recalled cart (BR-SAL-08/11).
-    this.service.cancel(invoice.id);
+    // Saving this cart updates the held bill instead of creating a new one (BR-SAL-08/11).
+    this.recalledId.set(invoice.id);
     this.recompute();
     this.messageService.add({
       severity: 'success',
@@ -863,6 +902,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   }
 
   clear(): void {
+    this.recalledId.set(null);
     this.lineRows.set([]);
     this.picker.reset({ medicineId: null, barcode: '' });
     this.topSearch.setValue('');
@@ -877,7 +917,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       paymentMode: PaymentModeConstant.CASH,
       paidAmount: null,
       note: '',
-      prescription: { doctorName: '', prescriptionNo: '' },
+      prescription: { doctorId: null, prescriptionNo: '' },
     });
     this.recompute();
   }
@@ -901,7 +941,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       },
     });
     ref.onClose.pipe(takeUntil(this.destroy$)).subscribe((print: unknown) => {
-      if (print === true || print === false) this.checkout(print);
+      if (print === true || print === false) void this.checkout(print);
     });
   }
 
@@ -925,13 +965,27 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  private checkout(print: boolean): void {
+  private async checkout(print: boolean): Promise<void> {
+    if (this.saving()) return;
     const mode = this.selectedPaymentMode;
-    const status: SalesInvoiceStatus =
+    const status =
       mode === PaymentModeConstant.CREDIT
         ? InvoiceStatus.CREDIT
         : InvoiceStatus.PAID;
-    const created = this.service.create(this.buildPayload(status));
+    const payload = this.buildPayload(status);
+    const heldId = this.recalledId();
+    this.saving.set(true);
+    let created: SalesInvoice;
+    try {
+      created = heldId
+        ? await this.service.update(heldId, payload)
+        : await this.service.create(payload);
+    } catch (err) {
+      this.toastError(err);
+      return;
+    } finally {
+      this.saving.set(false);
+    }
 
     this.messageService.add({
       severity: 'success',

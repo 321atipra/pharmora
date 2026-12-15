@@ -11,9 +11,11 @@ export interface PackUnit {
   quantity: number;
   /** Tablets, Capsules, ml, g… */
   baseUnit: string;
+  /** Medicines with a pack of this size (from the API; blocks delete when > 0). */
+  medicineCount: number;
 }
 
-export type CreatePackUnitRequest = Omit<PackUnit, 'id'>;
+export type CreatePackUnitRequest = Omit<PackUnit, 'id' | 'medicineCount'>;
 
 /** Pack type choices. */
 export const PACK_TYPES: readonly string[] = [

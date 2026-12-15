@@ -16,8 +16,10 @@ export interface POItem {
   mfgDate?: string;
   /** yyyy-mm-dd */
   expiryDate?: string;
-  /** Packs received (charged). */
+  /** Packs received (charged) — on a saved order, packs ordered. */
   qty: number;
+  /** Packs received so far on posted stock-ins (from the server). */
+  receivedQty?: number;
   /** Free units — loose tablets / bottles (not charged). */
   freeQty?: number;
   /** Damaged units (not stocked). */
@@ -69,6 +71,10 @@ export type CreatePurchaseOrderRequest = Omit<PurchaseOrder, 'id' | 'poNumber'>;
 export interface GRNItem {
   medicineId: number;
   medicineName: string;
+  /** Pack of the purchase order line. */
+  packUnitId?: number;
+  /** Purchase rate per pack (defaults to the order rate). */
+  rate?: number;
   orderedQty: number;
   batchNo: string;
   expiryDate: string;

@@ -28,6 +28,7 @@ import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { CustomerService } from '@/core/service/customer.service';
+import { apiError } from '@/core/service/api.service';
 import {
   CreateCustomerRequest,
   CustomerPurchase,
@@ -128,12 +129,18 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
       if (existing) {
         this.form.patchValue(existing);
       }
-      this.purchases.set(
-        this.service.getPurchases(this.editId).map((p) => ({
-          ...p,
-          dateDisplay: this.datePipe.transform(p.date, 'dd-MMM-yyyy') ?? '',
-        })),
-      );
+      this.service
+        .loadPurchases(this.editId)
+        .then((rows) =>
+          this.purchases.set(
+            rows.map((p) => ({
+              ...p,
+              dateDisplay:
+                this.datePipe.transform(p.date, 'dd-MMM-yyyy') ?? '',
+            })),
+          ),
+        )
+        .catch((err: unknown) => this.toastError(err));
     }
 
     this.applyCreditLock(this.form.get('customerType')?.value);
@@ -206,27 +213,32 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.isEdit && this.editId !== null) {
-      this.service.update(this.editId, payload);
-    } else {
-      this.service.create({
-        ...payload,
-        // balances are calculated from sales, never typed in
-        outstandingBalance: 0,
-        loyaltyPoints: 0,
-        inUse: false,
-      });
-    }
+    const request =
+      this.isEdit && this.editId !== null
+        ? this.service.update(this.editId, payload)
+        : this.service.create(payload);
+    request
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.title.customer'),
+          detail: this.translate.instant(
+            this.isEdit
+              ? 'app.label.customer.updated'
+              : 'app.label.customer.saved',
+          ),
+        });
+        setTimeout(() => this.router.navigate(['/customer']), 400);
+      })
+      .catch((err: unknown) => this.toastError(err));
+  }
 
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.title.customer'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.customer.updated' : 'app.label.customer.saved',
-      ),
+      detail: apiError(err),
     });
-
-    setTimeout(() => this.router.navigate(['/customer']), 400);
   }
 
   cancel(): void {

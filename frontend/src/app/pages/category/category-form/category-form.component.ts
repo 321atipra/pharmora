@@ -4,6 +4,7 @@ import {
   Component,
   inject,
   OnInit,
+  signal,
 } from '@angular/core';
 import { Location } from '@angular/common';
 import {
@@ -25,8 +26,8 @@ import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.compo
 import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { CategoryService, toIsoDate } from '@/core/service/category.service';
-import { MedicineService } from '@/core/service/medicine.service';
-import { GstSlab } from '@/core/interface/medicine.interface';
+import { DataSyncService } from '@/core/service/data-sync.service';
+import { apiError } from '@/core/service/api.service';
 import {
   Category,
   CategoryStatus,
@@ -78,7 +79,7 @@ function fromIsoDate(iso: string): Date | null {
 export class CategoryFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(CategoryService);
-  private readonly medicineService = inject(MedicineService);
+  private readonly sync = inject(DataSyncService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -89,6 +90,7 @@ export class CategoryFormComponent implements OnInit {
   editId: number | null = null;
   /** Errors show only after the first Save attempt. */
   submitted = false;
+  readonly saving = signal(false);
   /** Saved sub-categories removed in this edit — deleted on Save. */
   private removedIds: number[] = [];
 
@@ -216,104 +218,117 @@ export class CategoryFormComponent implements OnInit {
       this.notifyError('app.error.invalid.form');
       return;
     }
+    if (this.saving()) return;
 
+    const wasEdit = this.isEdit;
+    this.saving.set(true);
+    this.save()
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.category'),
+          detail: this.translate.instant(
+            wasEdit ? 'app.label.category.updated' : 'app.label.category.saved',
+          ),
+        });
+        setTimeout(() => this.router.navigate(['/category']), 400);
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.label.category'),
+          detail: apiError(err),
+        }),
+      )
+      .finally(() => {
+        this.saving.set(false);
+        this.cdr.markForCheck();
+      });
+  }
+
+  /**
+   * Saves the category, then its sub-categories one by one. What the server
+   * accepted is recorded on the form (ids, removed rows), so after a failure
+   * Save again carries on instead of creating duplicates.
+   */
+  private async save(): Promise<void> {
     const value = this.form.getRawValue() as {
       name: string;
       code: string;
       description: string;
       subCategories: SubCategoryValue[];
     };
-    // Status is not edited here: new records start Active, existing keep theirs.
     const header = {
       name: value.name.trim(),
       code: value.code.trim().toUpperCase() || undefined,
-      parentId: null,
-      // GST lives on the sub-category only
-      defaultGstSlab: null,
       description: value.description.trim() || undefined,
     };
+    // medicines show category names and take GST from the sub-category
+    let medicinesChanged = false;
 
-    let categoryId = this.editId;
-    if (categoryId !== null) {
-      const before = this.service.getById(categoryId);
-      this.service.update(categoryId, header);
-      // medicines store the category by name — carry a rename through
-      if (before && before.name !== header.name) {
-        this.medicineService.cascadeCategory(before.name, null, {
-          category: header.name,
+    try {
+      // Status is not edited here: new records start Active, existing keep theirs.
+      let categoryId = this.editId;
+      if (categoryId !== null) {
+        const before = this.service.getById(categoryId);
+        await this.service.update(categoryId, {
+          ...header,
+          status: before?.status ?? ACTIVE,
         });
-      }
-    } else {
-      categoryId = this.service.create({ ...header, status: ACTIVE }).id;
-    }
-
-    for (const id of this.removedIds) {
-      this.service.delete(id);
-    }
-    for (const sub of value.subCategories) {
-      const before = sub.id !== null ? this.service.getById(sub.id) : undefined;
-      const gstHistory = this.nextGstHistory(before, sub);
-      // the rate in force today, for lists and for medicines right now
-      const today = this.service.gstOn({ ...(before ?? ({} as Category)), gstHistory });
-      const payload = {
-        name: sub.name.trim(),
-        parentId: categoryId,
-        gstHistory,
-        defaultGstSlab: today?.rate ?? null,
-      };
-      if (before && sub.id !== null) {
-        this.service.update(sub.id, payload);
-        // new current GST → medicines still on the old rate follow it
-        // (a medicine with its own rate keeps it)
-        if (
-          payload.defaultGstSlab !== null &&
-          before.defaultGstSlab !== payload.defaultGstSlab
-        ) {
-          this.medicineService.cascadeGst(
-            header.name,
-            before.name,
-            before.defaultGstSlab as GstSlab | null,
-            payload.defaultGstSlab as GstSlab,
-          );
-        }
-        // rename → every medicine of the sub-category
-        if (before.name !== payload.name) {
-          this.medicineService.cascadeCategory(header.name, before.name, {
-            subCategory: payload.name,
-          });
-        }
+        medicinesChanged ||= !!before && before.name !== header.name;
       } else {
-        this.service.create({ ...payload, status: ACTIVE });
+        categoryId = (await this.service.create({ ...header, status: ACTIVE })).id;
+        this.editId = categoryId;
+      }
+
+      while (this.removedIds.length) {
+        await this.service.delete(this.removedIds[0]);
+        this.removedIds.shift();
+      }
+
+      for (const row of this.subCategories.controls) {
+        const sub = row.getRawValue() as SubCategoryValue;
+        const name = sub.name.trim();
+        const from = toIsoDate(sub.gstFrom ?? new Date());
+        const before = sub.id !== null ? this.service.getById(sub.id) : undefined;
+
+        if (!before || sub.id === null) {
+          const created = await this.service.create({
+            name,
+            status: ACTIVE,
+            parentId: categoryId,
+            gstRate: sub.defaultGstSlab ?? undefined,
+            gstEffectiveFrom: from,
+          });
+          row.patchValue({ id: created.id });
+          continue;
+        }
+
+        if (before.name !== name) {
+          await this.service.update(sub.id, {
+            name,
+            code: before.code,
+            description: before.description,
+            status: before.status,
+          });
+          medicinesChanged = true;
+        }
+        // a new rate is added (never overwritten): the old one stays in force
+        // until the new one's Effective From date. Same rate = no change.
+        const latest = this.service.gstHistory(before).at(-1);
+        if (sub.defaultGstSlab !== null && latest?.rate !== sub.defaultGstSlab) {
+          await this.service.addGstRate(sub.id, {
+            rate: sub.defaultGstSlab,
+            effectiveFrom: from,
+          });
+          medicinesChanged = true;
+        }
+      }
+    } finally {
+      if (medicinesChanged) {
+        await this.sync.refresh('medicine').catch(() => undefined);
       }
     }
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.category'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.category.updated' : 'app.label.category.saved',
-      ),
-    });
-    setTimeout(() => this.router.navigate(['/category']), 400);
-  }
-
-  /**
-   * A new rate is added (never overwritten): the old one stays in force until
-   * the new one's Effective From date. Same rate = no change.
-   */
-  private nextGstHistory(
-    before: Category | undefined,
-    sub: SubCategoryValue,
-  ): GstRate[] {
-    const history = before ? this.service.gstHistory(before) : [];
-    const rate = sub.defaultGstSlab;
-    const from = toIsoDate(sub.gstFrom ?? new Date());
-    if (rate === null) return history;
-    const latest = history.at(-1);
-    if (latest?.rate === rate) return history;
-    // a rate added for the same start date replaces that entry
-    return [...history.filter((r) => r.effectiveFrom !== from), { rate, effectiveFrom: from }]
-      .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
   }
 
   /** A changed rate must start after the latest saved rate. */

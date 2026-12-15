@@ -106,11 +106,9 @@ export class StaffService {
       joiningDate: toDate(dto.joiningDate),
       gender: dto.gender ?? null,
       dateOfBirth: dto.dateOfBirth ? toDate(dto.dateOfBirth) : null,
-      permanentAddress: permanent
-        ? ({ ...permanent } as Prisma.InputJsonObject)
-        : Prisma.DbNull,
+      permanentAddress: permanent ? { ...permanent } : Prisma.DbNull,
       communicationAddress: communication
-        ? ({ ...communication } as Prisma.InputJsonObject)
+        ? { ...communication }
         : Prisma.DbNull,
       sameAsPermanent: dto.sameAsPermanent ?? false,
       pan: dto.pan ?? null,

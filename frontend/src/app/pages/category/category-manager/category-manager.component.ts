@@ -16,6 +16,7 @@ import { CommonTableComponent } from '@/core/shared/common-table/common-table.co
 import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filters.component';
 import { CommonExportComponent } from '@/core/shared/common-export/common-export.component';
 import { CategoryService } from '@/core/service/category.service';
+import { apiError } from '@/core/service/api.service';
 import { MedicineService } from '@/core/service/medicine.service';
 import { Category } from '@/core/interface/category.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
@@ -337,22 +338,38 @@ export class CategoryManagerComponent {
   }
 
   private deactivate(row: Category): void {
-    this.service.deactivate(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.category'),
-      detail: this.translate.instant('app.label.category.deactivated'),
-    });
+    this.service
+      .deactivate(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.category'),
+          detail: this.translate.instant('app.label.category.deactivated'),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err));
   }
 
   private remove(row: Category): void {
-    this.service.delete(row.id);
-    this.refresh();
+    this.service
+      .delete(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.category'),
+          detail: this.translate.instant('app.label.category.deleted'),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err));
+  }
+
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.label.category'),
-      detail: this.translate.instant('app.label.category.deleted'),
+      detail: apiError(err),
     });
   }
 

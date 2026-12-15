@@ -19,6 +19,7 @@ import { ExportAction } from '@/core/constrains/export.constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { SupplierService } from '@/core/service/supplier.service';
+import { apiError } from '@/core/service/api.service';
 import { Supplier } from '@/core/interface/supplier.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
@@ -253,22 +254,38 @@ export class SupplierListComponent {
   }
 
   private deactivate(row: Supplier): void {
-    this.service.deactivate(row.id);
-    this.refresh();
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.supplier'),
-      detail: this.translate.instant('app.label.supplier.deactivated'),
-    });
+    this.service
+      .deactivate(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.supplier'),
+          detail: this.translate.instant('app.label.supplier.deactivated'),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err));
   }
 
   private remove(row: Supplier): void {
-    this.service.delete(row.id);
-    this.refresh();
+    this.service
+      .delete(row.id)
+      .then(() => {
+        this.refresh();
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.supplier'),
+          detail: this.translate.instant('app.label.supplier.deleted'),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err));
+  }
+
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.label.supplier'),
-      detail: this.translate.instant('app.label.supplier.deleted'),
+      detail: apiError(err),
     });
   }
 

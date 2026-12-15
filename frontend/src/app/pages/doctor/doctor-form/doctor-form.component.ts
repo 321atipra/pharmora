@@ -21,6 +21,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { DoctorService } from '@/core/service/doctor.service';
+import { apiError } from '@/core/service/api.service';
 import { CreateDoctorRequest } from '@/core/interface/doctor.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 
@@ -111,21 +112,28 @@ export class DoctorFormComponent implements OnInit {
       return;
     }
 
-    if (this.isEdit && this.editId !== null) {
-      this.service.update(this.editId, payload);
-    } else {
-      this.service.create(payload);
-    }
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.doctor'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.doctor.updated' : 'app.label.doctor.saved',
-      ),
-    });
-
-    setTimeout(() => this.router.navigate(['/doctor']), 400);
+    const request =
+      this.isEdit && this.editId !== null
+        ? this.service.update(this.editId, payload)
+        : this.service.create(payload);
+    request
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.title.doctor'),
+          detail: this.translate.instant(
+            this.isEdit ? 'app.label.doctor.updated' : 'app.label.doctor.saved',
+          ),
+        });
+        setTimeout(() => this.router.navigate(['/doctor']), 400);
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.title.doctor'),
+          detail: apiError(err),
+        }),
+      );
   }
 
   private toastError(key: string): void {

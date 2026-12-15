@@ -35,12 +35,18 @@ export class AuthService {
   ) {}
 
   async login(dto: LoginDto): Promise<{ token: string; user: UserProfile }> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase() },
+    const login = dto.email.trim();
+    const user = await this.prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: login.toLowerCase() },
+          { code: { equals: login, mode: 'insensitive' } },
+        ],
+      },
     });
-    // same message for unknown email and wrong password, so emails can't be probed
+    // same message for unknown user and wrong password, so logins can't be probed
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
-      throw new UnauthorizedException('Invalid email or password.');
+      throw new UnauthorizedException('Invalid user name or password.');
     }
     const payload: AuthUser = { sub: user.id, email: user.email };
     return { token: await this.jwt.signAsync(payload), user: toProfile(user) };

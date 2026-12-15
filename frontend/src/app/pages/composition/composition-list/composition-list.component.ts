@@ -25,7 +25,7 @@ import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.compo
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { CompositionService } from '@/core/service/composition.service';
-import { MedicineService } from '@/core/service/medicine.service';
+import { apiError } from '@/core/service/api.service';
 import {
   Composition,
   CompositionStatus,
@@ -42,22 +42,10 @@ import { LayoutService } from '@/layout/service/layout.service';
 /** A generic name enriched with the columns the table shows. */
 interface CompositionRow extends Composition {
   usedForDisplay: string;
-  medicineCount: number;
 }
 
 const NAME_MAX = 100;
 const USED_FOR_MAX = 150;
-
-/**
- * True when a medicine's stored composition ("Paracetamol 650mg + Caffeine")
- * contains this generic name as one of its ingredients.
- */
-function usesComposition(genericName: string, key: string): boolean {
-  return genericName
-    .split('+')
-    .map((part) => part.trim().toLowerCase())
-    .some((part) => part === key || part.startsWith(key + ' '));
-}
 
 /** Generic Name / Composition master: list + add/edit in a popup. */
 @Component({
@@ -83,7 +71,6 @@ function usesComposition(genericName: string, key: string): boolean {
 })
 export class CompositionListComponent {
   private readonly service = inject(CompositionService);
-  private readonly medicineService = inject(MedicineService);
   private readonly fb = inject(FormBuilder);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -123,17 +110,9 @@ export class CompositionListComponent {
 
   /** Every generic name with how many medicines use it. */
   private readonly allRows = computed<CompositionRow[]>(() => {
-    const medicines = this.medicineService.getAll();
     return this.service
       .items()
-      .map((c) => {
-        const key = c.name.trim().toLowerCase();
-        return {
-          ...c,
-          usedForDisplay: c.usedFor || '—',
-          medicineCount: medicines.filter((m) => usesComposition(m.genericName, key)).length,
-        };
-      })
+      .map((c) => ({ ...c, usedForDisplay: c.usedFor || '—' }))
       .sort((a, b) => a.name.localeCompare(b.name));
   });
 
@@ -179,6 +158,7 @@ export class CompositionListComponent {
   /** Medicines already use this name, so it can't be renamed. */
   nameLocked = false;
   submitted = false;
+  readonly saving = signal(false);
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(NAME_MAX)]],
@@ -216,6 +196,7 @@ export class CompositionListComponent {
     }
     // a disabled control is never "invalid", so check the enabled ones
     if (!name || this.form.controls.name.errors || this.form.controls.usedFor.invalid) return;
+    if (this.saving()) return;
 
     const payload: SaveCompositionRequest = {
       name,
@@ -223,18 +204,31 @@ export class CompositionListComponent {
       status: (raw.status ?? StatusConstant.ACTIVE) as CompositionStatus,
     };
     const editing = this.editId !== null;
-    if (this.editId !== null) {
-      this.service.update(this.editId, payload);
-    } else {
-      this.service.create(payload);
-    }
-    this.dialogOpen.set(false);
+    const request =
+      this.editId !== null
+        ? this.service.update(this.editId, payload)
+        : this.service.create(payload);
+    this.saving.set(true);
+    request
+      .then(() => {
+        this.dialogOpen.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.generic.name'),
+          detail: this.translate.instant(
+            editing ? 'app.label.generic.name.updated' : 'app.label.generic.name.saved',
+          ),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err))
+      .finally(() => this.saving.set(false));
+  }
+
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.label.generic.name'),
-      detail: this.translate.instant(
-        editing ? 'app.label.generic.name.updated' : 'app.label.generic.name.saved',
-      ),
+      detail: apiError(err),
     });
   }
 
@@ -288,12 +282,16 @@ export class CompositionListComponent {
         },
       },
       () => {
-        this.service.delete(row.id);
-        this.messageService.add({
-          severity: 'success',
-          summary: this.translate.instant('app.label.generic.name'),
-          detail: this.translate.instant('app.label.generic.name.deleted'),
-        });
+        this.service
+          .delete(row.id)
+          .then(() =>
+            this.messageService.add({
+              severity: 'success',
+              summary: this.translate.instant('app.label.generic.name'),
+              detail: this.translate.instant('app.label.generic.name.deleted'),
+            }),
+          )
+          .catch((err: unknown) => this.toastError(err));
       },
     );
   }

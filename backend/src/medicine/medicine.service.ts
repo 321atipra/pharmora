@@ -19,6 +19,14 @@ const DETAIL = {
     orderBy: { position: 'asc' },
   },
   packs: { include: { packUnit: true }, orderBy: { id: 'asc' } },
+  _count: {
+    select: {
+      batches: true,
+      purchaseOrderItems: true,
+      stockInLines: true,
+      salesItems: true,
+    },
+  },
 } satisfies Prisma.MedicineInclude;
 type MedicineRow = Prisma.MedicineGetPayload<{ include: typeof DETAIL }>;
 type Tx = Prisma.TransactionClient;
@@ -56,7 +64,7 @@ export class MedicineService {
       });
       const code = medicineCode(created.id);
       await tx.medicine.update({ where: { id: created.id }, data: { code } });
-      await this.writeCompositions(tx, created.id, dto.compositionIds);
+      await this.writeCompositions(tx, created.id, dto.compositionIds ?? []);
       await tx.medicinePack.createMany({
         data: dto.packs.map((p, i) => ({
           medicineId: created.id,
@@ -89,7 +97,7 @@ export class MedicineService {
     await this.prisma.$transaction(async (tx) => {
       await tx.medicine.update({ where: { id }, data: this.fields(dto) });
       await tx.medicineComposition.deleteMany({ where: { medicineId: id } });
-      await this.writeCompositions(tx, id, dto.compositionIds);
+      await this.writeCompositions(tx, id, dto.compositionIds ?? []);
 
       // packs left out of the request are removed; kept packs keep their SKU
       const keptIds = dto.packs.flatMap((p) =>
@@ -146,7 +154,7 @@ export class MedicineService {
     return {
       brandName: dto.brandName.trim(),
       strength: dto.strength?.trim() || null,
-      manufacturer: dto.manufacturer.trim(),
+      manufacturer: dto.manufacturer?.trim() ?? '',
       subCategoryId: dto.subCategoryId,
       scheduleType: dto.scheduleType,
       prescriptionRequired: dto.prescriptionRequired,
@@ -188,9 +196,9 @@ export class MedicineService {
     }
 
     const comps = await this.prisma.composition.findMany({
-      where: { id: { in: dto.compositionIds } },
+      where: { id: { in: dto.compositionIds ?? [] } },
     });
-    if (comps.length !== dto.compositionIds.length) {
+    if (comps.length !== (dto.compositionIds ?? []).length) {
       throw new BadRequestException(
         'One or more generic names were not found.',
       );
@@ -267,6 +275,12 @@ export class MedicineService {
       rackLocation: m.rackLocation,
       mrp: m.mrp.toNumber(),
       status: toApiStatus(m.status),
+      inUse:
+        m._count.batches +
+          m._count.purchaseOrderItems +
+          m._count.stockInLines +
+          m._count.salesItems >
+        0,
       packs: m.packs.map((p) => ({
         id: p.id,
         packUnitId: p.packUnitId,

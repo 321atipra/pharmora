@@ -20,7 +20,11 @@ export interface Supplier {
   inUse: boolean;
 }
 
-export type CreateSupplierRequest = Omit<Supplier, 'id'>;
+/** Editable fields; balance and in-use are computed by the server. */
+export type CreateSupplierRequest = Omit<
+  Supplier,
+  'id' | 'outstandingBalance' | 'inUse'
+>;
 
 export interface SupplierLedgerEntry {
   id: number;
@@ -31,4 +35,14 @@ export interface SupplierLedgerEntry {
   debit: number;
   credit: number;
   balance: number;
+}
+
+export type SupplierPaymentMode = 'Cash' | 'UPI' | 'Bank Transfer' | 'Card' | 'Cheque';
+
+/** POST /api/suppliers/:id/payments */
+export interface SupplierPaymentRequest {
+  date: string;
+  amount: number;
+  paymentMode: SupplierPaymentMode;
+  reference?: string;
 }

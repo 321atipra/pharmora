@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
@@ -16,6 +18,7 @@ import { CommonFiltersComponent } from '@/core/shared/common-filters/common-filt
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { AuditService } from '@/core/service/audit.service';
+import { apiError } from '@/core/service/api.service';
 import { AuditLog } from '@/core/interface/audit.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { AuditActionType } from '@/core/constrains/audit.constant';
@@ -44,8 +47,9 @@ type AuditRow = AuditLog & { timestampDisplay: string };
   templateUrl: './audit-list.component.html',
   styleUrl: './audit-list.component.scss',
 })
-export class AuditListComponent {
+export class AuditListComponent implements OnInit {
   private readonly service = inject(AuditService);
+  private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
   private readonly layoutService = inject(LayoutService);
   private readonly datePipe = new DatePipe('en-US');
@@ -260,6 +264,20 @@ export class AuditListComponent {
       if (to !== null && time > to) return false;
       return true;
     });
+  }
+
+  /** The trail grows with every change, so fetch the latest entries on open. */
+  async ngOnInit(): Promise<void> {
+    try {
+      await this.service.load();
+      this.search();
+    } catch (err) {
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translate.instant('app.title.audit'),
+        detail: apiError(err),
+      });
+    }
   }
 
   search(): void {

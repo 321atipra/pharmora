@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsEmail,
   IsNotEmpty,
   IsString,
   Matches,
@@ -11,8 +10,12 @@ import {
 export const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 export class LoginDto {
-  @ApiProperty({ example: 'admin@pharmora.in' })
-  @IsEmail()
+  @ApiProperty({
+    example: 'admin@pharmora.in',
+    description: 'Email or user code (e.g. PHR-001).',
+  })
+  @IsString()
+  @IsNotEmpty()
   email!: string;
 
   @ApiProperty()

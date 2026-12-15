@@ -73,6 +73,9 @@ export interface StockIn {
   grnNumber: string;
   supplierId: number;
   supplierName: string;
+  /** Purchase order this receipt fills, if any. */
+  purchaseOrderId?: number;
+  poNumber?: string;
   invoiceNo: string;
   /** yyyy-MM-dd */
   invoiceDate: string;
@@ -93,4 +96,4 @@ export interface StockIn {
   summary: StockInSummary;
 }
 
-export type SaveStockInRequest = Omit<StockIn, 'id' | 'grnNumber' | 'status' | 'summary'>;
+export type SaveStockInRequest = Omit<StockIn, 'id' | 'grnNumber' | 'status' | 'summary' | 'poNumber'>;

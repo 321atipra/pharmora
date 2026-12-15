@@ -18,6 +18,7 @@ import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
+import { apiError } from '../../../core/service/api.service';
 import { AuthService } from '../../../core/service/auth.service';
 
 @Component({
@@ -45,6 +46,7 @@ export class LoginComponent {
 
   readonly showPassword = signal(false);
   readonly submitted = signal(false);
+  readonly loading = signal(false);
 
   readonly form: FormGroup = this.fb.group({
     userName: ['', Validators.required],
@@ -119,7 +121,18 @@ export class LoginComponent {
       return;
     }
 
-    this.auth.login(this.form.value.userName);
-    void this.router.navigate(['/']);
+    this.loading.set(true);
+    const { userName, password } = this.form.getRawValue();
+    this.auth
+      .login(String(userName ?? ''), String(password ?? ''))
+      .then(() => this.router.navigate(['/']))
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.title.login.failed'),
+          detail: apiError(err),
+        }),
+      )
+      .finally(() => this.loading.set(false));
   }
 }

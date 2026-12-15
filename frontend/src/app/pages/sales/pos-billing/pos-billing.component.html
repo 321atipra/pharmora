@@ -473,17 +473,16 @@
           </div>
           <div class="grid formgrid">
             <div class="col-12 md:col-6 field mb-0">
-              <label class="required-field" for="doctorName">
+              <label class="required-field" for="doctorId">
                 {{ "app.label.doctor.name" | translate }}
               </label>
-              <input
-                pInputText
-                id="doctorName"
-                formControlName="doctorName"
-                class="w-full"
+              <app-wrap-select
+                id="doctorId"
+                formControlName="doctorId"
+                [options]="doctorOptions"
                 [placeholder]="'app.placeholder.doctor.name' | translate"
               />
-              @if (hasError(prescription, "doctorName")) {
+              @if (hasError(prescription, "doctorId")) {
                 <small class="p-error">
                   {{ "app.error.doctor.name" | translate }}
                 </small>
@@ -641,7 +640,7 @@
 
       @if (!viewMode()) {
         <!-- One checkout button: saves, then asks whether to print -->
-        <button type="button" class="checkout-btn" (click)="save()">
+        <button type="button" class="checkout-btn" [disabled]="saving()" (click)="save()">
           <i class="pi pi-save"></i>
           {{ "app.label.save" | translate }}
           <kbd>F8</kbd>

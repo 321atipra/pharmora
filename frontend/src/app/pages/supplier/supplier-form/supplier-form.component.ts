@@ -22,6 +22,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SupplierService } from '@/core/service/supplier.service';
+import { apiError } from '@/core/service/api.service';
 import { CreateSupplierRequest } from '@/core/interface/supplier.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import { SupplierPaymentTerm } from '@/core/constrains/supplier.constant';
@@ -138,26 +139,30 @@ export class SupplierFormComponent implements OnInit {
       return;
     }
 
-    if (this.isEdit && this.editId !== null) {
-      this.service.update(this.editId, payload);
-    } else {
-      this.service.create({
-        ...payload,
-        // calculated from purchases and payments, never typed in
-        outstandingBalance: 0,
-        inUse: false,
-      });
-    }
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.label.supplier'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.supplier.updated' : 'app.label.supplier.saved',
-      ),
-    });
-
-    setTimeout(() => this.router.navigate(['/supplier']), 400);
+    const request =
+      this.isEdit && this.editId !== null
+        ? this.service.update(this.editId, payload)
+        : this.service.create(payload);
+    request
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.supplier'),
+          detail: this.translate.instant(
+            this.isEdit
+              ? 'app.label.supplier.updated'
+              : 'app.label.supplier.saved',
+          ),
+        });
+        setTimeout(() => this.router.navigate(['/supplier']), 400);
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.label.supplier'),
+          detail: apiError(err),
+        }),
+      );
   }
 
   cancel(): void {

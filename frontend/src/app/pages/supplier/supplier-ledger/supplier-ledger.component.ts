@@ -9,7 +9,8 @@ import {
 import { DatePipe, Location, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { SelectModule } from 'primeng/select';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
@@ -21,6 +22,7 @@ import { StatCard } from '@/core/interface/common-stat-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { SupplierService } from '@/core/service/supplier.service';
+import { apiError } from '@/core/service/api.service';
 import {
   Supplier,
   SupplierLedgerEntry,
@@ -53,6 +55,8 @@ export class SupplierLedgerComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly layoutService = inject(LayoutService);
+  private readonly messageService = inject(MessageService);
+  private readonly translate = inject(TranslateService);
 
   /** Export-bar actions for the ledger list card. */
 
@@ -146,12 +150,20 @@ export class SupplierLedgerComponent implements OnInit {
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
-      this.selectedSupplierId.set(Number(idParam));
+      this.onSupplierChange(Number(idParam));
     }
   }
 
   onSupplierChange(id: number | null): void {
     this.selectedSupplierId.set(id);
+    if (id === null) return;
+    this.service.loadLedger(id).catch((err: unknown) =>
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translate.instant('app.title.supplier.ledger'),
+        detail: apiError(err),
+      }),
+    );
   }
 
   onBreadcrumbAction(event: { action: string }): void {

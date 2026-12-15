@@ -1,12 +1,122 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { BatchService, daysToExpiry } from './batch.service';
-import { InventoryService } from './inventory.service';
+import { BatchService } from './batch.service';
+import { ApiService, str } from './api.service';
+import { DataSyncService, type Loadable } from './data-sync.service';
 import {
-  CreateSalesInvoiceRequest,
+  PaymentMode,
   SaleBatch,
   SaleItem,
   SalesInvoice,
+  SalesInvoiceStatus,
+  SaveSaleRequest,
+  ScheduleType,
 } from '../interface/sales.interface';
+
+/** Line of a bill as GET /api/sales returns it. */
+interface SaleItemDto {
+  id: number;
+  medicineId: number;
+  medicineName: string;
+  scheduleType: string;
+  batchId: number;
+  batchNo: string;
+  expiryDate: string;
+  packLabel: string;
+  qty: number;
+  rate: number;
+  mrp: number;
+  discountPct: number;
+  gstRate: number;
+  lineTotal: number;
+}
+
+/** Bill as GET /api/sales returns it. */
+interface SaleDto {
+  id: number;
+  invoiceNumber: string | null;
+  invoiceDate: string;
+  customerId: number | null;
+  customerName: string;
+  customerPhone: string | null;
+  doctorId: number | null;
+  doctorName: string | null;
+  prescriptionNo: string | null;
+  paymentMode: string;
+  paidAmount: number;
+  balanceDue: number;
+  status: string;
+  subTotal: number;
+  itemDiscount: number;
+  billDiscount: number;
+  gstTotal: number;
+  roundOff: number;
+  grandTotal: number;
+  cancelReason: string | null;
+  items: SaleItemDto[];
+}
+
+const toItem = (i: SaleItemDto): SaleItem => ({
+  medicineId: i.medicineId,
+  medicineName: i.medicineName,
+  batchNo: i.batchNo,
+  batchId: i.batchId,
+  packLabel: i.packLabel,
+  expiryDate: i.expiryDate,
+  scheduleType: i.scheduleType as ScheduleType,
+  qty: i.qty,
+  mrp: i.rate,
+  printedMrp: i.mrp,
+  discountPct: i.discountPct,
+  gstSlab: i.gstRate,
+  lineTotal: i.lineTotal,
+});
+
+const toInvoice = (s: SaleDto): SalesInvoice => ({
+  id: s.id,
+  invoiceNumber: s.invoiceNumber ?? `BILL-${s.id}`,
+  invoiceDate: s.invoiceDate,
+  customerId: s.customerId,
+  customerName: s.customerName,
+  items: s.items.map(toItem),
+  subTotal: s.subTotal,
+  itemDiscount: s.itemDiscount,
+  billDiscount: s.billDiscount,
+  discountTotal: Math.round((s.itemDiscount + s.billDiscount) * 100) / 100,
+  gstTotal: s.gstTotal,
+  roundOff: s.roundOff,
+  grandTotal: s.grandTotal,
+  paymentMode: s.paymentMode as PaymentMode,
+  paidAmount: s.paidAmount,
+  balanceDue: s.balanceDue,
+  status: s.status as SalesInvoiceStatus,
+  cancelReason: s.cancelReason ?? undefined,
+  prescriptionRef:
+    s.doctorId || s.prescriptionNo
+      ? {
+          doctorId: s.doctorId,
+          doctorName: str(s.doctorName),
+          prescriptionNo: str(s.prescriptionNo),
+        }
+      : undefined,
+});
+
+/** Exactly the fields SaveSaleDto accepts (the API rejects unknown ones). */
+const toBody = (r: SaveSaleRequest) => ({
+  status: r.status,
+  invoiceDate: r.invoiceDate,
+  customerId: r.customerId,
+  customerName: r.customerName,
+  doctorId: r.doctorId,
+  prescriptionNo: r.prescriptionNo,
+  paymentMode: r.paymentMode,
+  paidAmount: r.paidAmount,
+  billDiscount: r.billDiscount,
+  items: r.items.map((i) => ({
+    batchId: i.batchId,
+    qty: i.qty,
+    discountPct: i.discountPct,
+  })),
+});
 
 function lineTotalOf(item: {
   qty: number;
@@ -19,231 +129,31 @@ function lineTotalOf(item: {
   return Math.round(net * (1 + item.gstSlab / 100) * 100) / 100;
 }
 
-function withComputed(
-  inv: Omit<
-    SalesInvoice,
-    'subTotal' | 'discountTotal' | 'gstTotal' | 'roundOff' | 'grandTotal'
-  >,
-): SalesInvoice {
-  let subTotal = 0;
-  let discountTotal = 0;
-  let gstTotal = 0;
-  inv.items.forEach((i) => {
-    const gross = i.qty * i.mrp;
-    const discount = gross * (i.discountPct / 100);
-    const net = gross - discount;
-    subTotal += gross;
-    discountTotal += discount;
-    gstTotal += (net * i.gstSlab) / 100;
-  });
-  const rawTotal = subTotal - discountTotal + gstTotal;
-  const grandTotal = Math.round(rawTotal);
-  const roundOff = +(grandTotal - rawTotal).toFixed(2);
-  return {
-    ...inv,
-    subTotal: +subTotal.toFixed(2),
-    discountTotal: +discountTotal.toFixed(2),
-    gstTotal: +gstTotal.toFixed(2),
-    roundOff,
-    grandTotal,
-  };
-}
+const todayIso = (): string => {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+};
 
+/**
+ * Sales bills from the API, cached in a signal so screens can read them
+ * synchronously. The server prices every line, numbers the invoice, takes
+ * stock and checks Rx / credit rules; errors are thrown to the caller.
+ */
 @Injectable({ providedIn: 'root' })
-export class SalesService {
+export class SalesService implements Loadable {
+  private readonly api = inject(ApiService);
+  private readonly sync = inject(DataSyncService);
   private readonly batchService = inject(BatchService);
-  private readonly inventoryService = inject(InventoryService);
 
-  private readonly _invoices = signal<SalesInvoice[]>([
-    withComputed({
-      id: 1,
-      invoiceNumber: 'INV-2026-1042',
-      invoiceDate: '2026-06-11',
-      customerId: 1,
-      customerName: 'Ramesh Iyer',
-      paymentMode: 'Cash',
-      status: 'Paid',
-      paidAmount: 372,
-      items: [
-        {
-          medicineId: 1,
-          medicineName: 'Dolo 650',
-          batchNo: 'DOLO-2405',
-          scheduleType: 'OTC',
-          qty: 5,
-          mrp: 32.5,
-          discountPct: 5,
-          gstSlab: 12,
-          lineTotal: 0,
-        },
-        {
-          medicineId: 5,
-          medicineName: 'Cetzine',
-          batchNo: 'CETZ-2406',
-          scheduleType: 'OTC',
-          qty: 6,
-          mrp: 28,
-          discountPct: 0,
-          gstSlab: 5,
-          lineTotal: 0,
-        },
-      ],
-    }),
-    withComputed({
-      id: 2,
-      invoiceNumber: 'INV-2026-1051',
-      invoiceDate: '2026-06-13',
-      customerId: 3,
-      customerName: 'Sunrise Nursing Home',
-      paymentMode: 'Credit',
-      status: 'Credit',
-      paidAmount: 0,
-      prescriptionRef: {
-        doctorName: 'Dr. A. Menon',
-        prescriptionNo: 'RX-88213',
-      },
-      items: [
-        {
-          medicineId: 2,
-          medicineName: 'Mox 500',
-          batchNo: 'MOX-2403',
-          scheduleType: 'H',
-          qty: 20,
-          mrp: 68,
-          discountPct: 8,
-          gstSlab: 12,
-          lineTotal: 0,
-        },
-        {
-          medicineId: 7,
-          medicineName: 'Lantus',
-          batchNo: 'LANT-2401',
-          scheduleType: 'H1',
-          qty: 4,
-          mrp: 852,
-          discountPct: 10,
-          gstSlab: 5,
-          lineTotal: 0,
-        },
-      ],
-    }),
-    withComputed({
-      id: 3,
-      invoiceNumber: 'INV-2026-1077',
-      invoiceDate: '2026-06-17',
-      customerId: 5,
-      customerName: 'CareWell Clinic',
-      paymentMode: 'UPI',
-      status: 'Paid',
-      paidAmount: 2100,
-      items: [
-        {
-          medicineId: 4,
-          medicineName: 'Pan 40',
-          batchNo: 'PAN40-A21',
-          scheduleType: 'H',
-          qty: 15,
-          mrp: 96,
-          discountPct: 5,
-          gstSlab: 12,
-          lineTotal: 0,
-        },
-        {
-          medicineId: 6,
-          medicineName: 'Glycomet 500',
-          batchNo: 'GLY500-B14',
-          scheduleType: 'H',
-          qty: 12,
-          mrp: 24.5,
-          discountPct: 0,
-          gstSlab: 5,
-          lineTotal: 0,
-        },
-      ],
-    }),
-    withComputed({
-      id: 4,
-      invoiceNumber: 'INV-2026-1120',
-      invoiceDate: '2026-06-22',
-      customerId: 4,
-      customerName: 'Anil Deshmukh',
-      paymentMode: 'Card',
-      status: 'Paid',
-      paidAmount: 389,
-      items: [
-        {
-          medicineId: 8,
-          medicineName: 'Uprise D3',
-          batchNo: 'UPD3-2405',
-          scheduleType: 'OTC',
-          qty: 2,
-          mrp: 132,
-          discountPct: 0,
-          gstSlab: 18,
-          lineTotal: 0,
-        },
-        {
-          medicineId: 10,
-          medicineName: 'Electral',
-          batchNo: 'ELEC-2404',
-          scheduleType: 'OTC',
-          qty: 5,
-          mrp: 22,
-          discountPct: 0,
-          gstSlab: 0,
-          lineTotal: 0,
-        },
-      ],
-    }),
-    withComputed({
-      id: 5,
-      invoiceNumber: 'INV-2026-1189',
-      invoiceDate: '2026-06-28',
-      customerId: 1,
-      customerName: 'Ramesh Iyer',
-      paymentMode: 'Cash',
-      status: 'Held',
-      paidAmount: 0,
-      items: [
-        {
-          medicineId: 3,
-          medicineName: 'Azithral 250',
-          batchNo: 'AZI-2402',
-          scheduleType: 'H1',
-          qty: 6,
-          mrp: 118.5,
-          discountPct: 0,
-          gstSlab: 12,
-          lineTotal: 0,
-        },
-      ],
-    }),
-    withComputed({
-      id: 6,
-      invoiceNumber: 'INV-2026-1205',
-      invoiceDate: '2026-06-30',
-      customerId: 2,
-      customerName: 'Sunita Sharma',
-      paymentMode: 'UPI',
-      status: 'Cancelled',
-      paidAmount: 0,
-      items: [
-        {
-          medicineId: 1,
-          medicineName: 'Dolo 650',
-          batchNo: 'DOLO-2405',
-          scheduleType: 'OTC',
-          qty: 3,
-          mrp: 32.5,
-          discountPct: 0,
-          gstSlab: 12,
-          lineTotal: 0,
-        },
-      ],
-    }),
-  ]);
-  private nextId = 7;
-  private nextInvoiceSeq = 1206;
+  private readonly _invoices = signal<SalesInvoice[]>([]);
+  readonly items = this._invoices.asReadonly();
+
+  async load(): Promise<void> {
+    const rows = await this.api.get<SaleDto[]>('sales');
+    this._invoices.set(rows.map(toInvoice));
+  }
 
   getAll(): SalesInvoice[] {
     return this._invoices();
@@ -254,20 +164,24 @@ export class SalesService {
   }
 
   /**
-   * BR-SAL-01 / BRD 7.1 — sellable batches from Batch Inventory, earliest
-   * expiry first (FEFO). Expired, blocked and empty batches are never offered.
-   * packUnitId limits the list to one pack size.
+   * BR-SAL-01 / BRD 7.1 — sellable batches from the Batch Inventory cache,
+   * earliest expiry first (FEFO). Expired, blocked and empty batches are
+   * never offered. packUnitId limits the list to one pack size. The server
+   * re-checks the batch when the bill is saved.
    */
   getSellableBatches(medicineId: number, packUnitId?: number): SaleBatch[] {
+    const today = todayIso();
     return this.batchService
-      .getByMedicine(medicineId)
+      .getAll()
       .filter(
         (b) =>
+          b.medicineId === medicineId &&
           (b.status === 'Active' || b.status === 'Near Expiry') &&
           b.qtyOnHand > 0 &&
-          daysToExpiry(b.expiryDate) >= 0 &&
+          b.expiryDate >= today &&
           (packUnitId === undefined || b.packUnitId === packUnitId),
       )
+      .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.id - b.id)
       .map((b) => ({
         batchId: b.id,
         batchNo: b.batchNo,
@@ -286,49 +200,41 @@ export class SalesService {
     return this.getSellableBatches(medicineId, packUnitId)[0];
   }
 
-  /** BR-SAL-12 — next gap-free sequential invoice number. */
-  peekInvoiceNumber(): string {
-    return `INV-2026-${this.nextInvoiceSeq}`;
+  /** Holds a bill (no stock change) or finalises it as Paid / Credit. */
+  async create(payload: SaveSaleRequest): Promise<SalesInvoice> {
+    const saved = toInvoice(await this.api.post<SaleDto>('sales', toBody(payload)));
+    await this.afterSave(saved);
+    return saved;
   }
 
-  create(payload: CreateSalesInvoiceRequest): SalesInvoice {
-    const invoice = withComputed({
-      ...payload,
-      id: this.nextId++,
-      invoiceNumber: this.peekInvoiceNumber(),
-    });
-    this.nextInvoiceSeq++;
-    this._invoices.update((list) => [...list, invoice]);
-    // a finalised bill takes the sold packs off their batches (held bills do not)
-    if (invoice.status === 'Paid' || invoice.status === 'Credit') {
-      for (const item of invoice.items) {
-        if (item.batchId === undefined) continue;
-        this.batchService.issue(item.batchId, item.qty);
-        this.inventoryService.addMovement({
-          date: invoice.invoiceDate,
-          medicineId: item.medicineId,
-          medicineName: item.medicineName,
-          batchNo: item.batchNo,
-          movementType: 'Sale',
-          refNo: invoice.invoiceNumber,
-          inQty: 0,
-          outQty: item.qty,
-          value: Math.round(item.qty * (this.batchService.getById(item.batchId)?.costPrice ?? 0) * 100) / 100,
-        });
-      }
-    }
-    return invoice;
+  /** Edits a held bill; status Paid / Credit finalises it. */
+  async update(id: number, payload: SaveSaleRequest): Promise<SalesInvoice> {
+    const saved = toInvoice(
+      await this.api.put<SaleDto>(`sales/${id}`, toBody(payload)),
+    );
+    await this.afterSave(saved);
+    return saved;
   }
 
   /** Held bills carry line items without deducting stock (BR-SAL-08/11). */
-  hold(payload: CreateSalesInvoiceRequest): SalesInvoice {
-    return this.create({ ...payload, status: 'Held', paidAmount: 0 });
+  hold(payload: SaveSaleRequest, heldId?: number): Promise<SalesInvoice> {
+    const body: SaveSaleRequest = { ...payload, status: 'Held' };
+    return heldId ? this.update(heldId, body) : this.create(body);
   }
 
-  cancel(id: number): void {
-    this._invoices.update((list) =>
-      list.map((i) => (i.id === id ? { ...i, status: 'Cancelled' } : i)),
+  async cancel(id: number, reason: string): Promise<SalesInvoice> {
+    const saved = toInvoice(
+      await this.api.post<SaleDto>(`sales/${id}/cancel`, { reason }),
     );
+    this.upsert(saved);
+    await this.refreshAfterStockChange();
+    return saved;
+  }
+
+  /** Deletes a held bill. */
+  async delete(id: number): Promise<void> {
+    await this.api.delete(`sales/${id}`);
+    this._invoices.update((list) => list.filter((i) => i.id !== id));
   }
 
   lineTotal(item: {
@@ -338,6 +244,26 @@ export class SalesService {
     gstSlab: number;
   }): number {
     return lineTotalOf(item);
+  }
+
+  private async afterSave(saved: SalesInvoice): Promise<void> {
+    this.upsert(saved);
+    if (saved.status !== 'Held') await this.refreshAfterStockChange();
+  }
+
+  /** The bill is already saved: a failed reload must not look like a failed save. */
+  private refreshAfterStockChange(): Promise<void> {
+    return this.sync
+      .refresh('sales', 'batch', 'inventory', 'customer', 'notification')
+      .catch(() => undefined);
+  }
+
+  private upsert(saved: SalesInvoice): void {
+    this._invoices.update((list) =>
+      list.some((i) => i.id === saved.id)
+        ? list.map((i) => (i.id === saved.id ? saved : i))
+        : [saved, ...list],
+    );
   }
 }
 

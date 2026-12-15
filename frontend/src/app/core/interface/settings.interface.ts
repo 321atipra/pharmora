@@ -18,9 +18,12 @@ export interface StoreProfile {
   /** Registered pharmacist in charge of the store. */
   pharmacistName?: string;
   pharmacistRegNo?: string;
+  /** 2–10 capital letters; bills are numbered like INV-2026-0001. */
   invoicePrefix: string;
-  defaultGstSlab: number;
-  lowStockAlert: number;
+  /** Days before expiry when a batch counts as near expiry. */
+  nearExpiryDays: number;
+  /** Last saved (ISO date-time); empty until the store is set up. */
+  updatedAt?: string;
 }
 
-export type UpdateStoreProfileRequest = StoreProfile;
+export type UpdateStoreProfileRequest = Omit<StoreProfile, 'updatedAt'>;

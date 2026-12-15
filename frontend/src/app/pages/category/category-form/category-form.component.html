@@ -237,6 +237,7 @@
         type="submit"
         [label]="(isEdit ? 'app.label.update' : 'app.label.save') | translate"
         icon="pi pi-save"
+        [loading]="saving()"
       />
     </div>
   </div>

@@ -41,6 +41,7 @@ import { StockInService } from '@/core/service/stock-in.service';
 import { SaveStockInRequest, StockInLine } from '@/core/interface/stock-in.interface';
 import { GstSlab } from '@/core/interface/medicine.interface';
 import { AppDialogService } from '@/core/service/app-dialog.service';
+import { apiError } from '@/core/service/api.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { MedicineService } from '@/core/service/medicine.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
@@ -544,7 +545,8 @@ export class PurchaseFormComponent implements OnInit {
   }
 
   get isApprovable(): boolean {
-    return this.isEdit && this.status() === StatusConstant.PENDING_APPROVAL;
+    // the API approves draft orders (there is no separate Pending Approval step)
+    return this.isEdit && this.status() === StatusConstant.DRAFT;
   }
 
   get isReadOnly(): boolean {
@@ -679,40 +681,71 @@ export class PurchaseFormComponent implements OnInit {
           cancelIcon: 'fa-solid fa-times',
         },
       },
-      () => this.saveAndStockIn(),
+      () => void this.saveAndStockIn(),
     );
   }
 
-  /** Save the order as Received and post its lines into stock (batches, ledger, supplier). */
-  private saveAndStockIn(): void {
-    const payload = this.buildPayload(
-      PurchaseOrderStatus.RECEIVED as POStatus,
-      this.translate.instant('app.label.purchase.officer'),
-    );
-    let poNumber: string;
-    if (this.isEdit && this.editId !== null) {
-      this.service.update(this.editId, payload);
-      poNumber = this.service.getById(this.editId)?.poNumber ?? '';
-    } else {
-      poNumber = this.service.create(payload).poNumber;
+  /** Draft stock-in left behind when posting failed — reused on the next try. */
+  private stockInDraftId: number | undefined;
+  readonly saving = signal(false);
+
+  /**
+   * Save & Stock-In: saves the order (draft), approves it, then saves and
+   * posts a stock-in against it. Stock, ledgers and the order status change
+   * on the server; on a failure nothing is shown as done and a retry picks
+   * up from the step that failed.
+   */
+  private async saveAndStockIn(): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true);
+    try {
+      const payload = this.buildPayload(
+        PurchaseOrderStatus.RECEIVED as POStatus,
+        this.translate.instant('app.label.purchase.officer'),
+      );
+      let order = this.editId !== null ? this.service.getById(this.editId) : undefined;
+      if (!order) {
+        order = await this.service.create(payload);
+        this.editId = order.id;
+      } else if (order.status === StatusConstant.DRAFT) {
+        order = await this.service.update(order.id, payload);
+      }
+      if (order.status === StatusConstant.DRAFT) {
+        order = await this.service.approve(order.id);
+      }
+      this.status.set(order.status);
+
+      const draft = await this.stockInService.saveDraft(
+        this.buildStockIn(order.id, order.poNumber),
+        this.stockInDraftId,
+      );
+      this.stockInDraftId = draft.id;
+      const grn = await this.stockInService.postDraft(draft.id);
+      this.stockInDraftId = undefined;
+      this.status.set(this.service.getById(order.id)?.status ?? (PurchaseOrderStatus.RECEIVED as POStatus));
+
+      this.messageService.add({
+        severity: 'success',
+        summary: this.translate.instant('app.title.purchase.order'),
+        detail: this.translate.instant('app.label.po.stocked', { po: order.poNumber, grn: grn.grnNumber }),
+      });
+      setTimeout(() => this.router.navigate(['/purchase']), 600);
+    } catch (err) {
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translate.instant('app.title.purchase.order'),
+        detail: apiError(err),
+      });
+    } finally {
+      this.saving.set(false);
+      this.cdr.markForCheck();
     }
-
-    const grn = this.stockInService.post(this.buildStockIn(poNumber));
-    this.status.set(PurchaseOrderStatus.RECEIVED as POStatus);
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.purchase.order'),
-      detail: this.translate.instant('app.label.po.stocked', { po: poNumber, grn: grn.grnNumber }),
-    });
-    setTimeout(() => this.router.navigate(['/purchase']), 600);
   }
 
   /** The order's lines as a Stock-In receipt (quantities in packs). */
-  private buildStockIn(poNumber: string): SaveStockInRequest {
+  private buildStockIn(purchaseOrderId: number, poNumber: string): SaveStockInRequest {
     const raw = this.form.getRawValue();
     const supplier = this.supplierService.getById(raw.supplierId);
-    const round2 = (n: number): number => Math.round(n * 100) / 100;
     const lines: StockInLine[] = this.lineRows().map((r) => {
       const medicine = r.medicineId != null ? this.medicineService.getById(r.medicineId) : undefined;
       const perPack = r.unitsPerPack || 1;
@@ -726,7 +759,8 @@ export class PurchaseFormComponent implements OnInit {
         discountType: 'Percent',
         discountValue: 0,
         gstSlab: (Number(r.gstSlab) || 0) as GstSlab,
-        hsnCode: medicine?.hsnCode || '3004',
+        // the server falls back to the HSN code of the medicine pack
+        hsnCode: medicine?.hsnCode ?? '',
         batches: [
           {
             batchNo: r.batchNo,
@@ -737,9 +771,9 @@ export class PurchaseFormComponent implements OnInit {
             barcode: r.barcode ?? '',
             rack: '',
             receivedQty: Number(r.qty) || 0,
-            // free / damaged are loose units — stock is kept in packs
-            freeQty: round2((Number(r.freeQty) || 0) / perPack),
-            rejectedQty: round2((Number(r.damagedQty) || 0) / perPack),
+            // free / damaged are loose units — stock is kept in whole packs
+            freeQty: Math.round((Number(r.freeQty) || 0) / perPack),
+            rejectedQty: Math.round((Number(r.damagedQty) || 0) / perPack),
           },
         ],
       };
@@ -748,11 +782,12 @@ export class PurchaseFormComponent implements OnInit {
     return {
       supplierId: raw.supplierId,
       supplierName: supplier?.name ?? '',
+      purchaseOrderId,
       invoiceNo: String(raw.invoiceNo ?? '').trim() || poNumber,
       invoiceDate: date,
       receivedDate: date,
       store: 'Main Store',
-      remarks: [poNumber, String(raw.remarks ?? '').trim()].filter(Boolean).join(' — '),
+      remarks: String(raw.remarks ?? '').trim(),
       lines,
       invoiceDiscount: 0,
       additionalCharges: 0,
@@ -764,21 +799,29 @@ export class PurchaseFormComponent implements OnInit {
     };
   }
 
-  approve(): void {
+  async approve(): Promise<void> {
     if (this.editId === null) return;
     const band = this.approvalBand();
     const approver =
       band === 'owner'
         ? this.translate.instant('app.label.owner')
         : this.translate.instant('app.label.store.manager');
-    this.service.approve(this.editId, approver);
-    this.status.set(StatusConstant.APPROVED);
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.purchase.order'),
-      detail: this.translate.instant('app.label.po.approved'),
-    });
-    setTimeout(() => this.router.navigate(['/purchase']), 400);
+    try {
+      const order = await this.service.approve(this.editId, approver);
+      this.status.set(order.status);
+      this.messageService.add({
+        severity: 'success',
+        summary: this.translate.instant('app.title.purchase.order'),
+        detail: this.translate.instant('app.label.po.approved'),
+      });
+      setTimeout(() => this.router.navigate(['/purchase']), 400);
+    } catch (err) {
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translate.instant('app.title.purchase.order'),
+        detail: apiError(err),
+      });
+    }
   }
 
   cancel(): void {

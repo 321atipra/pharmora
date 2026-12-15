@@ -28,7 +28,8 @@ import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.compo
 import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { StaffService } from '@/core/service/staff.service';
-import { CreateStaffRequest } from '@/core/interface/staff.interface';
+import { CreateStaffRequest, Staff } from '@/core/interface/staff.interface';
+import { apiError } from '@/core/service/api.service';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { INDIA_STATES } from '@/core/constrains/india-states.constant';
 
@@ -147,19 +148,11 @@ export class StaffFormComponent implements OnInit {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.editId = Number(idParam);
-      const existing = this.service.getById(this.editId);
-      if (existing) {
-        this.form.patchValue({
-          ...existing,
-          sameAsPermanent: existing.sameAsPermanent ?? true,
-          joiningDate: existing.joiningDate
-            ? new Date(existing.joiningDate)
-            : null,
-          dateOfBirth: existing.dateOfBirth
-            ? new Date(existing.dateOfBirth)
-            : null,
-        });
-      }
+      // the list holds a masked Aadhaar; the single record has it in full
+      this.service
+        .fetch(this.editId)
+        .then((existing) => this.patchForm(existing))
+        .catch((err: unknown) => this.toastError(err));
     }
 
     this.syncCommunicationAddress(this.form.get('sameAsPermanent')?.value);
@@ -167,6 +160,24 @@ export class StaffFormComponent implements OnInit {
       .get('sameAsPermanent')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((same: boolean) => this.syncCommunicationAddress(same));
+  }
+
+  private patchForm(existing: Staff): void {
+    this.form.patchValue({
+      ...existing,
+      sameAsPermanent: existing.sameAsPermanent ?? true,
+      joiningDate: existing.joiningDate ? new Date(existing.joiningDate) : null,
+      dateOfBirth: existing.dateOfBirth ? new Date(existing.dateOfBirth) : null,
+    });
+    this.syncCommunicationAddress(this.form.get('sameAsPermanent')?.value);
+  }
+
+  private toastError(err: unknown): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: this.translate.instant('app.title.staff'),
+      detail: apiError(err),
+    });
   }
 
   get isEdit(): boolean {
@@ -220,21 +231,22 @@ export class StaffFormComponent implements OnInit {
       aadhaar: raw.aadhaar || undefined,
     };
 
-    if (this.isEdit && this.editId !== null) {
-      this.service.update(this.editId, payload);
-    } else {
-      this.service.create(payload);
-    }
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.staff'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.staff.updated' : 'app.label.staff.saved',
-      ),
-    });
-
-    setTimeout(() => this.router.navigate(['/staff']), 400);
+    const request =
+      this.isEdit && this.editId !== null
+        ? this.service.update(this.editId, payload)
+        : this.service.create(payload);
+    request
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.title.staff'),
+          detail: this.translate.instant(
+            this.isEdit ? 'app.label.staff.updated' : 'app.label.staff.saved',
+          ),
+        });
+        setTimeout(() => this.router.navigate(['/staff']), 400);
+      })
+      .catch((err: unknown) => this.toastError(err));
   }
 
   cancel(): void {

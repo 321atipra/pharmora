@@ -19,7 +19,21 @@ export interface Customer {
   inUse: boolean;
 }
 
-export type CreateCustomerRequest = Omit<Customer, 'id'>;
+/** Editable fields; balances and in-use are computed by the server. */
+export type CreateCustomerRequest = Omit<
+  Customer,
+  'id' | 'outstandingBalance' | 'loyaltyPoints' | 'inUse'
+>;
+
+export type CustomerPaymentMode = 'Cash' | 'Card' | 'UPI' | 'Bank Transfer';
+
+/** POST /api/customers/:id/payments */
+export interface CustomerPaymentRequest {
+  date: string;
+  amount: number;
+  paymentMode: CustomerPaymentMode;
+  reference?: string;
+}
 
 export interface CustomerPurchase {
   id: number;

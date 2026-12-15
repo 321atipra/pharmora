@@ -62,7 +62,7 @@
           </div>
 
           <div class="col-12 md:col-4 field">
-            <label for="gstin">
+            <label class="required-field" for="gstin">
               {{ "app.label.gstin" | translate }}
             </label>
             <div class="field-icon">
@@ -75,19 +75,15 @@
                 [placeholder]="'app.placeholder.gstin' | translate"
               />
             </div>
-            @if (hasError("gstin", "pattern")) {
+            @if (hasError("gstin", "required") || hasError("gstin", "pattern")) {
               <small class="p-error">
                 {{ "app.error.gstin.invalid" | translate }}
               </small>
-            } @else {
-              <small class="hint-text">{{
-                "app.label.gstin.optional.hint" | translate
-              }}</small>
             }
           </div>
 
           <div class="col-12 field">
-            <label for="address">
+            <label class="required-field" for="address">
               {{ "app.label.address" | translate }}
             </label>
             <textarea
@@ -111,7 +107,7 @@
             </div>
           </div>
           <div class="col-12 md:col-4 field">
-            <label for="phone">
+            <label class="required-field" for="phone">
               {{ "app.label.phone" | translate }}
             </label>
             <div class="field-icon">
@@ -132,7 +128,7 @@
           </div>
 
           <div class="col-12 md:col-4 field">
-            <label for="email">
+            <label class="required-field" for="email">
               {{ "app.label.email" | translate }}
             </label>
             <div class="field-icon">
@@ -166,7 +162,10 @@
                 [placeholder]="'app.placeholder.invoice.prefix' | translate"
               />
             </div>
-            @if (hasError("invoicePrefix", "required")) {
+            @if (
+              hasError("invoicePrefix", "required") ||
+              hasError("invoicePrefix", "pattern")
+            ) {
               <small class="p-error">{{
                 "app.error.invoice.prefix" | translate
               }}</small>
@@ -184,43 +183,20 @@
             </div>
           </div>
           <div class="col-12 md:col-4 field">
-            <label class="required-field" for="defaultGstSlab">
-              {{ "app.label.default.gst.slab" | translate }}
-            </label>
-            <div class="field-icon">
-              <i class="pi pi-percentage" aria-hidden="true"></i>
-              <app-wrap-select
-                id="defaultGstSlab"
-                formControlName="defaultGstSlab"
-                [options]="gstSlabOptions"
-                [placeholder]="'app.placeholder.default.gst.slab' | translate"
-              />
-            </div>
-            @if (hasError("defaultGstSlab")) {
-              <small class="p-error">{{
-                "app.error.default.gst.slab" | translate
-              }}</small>
-            }
-          </div>
-
-          <div class="col-12 md:col-4 field">
-            <label for="lowStockAlert">
-              {{ "app.label.low.stock.alert" | translate }}
+            <label class="required-field" for="nearExpiryDays">
+              {{ "app.label.expiry.near" | translate }}
+              ({{ "app.label.days" | translate }})
             </label>
             <div class="field-icon">
               <i class="pi pi-bell" aria-hidden="true"></i>
               <p-inputNumber
-                inputId="lowStockAlert"
-                formControlName="lowStockAlert"
+                inputId="nearExpiryDays"
+                formControlName="nearExpiryDays"
                 class="w-full"
-                [min]="0"
+                [min]="1"
+                [max]="365"
               />
             </div>
-            @if (hasError("lowStockAlert", "min")) {
-              <small class="p-error">{{
-                "app.error.low.stock.min" | translate
-              }}</small>
-            }
           </div>
         </div>
       </div>

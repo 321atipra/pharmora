@@ -25,7 +25,7 @@ import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.compo
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
-import { MedicineService } from '@/core/service/medicine.service';
+import { apiError } from '@/core/service/api.service';
 import {
   BASE_UNITS,
   CreatePackUnitRequest,
@@ -43,7 +43,6 @@ import { LayoutService } from '@/layout/service/layout.service';
 /** A pack size enriched with the columns the table shows. */
 interface PackUnitRow extends PackUnit {
   name: string;
-  medicineCount: number;
   actions: TableAction[];
 }
 
@@ -71,7 +70,6 @@ interface PackUnitRow extends PackUnit {
 })
 export class PackUnitListComponent {
   private readonly service = inject(PackUnitService);
-  private readonly medicineService = inject(MedicineService);
   private readonly fb = inject(FormBuilder);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -114,14 +112,12 @@ export class PackUnitListComponent {
 
   readonly rows = computed<PackUnitRow[]>(() => {
     const { packType, baseUnit } = this.applied();
-    const medicines = this.medicineService.getAll();
     return this.service
       .items()
       .filter((u) => (!packType || u.packType === packType) && (!baseUnit || u.baseUnit === baseUnit))
       .map((u) => ({
         ...u,
         name: packUnitLabel(u),
-        medicineCount: medicines.filter((m) => m.packs?.some((p) => p.packUnitId === u.id)).length,
         actions: [
           { buttonId: ActionConstant.EDIT, icon: 'pi pi-pencil', severity: 'info', type: 'BUTTON' },
           { buttonId: ActionConstant.DELETE, icon: 'pi pi-trash', severity: 'danger', type: 'BUTTON' },
@@ -146,6 +142,7 @@ export class PackUnitListComponent {
   readonly dialogOpen = signal(false);
   editId: number | null = null;
   submitted = false;
+  readonly saving = signal(false);
 
   readonly form = this.fb.group({
     packType: [null as string | null, Validators.required],
@@ -182,20 +179,34 @@ export class PackUnitListComponent {
     if (this.form.valid && this.service.isTaken(value, this.editId ?? undefined)) {
       this.form.get('quantity')?.setErrors({ duplicate: true });
     }
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.saving()) return;
 
-    if (this.editId !== null) {
-      this.service.update(this.editId, value);
-    } else {
-      this.service.create(value);
-    }
-    this.dialogOpen.set(false);
+    const isEdit = this.editId !== null;
+    const request =
+      this.editId !== null
+        ? this.service.update(this.editId, value)
+        : this.service.create(value);
+    this.saving.set(true);
+    request
+      .then(() => {
+        this.dialogOpen.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.label.pack.size'),
+          detail: this.translate.instant(
+            isEdit ? 'app.label.pack.size.updated' : 'app.label.pack.size.saved',
+          ),
+        });
+      })
+      .catch((err: unknown) => this.toastError(err))
+      .finally(() => this.saving.set(false));
+  }
+
+  private toastError(err: unknown): void {
     this.messageService.add({
-      severity: 'success',
+      severity: 'error',
       summary: this.translate.instant('app.label.pack.size'),
-      detail: this.translate.instant(
-        this.editId !== null ? 'app.label.pack.size.updated' : 'app.label.pack.size.saved',
-      ),
+      detail: apiError(err),
     });
   }
 
@@ -249,12 +260,16 @@ export class PackUnitListComponent {
         },
       },
       () => {
-        this.service.delete(row.id);
-        this.messageService.add({
-          severity: 'success',
-          summary: this.translate.instant('app.label.pack.size'),
-          detail: this.translate.instant('app.label.pack.size.deleted'),
-        });
+        this.service
+          .delete(row.id)
+          .then(() =>
+            this.messageService.add({
+              severity: 'success',
+              summary: this.translate.instant('app.label.pack.size'),
+              detail: this.translate.instant('app.label.pack.size.deleted'),
+            }),
+          )
+          .catch((err: unknown) => this.toastError(err));
       },
     );
   }

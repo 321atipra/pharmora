@@ -21,12 +21,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
-import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SettingGroupName } from '@/core/constrains/settings.constant';
 import { SettingsService } from '@/core/service/settings.service';
+import { apiError } from '@/core/service/api.service';
 import { UpdateStoreProfileRequest } from '@/core/interface/settings.interface';
-import { SelectOption } from '@/core/interface/select-option.interface';
 
 /** GST format: 2-digit state + 10-char PAN + 1 entity + Z + 1 checksum. */
 const GSTIN_PATTERN =
@@ -45,7 +44,6 @@ const GSTIN_PATTERN =
     InputNumberModule,
     TextareaModule,
     BreadcrumbsComponent,
-    WrapSelectComponent,
   ],
   templateUrl: './settings-form.component.html',
   styleUrl: './settings-form.component.scss',
@@ -62,28 +60,21 @@ export class SettingsFormComponent implements OnInit {
   editId: number | null = null;
   readonly groupName = signal<string>('');
 
-  readonly gstSlabOptions: SelectOption<string | number>[] = [
-    { label: '0%', value: 0 },
-    { label: '5%', value: 5 },
-    { label: '12%', value: 12 },
-    { label: '18%', value: 18 },
-    { label: '28%', value: 28 },
-  ];
-  readonly currencyOptions: SelectOption<string | number>[] = [
-    { label: this.translate.instant('app.label.inr'), value: 'INR' },
-    { label: this.translate.instant('app.label.usd'), value: 'USD' },
-  ];
-
   readonly form: FormGroup = this.fb.group({
     storeName: ['', Validators.required],
     drugLicenseNo: ['', Validators.required],
-    gstin: ['', Validators.pattern(GSTIN_PATTERN)],
-    address: [''],
-    phone: ['', Validators.pattern(/^[6-9]\d{9}$/)],
-    email: ['', Validators.email],
-    invoicePrefix: ['', Validators.required],
-    defaultGstSlab: [null, Validators.required],
-    lowStockAlert: [0, Validators.min(0)],
+    gstin: ['', [Validators.required, Validators.pattern(GSTIN_PATTERN)]],
+    address: ['', Validators.required],
+    phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
+    email: ['', [Validators.required, Validators.email]],
+    invoicePrefix: [
+      '',
+      [Validators.required, Validators.pattern(/^[A-Z]{2,10}$/)],
+    ],
+    nearExpiryDays: [
+      90,
+      [Validators.required, Validators.min(1), Validators.max(365)],
+    ],
   });
 
   ngOnInit(): void {
@@ -99,10 +90,6 @@ export class SettingsFormComponent implements OnInit {
 
     if (group) {
       this.groupName.set(group.name);
-      // For non-Store-Profile groups, seed the store name from the group name.
-      if (group.name !== SettingGroupName.STORE_PROFILE) {
-        this.form.patchValue({ storeName: group.name });
-      }
     }
   }
 
@@ -128,20 +115,23 @@ export class SettingsFormComponent implements OnInit {
       return;
     }
 
-    if (this.editId !== null) {
-      this.service.update(
-        this.editId,
-        this.form.getRawValue() as UpdateStoreProfileRequest,
+    this.service
+      .update(this.form.getRawValue() as UpdateStoreProfileRequest)
+      .then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translate.instant('app.title.settings'),
+          detail: this.translate.instant('app.label.settings.updated'),
+        });
+        setTimeout(() => this.router.navigate(['/settings']), 400);
+      })
+      .catch((err: unknown) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translate.instant('app.title.settings'),
+          detail: apiError(err),
+        }),
       );
-    }
-
-    this.messageService.add({
-      severity: 'success',
-      summary: this.translate.instant('app.title.settings'),
-      detail: this.translate.instant('app.label.settings.updated'),
-    });
-
-    setTimeout(() => this.router.navigate(['/settings']), 400);
   }
 
   cancel(): void {

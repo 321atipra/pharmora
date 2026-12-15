@@ -111,6 +111,7 @@
         type="submit"
         [label]="(editId !== null ? 'app.label.update' : 'app.label.save') | translate"
         icon="pi pi-save"
+        [loading]="saving()"
       />
     </div>
   </form>
