@@ -149,10 +149,6 @@ export class NotificationService {
     return this._items().filter((n) => n.acknowledged).length;
   }
 
-  countByCategory(category: string): number {
-    return this._items().filter((n) => n.category === category).length;
-  }
-
   /** BR-NOTIF-06 — mark a single alert as read. */
   markRead(id: number): void {
     this._items.update((items) =>

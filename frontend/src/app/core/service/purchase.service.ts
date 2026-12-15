@@ -289,10 +289,6 @@ export class PurchaseService {
     return this._orders().filter((o) => invoicedPoIds.has(o.id));
   }
 
-  getGrns(): GRN[] {
-    return this._grns();
-  }
-
   getGrnByPo(poId: number): GRN | undefined {
     return this._grns().find((g) => g.poId === poId);
   }

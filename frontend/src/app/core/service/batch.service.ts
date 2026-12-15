@@ -266,15 +266,6 @@ export class BatchService {
     return this._items().find((b) => b.id === id);
   }
 
-  /** Batches available for sale — active/near-expiry with stock on hand. */
-  getSellable(): Batch[] {
-    return this.getAll().filter(
-      (b) =>
-        (b.status === 'Active' || b.status === 'Near Expiry') &&
-        b.qtyOnHand > 0,
-    );
-  }
-
   /** Batches for a given medicine (batch picker in Stock Adjustment). */
   getByMedicine(medicineId: number): Batch[] {
     return this.getAll().filter((b) => b.medicineId === medicineId);
@@ -287,32 +278,6 @@ export class BatchService {
         b.id === id ? { ...b, status: 'Blocked', blockReason: reason } : b,
       ),
     );
-  }
-
-  unblock(id: number): void {
-    this._items.update((items) =>
-      items.map((b) => {
-        if (b.id !== id) return b;
-        const status = daysToExpiry(b.expiryDate) < 0 ? 'Expired' : 'Active';
-        return { ...b, status, blockReason: undefined };
-      }),
-    );
-  }
-
-  /** Batches of a medicine with this batch number (any pack / expiry / MRP). */
-  findByBatchNo(medicineId: number, batchNo: string): Batch[] {
-    const no = batchNo.trim().toLowerCase();
-    return this._items().filter(
-      (b) => b.medicineId === medicineId && b.batchNo.toLowerCase() === no,
-    );
-  }
-
-  /** Sellable quantity (packs) of a medicine, optionally for one pack size. */
-  stockOf(medicineId: number, packUnitId?: number): number {
-    return this.getByMedicine(medicineId)
-      .filter((b) => b.status === 'Active' || b.status === 'Near Expiry')
-      .filter((b) => packUnitId === undefined || b.packUnitId === undefined || b.packUnitId === packUnitId)
-      .reduce((sum, b) => sum + b.qtyOnHand, 0);
   }
 
   /**

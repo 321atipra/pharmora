@@ -197,21 +197,6 @@ export class StockInService {
     return `GRN-2026-${String(this.nextSeq).padStart(4, '0')}`;
   }
 
-  /** BRD 7.2 — warn when the supplier's invoice number was already recorded. */
-  findInvoice(supplierId: number, invoiceNo: string, excludeId?: number): StockIn | undefined {
-    const no = invoiceNo.trim().toLowerCase();
-    return no
-      ? this._items().find(
-          (i) => i.id !== excludeId && i.supplierId === supplierId && i.invoiceNo.trim().toLowerCase() === no,
-        )
-      : undefined;
-  }
-
-  /** Save without changing stock. Returns the saved receipt. */
-  saveDraft(payload: SaveStockInRequest, id?: number): StockIn {
-    return this.upsert(payload, 'Draft', id);
-  }
-
   /** Save & Stock-In — post the receipt and add stock. */
   post(payload: SaveStockInRequest, id?: number): StockIn {
     const saved = this.upsert(payload, 'Posted', id);

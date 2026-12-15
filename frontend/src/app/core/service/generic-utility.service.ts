@@ -104,42 +104,4 @@ export class GenericUtilityService {
     );
   }
 
-  public getErrorMessageKey(form: FormGroup, key: string): string | null {
-    const control = form.get(key);
-
-    if (!control || !(control.dirty || control.touched)) return null;
-
-    const errors = control.errors;
-    if (!errors) return null;
-
-    const fieldErrors = this.errorKeyMap[key];
-
-    for (const errorKey of Object.keys(errors)) {
-      if (fieldErrors?.[errorKey]) {
-        return fieldErrors[errorKey];
-      }
-    }
-
-    return null;
-  }
-
-  getErrorKey(form: FormGroup, key: string): string | null {
-    const control = form.get(key);
-
-    if (!control || !(control.dirty || control.touched)) return null;
-
-    if (control.hasError('required')) {
-      return 'required';
-    }
-
-    if (control.hasError('invalidDate')) {
-      return 'invalidDate';
-    }
-
-    if (control.hasError('minlength')) {
-      return 'minlength';
-    }
-
-    return null;
-  }
 }

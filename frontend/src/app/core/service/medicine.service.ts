@@ -326,16 +326,6 @@ export class MedicineService {
     return m.code || medicineCode(m.id);
   }
 
-  /** BRD 3.2 — a pack barcode must be unique across every medicine's packs. */
-  isPackBarcodeTaken(barcode: string, excludeMedicineId?: number): boolean {
-    const code = barcode.trim();
-    return this._items().some(
-      (m) =>
-        m.id !== excludeMedicineId &&
-        (m.barcode === code || (m.packs ?? []).some((p) => p.barcode === code)),
-    );
-  }
-
   /** Give every pack without a SKU the next free <code>-P<n>. */
   private withSkus(code: string, packs: MedicinePack[] | undefined): MedicinePack[] | undefined {
     if (!packs) return packs;
@@ -346,14 +336,6 @@ export class MedicineService {
 
   getById(id: number): Medicine | undefined {
     return this._items().find((i) => i.id === id);
-  }
-
-  /** BR-MED-04 — barcode must be unique across all Active medicines. */
-  isBarcodeTaken(barcode: string, excludeId?: number): boolean {
-    return this._items().some(
-      (i) =>
-        i.status === 'Active' && i.barcode === barcode && i.id !== excludeId,
-    );
   }
 
   create(payload: CreateMedicineRequest): Medicine {

@@ -103,33 +103,3 @@ export interface CommonTableConfig extends TableCellConfig {
   valueIcons?: string[];
   avatarKey?: string;
 }
-
-/** Theme colour set for one status tab (see `CommonTabViewComponent`). */
-export interface StatusThemeColors {
-  bg: string;
-  border: string;
-  text?: string;
-  iconBg?: string;
-  iconBgLight?: string;
-  accent?: string;
-  count?: string;
-}
-
-export interface StatusTheme {
-  default: StatusThemeColors;
-  active: { bg: string; border: string };
-}
-
-/** A tab shown by `CommonTabViewComponent`. */
-export interface TabItem {
-  value: number;
-  theme: string;
-  title?: string;
-  subTitle?: string;
-  icon?: string;
-  background?: string;
-  color?: string;
-  notify?: boolean;
-  notificationCount?: number;
-  noTable?: boolean;
-}

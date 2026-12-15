@@ -95,15 +95,6 @@ export class StaffService {
     return this._items().find((i) => i.id === id);
   }
 
-  /** Employee ID must be unique across staff records. */
-  isEmployeeIdTaken(employeeId: string, excludeId?: number): boolean {
-    const value = employeeId.trim().toLowerCase();
-    if (!value) return false;
-    return this._items().some(
-      (i) => i.employeeId.trim().toLowerCase() === value && i.id !== excludeId,
-    );
-  }
-
   create(payload: CreateStaffRequest): void {
     this._items.update((items) => [
       ...items,

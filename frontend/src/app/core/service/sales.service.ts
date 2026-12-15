@@ -253,13 +253,6 @@ export class SalesService {
     return this._invoices().find((i) => i.id === id);
   }
 
-  /** Finalized invoices eligible for a sales return (Paid or Credit). */
-  getReturnableInvoices(): SalesInvoice[] {
-    return this._invoices().filter(
-      (i) => i.status === 'Paid' || i.status === 'Credit',
-    );
-  }
-
   /**
    * BR-SAL-01 / BRD 7.1 — sellable batches from Batch Inventory, earliest
    * expiry first (FEFO). Expired, blocked and empty batches are never offered.

@@ -13,9 +13,3 @@ export enum SupplierPaymentTerm {
   NET_60 = 'Net 60',
   NET_90 = 'Net 90',
 }
-
-export enum SupplierTransactionType {
-  PURCHASE = 'Purchase',
-  PAYMENT = 'Payment',
-  PURCHASE_RETURN = 'Purchase Return',
-}

@@ -22,15 +22,6 @@ export enum MedicinePackType {
   LOOSE = 'Loose',
 }
 
-export enum MedicineUnitOfMeasure {
-  TABLET = 'Tablet',
-  CAPSULE = 'Capsule',
-  VIAL = 'Vial',
-  SACHET = 'Sachet',
-  BOTTLE = 'Bottle',
-  TUBE = 'Tube',
-}
-
 /** Medicine type (dosage form) choices — stored in Medicine.unitOfMeasure. */
 export const MEDICINE_TYPES: readonly string[] = [
   'Tablet',

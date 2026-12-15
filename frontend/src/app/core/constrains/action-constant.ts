@@ -152,9 +152,3 @@ export enum ActionConstant {
 
   CHECKED = 'checked',
 }
-
-export enum DateFilterConstant {
-  PAYLOAD_DATE_FORMAT = 'yyyy-MM-dd',
-  DISPLAY_DATE_FORMAT = 'dd-MMM-yyyy',
-  PAY_LOAD = 'yyyy-MM-ddT00:00:00',
-}

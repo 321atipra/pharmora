@@ -26,8 +26,3 @@ export interface FilterField {
   /** PrimeFlex column class — defaults to `col-12 md:col-4`. */
   colClass?: string;
 }
-
-/** Optional config wrapper (kept simple; pages usually pass `[fields]` directly). */
-export interface CommonFilterConfig {
-  fields: FilterField[];
-}

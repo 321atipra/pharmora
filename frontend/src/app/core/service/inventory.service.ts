@@ -181,24 +181,6 @@ export class InventoryService {
     },
   ]);
 
-  // ── Stock Ledger (SCR-INV-001) ──────────────────────────
-  /** Ledger sorted chronologically with a running per-batch balance. */
-  getLedger(): StockLedgerEntry[] {
-    const running = new Map<string, number>();
-    return [...this._rawLedger()]
-      .sort(
-        (a, b) =>
-          new Date(a.date).getTime() - new Date(b.date).getTime() ||
-          a.id - b.id,
-      )
-      .map((e) => {
-        const key = `${e.medicineId}|${e.batchNo}`;
-        const balance = (running.get(key) ?? 0) + e.inQty - e.outQty;
-        running.set(key, balance);
-        return { ...e, balance };
-      });
-  }
-
   /** Record a stock movement (e.g. a posted Stock-In) — entries are never edited. */
   addMovement(entry: Omit<StockLedgerEntry, 'id' | 'balance'>): void {
     const id = Math.max(0, ...this._rawLedger().map((e) => e.id)) + 1;
@@ -214,15 +196,6 @@ export class InventoryService {
       .reduce((sum, b) => sum + b.qtyOnHand * b.costPrice, 0);
   }
 
-  totalSkus(): number {
-    return new Set(
-      this.batchService
-        .getAll()
-        .filter((b) => b.qtyOnHand > 0)
-        .map((b) => b.medicineId),
-    ).size;
-  }
-
   /** Sellable quantity per medicine (active + near-expiry batches only). */
   private sellableQty(medicineId: number): number {
     return this.batchService
@@ -231,21 +204,4 @@ export class InventoryService {
       .reduce((sum, b) => sum + b.qtyOnHand, 0);
   }
 
-  /** BR-INV-08 — medicines below their reorder level. */
-  lowStockCount(): number {
-    return this.medicineService
-      .getAll()
-      .filter((m) => m.status === 'Active')
-      .filter((m) => {
-        const qty = this.sellableQty(m.id);
-        return qty > 0 && qty < m.reorderLevel;
-      }).length;
-  }
-
-  outOfStockCount(): number {
-    return this.medicineService
-      .getAll()
-      .filter((m) => m.status === 'Active')
-      .filter((m) => this.sellableQty(m.id) === 0).length;
-  }
 }
