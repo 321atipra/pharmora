@@ -930,7 +930,8 @@
       "available.qty": "Available (Packs)",
       "batch.wise.stock": "Batch-wise Stock",
       "no.batches": "No batches for this medicine yet.",
-      "pin.menu": "Pin menu"
+      "pin.menu": "Pin menu",
+      "select": "Select"
     }
   }
 }

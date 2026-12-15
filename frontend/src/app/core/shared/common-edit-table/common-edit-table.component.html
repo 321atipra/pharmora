@@ -30,6 +30,8 @@
         @if (config.ischeckbox) {
           <td>
             <p-checkbox
+              [inputId]="config.tableId + '-select-' + row[config.dataKey]"
+              [ariaLabel]="'app.label.select' | translate"
               [ngModel]="isRowSelected(row)"
               binary="true"
               (onChange)="toggleRowSelection(row, $event.checked)"
@@ -101,6 +103,8 @@
                     <input
                       #fileInput
                       type="file"
+                      [id]="config.tableId + '-' + col.field + '-' + row[config.dataKey] + '-file'"
+                      [attr.aria-label]="'app.label.upload.file' | translate"
                       accept="image/*,.pdf"
                       multiple
                       hidden
@@ -182,7 +186,7 @@
                       [options]="col.options"
                       optionLabel="label"
                       optionValue="value"
-                      [placeholder]="'ptsi.sams.placeholder.select' | translate"
+                      [placeholder]="'app.placeholder.select' | translate"
                       id="select"
                       class="w-full"
                     >
@@ -193,6 +197,8 @@
                     <input
                       pInputText
                       [type]="col.type === 'number' ? 'number' : 'text'"
+                      [id]="config.tableId + '-' + col.field + '-' + row[config.dataKey]"
+                      [attr.aria-label]="col.header"
                       [(ngModel)]="row[col.field]"
                       class="w-full"
                       (ngModelChange)="onValueChange(row, col.field)"
@@ -202,14 +208,16 @@
                   @if (col.type === 'datePicker') {
                     <app-wrap-datepicker
                       [(ngModel)]="row[col.field]"
-                      [placeholder]="'ptsi.sams.placeholder.date' | translate"
-                      inputId="selectDateId"
+                      [placeholder]="'app.placeholder.date' | translate"
+                      [inputId]="config.tableId + '-' + col.field + '-' + row[config.dataKey]"
                     >
                     </app-wrap-datepicker>
                   }
                   <!-- CHECKBOX -->
                   @if (col.type === 'checkbox') {
                     <p-checkbox
+                      [inputId]="config.tableId + '-' + col.field + '-' + row[config.dataKey]"
+                      [ariaLabel]="col.header"
                       [(ngModel)]="row[col.field]"
                       binary="true"
                       (onChange)="onValueChange(row, col.field)"
@@ -385,6 +393,8 @@
                       <input
                         pInputText
                         [type]="item.type || 'text'"
+                        [id]="config.tableId + '-m-' + item.field + '-' + row[config.dataKey]"
+                        [attr.aria-label]="item.header"
                         [(ngModel)]="row[item.field]"
                         class="w-full"
                       />
