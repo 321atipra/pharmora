@@ -161,7 +161,7 @@ export class SupplierFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/supplier']);
+    void this.router.navigate(['/supplier']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

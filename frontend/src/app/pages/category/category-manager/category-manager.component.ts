@@ -271,18 +271,18 @@ export class CategoryManagerComponent {
 
 
   addCategory(): void {
-    this.router.navigate(['/category/create']);
+    void this.router.navigate(['/category/create']);
   }
 
   /** Sub-categories are added on their category's form (a new empty row). */
   addSubCategory(row: Category): void {
-    this.router.navigate(['/category/edit', row.id], {
+    void this.router.navigate(['/category/edit', row.id], {
       queryParams: { addSub: 1 },
     });
   }
 
   editCategory(row: Category): void {
-    this.router.navigate(['/category/edit', row.id]);
+    void this.router.navigate(['/category/edit', row.id]);
   }
 
   confirmRemove(row: Category): void {

@@ -145,7 +145,7 @@ export class SettingsFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/settings']);
+    void this.router.navigate(['/settings']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

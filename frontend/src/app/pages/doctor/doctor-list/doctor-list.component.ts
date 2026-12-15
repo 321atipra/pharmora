@@ -162,11 +162,11 @@ export class DoctorListComponent {
   }
 
   addDoctor(): void {
-    this.router.navigate(['/doctor/create']);
+    void this.router.navigate(['/doctor/create']);
   }
 
   editDoctor(row: Doctor): void {
-    this.router.navigate(['/doctor/edit', row.id]);
+    void this.router.navigate(['/doctor/edit', row.id]);
   }
 
   confirmRemove(row: Doctor): void {

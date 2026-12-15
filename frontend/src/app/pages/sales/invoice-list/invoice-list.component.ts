@@ -218,11 +218,11 @@ export class InvoiceListComponent {
   }
 
   newSale(): void {
-    this.router.navigate(['/sales/pos']);
+    void this.router.navigate(['/sales/pos']);
   }
 
   viewInvoice(row: InvoiceRow): void {
-    this.router.navigate(['/sales/view', row.id]);
+    void this.router.navigate(['/sales/view', row.id]);
   }
 
   onExport(action: string): void {

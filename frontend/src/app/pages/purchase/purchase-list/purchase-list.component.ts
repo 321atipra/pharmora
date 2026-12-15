@@ -258,31 +258,31 @@ export class PurchaseListComponent {
   }
 
   addOrder(): void {
-    this.router.navigate(['/purchase/create']);
+    void this.router.navigate(['/purchase/create']);
   }
 
   viewOrder(row: PurchaseOrder): void {
-    this.router.navigate(['/purchase/edit', row.id]);
+    void this.router.navigate(['/purchase/edit', row.id]);
   }
 
   editOrder(row: PurchaseOrder): void {
-    this.router.navigate(['/purchase/edit', row.id]);
+    void this.router.navigate(['/purchase/edit', row.id]);
   }
 
   goToGrn(row: PurchaseOrder): void {
-    this.router.navigate(['/purchase/grn', row.id]);
+    void this.router.navigate(['/purchase/grn', row.id]);
   }
 
   approve(row: PurchaseOrder): void {
-    this.router.navigate(['/purchase/edit', row.id]);
+    void this.router.navigate(['/purchase/edit', row.id]);
   }
 
   openGrn(): void {
-    this.router.navigate(['/purchase/grn']);
+    void this.router.navigate(['/purchase/grn']);
   }
 
   openInvoice(): void {
-    this.router.navigate(['/purchase/invoice']);
+    void this.router.navigate(['/purchase/invoice']);
   }
 
   canApprove(row: PurchaseOrder): boolean {

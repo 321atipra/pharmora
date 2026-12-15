@@ -251,7 +251,7 @@ export class GrnEntryComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/purchase']);
+    void this.router.navigate(['/purchase']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

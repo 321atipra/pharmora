@@ -59,6 +59,15 @@
         "mobileIcon": "home",
         "routerLink": "/staff",
         "menuId": ["MN700001"]
+      },
+      {
+        "subMenuId": "700002",
+        "subMenuName": "Audit Log",
+        "subMenuPosition": 3,
+        "icon": "pi pi-history",
+        "mobileIcon": "home",
+        "routerLink": "/audit",
+        "menuId": ["MN700002"]
       }
     ]
   },

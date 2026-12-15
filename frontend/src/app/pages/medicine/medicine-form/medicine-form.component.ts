@@ -422,7 +422,7 @@ export class MedicineFormComponent implements OnInit {
   addSubCategory(): void {
     const category = this.findCategory();
     if (category) {
-      this.router.navigate(['/category/edit', category.id], { queryParams: { addSub: 1 } });
+      void this.router.navigate(['/category/edit', category.id], { queryParams: { addSub: 1 } });
     }
   }
 
@@ -565,7 +565,7 @@ export class MedicineFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/medicine']);
+    void this.router.navigate(['/medicine']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

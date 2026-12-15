@@ -378,7 +378,7 @@ export class CategoryFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/category']);
+    void this.router.navigate(['/category']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

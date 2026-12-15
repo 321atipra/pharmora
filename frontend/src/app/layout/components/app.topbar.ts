@@ -272,7 +272,7 @@ export class AppTopbarComponent {
       },
       () => {
         this.auth.logout();
-        this.router.navigate(['/auth/login']);
+        void this.router.navigate(['/auth/login']);
       },
     );
   }

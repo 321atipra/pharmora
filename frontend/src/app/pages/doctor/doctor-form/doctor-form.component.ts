@@ -137,7 +137,7 @@ export class DoctorFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/doctor']);
+    void this.router.navigate(['/doctor']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

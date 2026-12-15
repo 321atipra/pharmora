@@ -110,7 +110,7 @@ export class ReportFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/report']);
+    void this.router.navigate(['/report']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

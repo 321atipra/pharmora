@@ -185,11 +185,11 @@ export class StaffListComponent {
   }
 
   addStaff(): void {
-    this.router.navigate(['/staff/create']);
+    void this.router.navigate(['/staff/create']);
   }
 
   editStaff(row: Staff): void {
-    this.router.navigate(['/staff/edit', row.id]);
+    void this.router.navigate(['/staff/edit', row.id]);
   }
 
   confirmRemove(row: Staff): void {

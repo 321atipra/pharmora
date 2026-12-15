@@ -197,19 +197,19 @@ export class SupplierListComponent {
   }
 
   addSupplier(): void {
-    this.router.navigate(['/supplier/create']);
+    void this.router.navigate(['/supplier/create']);
   }
 
   editSupplier(row: Supplier): void {
-    this.router.navigate(['/supplier/edit', row.id]);
+    void this.router.navigate(['/supplier/edit', row.id]);
   }
 
   viewLedger(row: Supplier): void {
-    this.router.navigate(['/supplier/ledger', row.id]);
+    void this.router.navigate(['/supplier/ledger', row.id]);
   }
 
   openLedger(): void {
-    this.router.navigate(['/supplier/ledger']);
+    void this.router.navigate(['/supplier/ledger']);
   }
 
   confirmRemove(row: Supplier): void {

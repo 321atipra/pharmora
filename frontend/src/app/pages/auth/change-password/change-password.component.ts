@@ -109,7 +109,7 @@ export class ChangePasswordComponent {
       this.closed.emit();
       return;
     }
-    this.router.navigate(['/']);
+    void this.router.navigate(['/']);
   }
 
   submit(): void {

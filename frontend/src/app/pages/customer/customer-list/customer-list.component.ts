@@ -180,11 +180,11 @@ export class CustomerListComponent {
   }
 
   addCustomer(): void {
-    this.router.navigate(['/customer/create']);
+    void this.router.navigate(['/customer/create']);
   }
 
   editCustomer(row: Customer): void {
-    this.router.navigate(['/customer/edit', row.id]);
+    void this.router.navigate(['/customer/edit', row.id]);
   }
 
   confirmRemove(row: Customer): void {

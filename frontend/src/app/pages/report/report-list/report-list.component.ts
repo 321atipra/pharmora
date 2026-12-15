@@ -161,7 +161,7 @@ export class ReportListComponent {
   }
 
   generateReport(row: Report): void {
-    this.router.navigate(['/report/generate', row.id]);
+    void this.router.navigate(['/report/generate', row.id]);
   }
 
   handleAction(event: { action: string; row: Report }): void {

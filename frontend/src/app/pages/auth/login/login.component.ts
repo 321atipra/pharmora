@@ -120,6 +120,6 @@ export class LoginComponent {
     }
 
     this.auth.login(this.form.value.userName);
-    this.router.navigate(['/']);
+    void this.router.navigate(['/']);
   }
 }

@@ -194,7 +194,6 @@ export class AppProfileSidebarComponent {
     { route: '/notifications', label: 'app.title.alerts', icon: 'pi pi-bell' },
     { route: '/report', label: 'app.title.report', icon: 'pi pi-chart-bar' },
     { route: '/settings', label: 'app.title.settings', icon: 'pi pi-cog' },
-    { route: '/audit', label: 'app.title.audit', icon: 'pi pi-history' },
   ];
 
   goTo(route: string): void {
@@ -229,7 +228,7 @@ export class AppProfileSidebarComponent {
       },
       () => {
         this.auth.logout();
-        this.router.navigate(['/auth/login']);
+        void this.router.navigate(['/auth/login']);
       },
     );
   }

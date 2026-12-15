@@ -230,7 +230,7 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    this.router.navigate(['/customer']);
+    void this.router.navigate(['/customer']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

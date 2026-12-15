@@ -124,7 +124,7 @@ export class SettingsListComponent {
   }
 
   editGroup(row: SettingGroup): void {
-    this.router.navigate(['/settings/edit', row.id]);
+    void this.router.navigate(['/settings/edit', row.id]);
   }
 
   handleAction(event: { action: string; row: SettingGroup }): void {

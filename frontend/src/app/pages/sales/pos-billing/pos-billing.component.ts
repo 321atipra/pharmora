@@ -964,7 +964,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    this.router.navigate(['/sales']);
+    void this.router.navigate(['/sales']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {

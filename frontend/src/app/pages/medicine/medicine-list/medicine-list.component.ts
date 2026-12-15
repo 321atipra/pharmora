@@ -274,11 +274,11 @@ export class MedicineListComponent {
   }
 
   addMedicine(): void {
-    this.router.navigate(['/medicine/create']);
+    void this.router.navigate(['/medicine/create']);
   }
 
   editMedicine(row: Medicine): void {
-    this.router.navigate(['/medicine/edit', row.id]);
+    void this.router.navigate(['/medicine/edit', row.id]);
   }
 
   confirmRemove(row: Medicine): void {

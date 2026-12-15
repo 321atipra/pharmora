@@ -238,7 +238,7 @@ export class StaffFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/staff']);
+    void this.router.navigate(['/staff']);
   }
 
   onBreadcrumbAction(event: { action: string }): void {
