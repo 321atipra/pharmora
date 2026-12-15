@@ -38,6 +38,11 @@ import {
   PurchaseService,
 } from '@/core/service/purchase.service';
 import { SupplierService } from '@/core/service/supplier.service';
+import { StockInService } from '@/core/service/stock-in.service';
+import { SaveStockInRequest, StockInLine } from '@/core/interface/stock-in.interface';
+import { GstSlab } from '@/core/interface/medicine.interface';
+import { AppDialogService } from '@/core/service/app-dialog.service';
+import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { MedicineService } from '@/core/service/medicine.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
 import {
@@ -117,6 +122,8 @@ export class PurchaseFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(PurchaseService);
   private readonly supplierService = inject(SupplierService);
+  private readonly stockInService = inject(StockInService);
+  private readonly appDialogService = inject(AppDialogService);
   private readonly medicineService = inject(MedicineService);
   private readonly packUnitService = inject(PackUnitService);
   private readonly router = inject(Router);
@@ -653,31 +660,109 @@ export class PurchaseFormComponent implements OnInit {
       return;
     }
 
-    // REQ-PUR-01 — auto-approve within Purchase Officer limit, else Pending Approval.
-    const autoApprove = this.totals().grandTotal <= PO_AUTO_APPROVE_LIMIT;
-    const status: POStatus = autoApprove
-      ? StatusConstant.APPROVED
-      : StatusConstant.PENDING_APPROVAL;
-    const approvedBy = autoApprove
-      ? this.translate.instant('app.label.purchase.officer')
-      : '';
-    const payload = this.buildPayload(status, approvedBy);
+    // Saving a purchase is the stock-in: confirm, since posted stock can't be edited.
+    const packs = this.lineRows().reduce((n, r) => n + (Number(r.qty) || 0), 0);
+    this.appDialogService.open(
+      ConfirmDialogComponent,
+      {
+        styleClass: 'confirm-dialog primary',
+        data: {
+          header: this.translate.instant('app.label.save.stock.in'),
+          headerIcon: 'pi pi-truck',
+          message: this.translate.instant('app.label.stock.in.confirm', {
+            packs,
+            lines: this.lineRows().length,
+            total: this.totals().grandTotal.toFixed(2),
+          }),
+          submitButton: this.translate.instant('app.label.save.stock.in'),
+          submitIcon: 'pi pi-check',
+          cancelButton: this.translate.instant('app.label.cancel'),
+          cancelIcon: 'fa-solid fa-times',
+        },
+      },
+      () => this.saveAndStockIn(),
+    );
+  }
 
+  /** Save the order as Received and post its lines into stock (batches, ledger, supplier). */
+  private saveAndStockIn(): void {
+    const payload = this.buildPayload(
+      PurchaseOrderStatus.RECEIVED as POStatus,
+      this.translate.instant('app.label.purchase.officer'),
+    );
+    let poNumber: string;
     if (this.isEdit && this.editId !== null) {
       this.service.update(this.editId, payload);
+      poNumber = this.service.getById(this.editId)?.poNumber ?? '';
     } else {
-      this.service.create(payload);
+      poNumber = this.service.create(payload).poNumber;
     }
+
+    const grn = this.stockInService.post(this.buildStockIn(poNumber));
+    this.status.set(PurchaseOrderStatus.RECEIVED as POStatus);
 
     this.messageService.add({
       severity: 'success',
       summary: this.translate.instant('app.title.purchase.order'),
-      detail: this.translate.instant(
-        this.isEdit ? 'app.label.po.updated' : 'app.label.po.saved',
-      ),
+      detail: this.translate.instant('app.label.po.stocked', { po: poNumber, grn: grn.grnNumber }),
     });
+    setTimeout(() => this.router.navigate(['/purchase']), 600);
+  }
 
-    setTimeout(() => this.router.navigate(['/purchase']), 400);
+  /** The order's lines as a Stock-In receipt (quantities in packs). */
+  private buildStockIn(poNumber: string): SaveStockInRequest {
+    const raw = this.form.getRawValue();
+    const supplier = this.supplierService.getById(raw.supplierId);
+    const round2 = (n: number): number => Math.round(n * 100) / 100;
+    const lines: StockInLine[] = this.lineRows().map((r) => {
+      const medicine = r.medicineId != null ? this.medicineService.getById(r.medicineId) : undefined;
+      const perPack = r.unitsPerPack || 1;
+      return {
+        medicineId: r.medicineId as number,
+        medicineName: medicine?.brandName ?? r.brandName,
+        medicineCode: medicine ? this.medicineService.codeOf(medicine) : '',
+        packUnitId: r.packUnitId ?? 0,
+        packLabel: r.packLabel,
+        purchaseRate: Number(r.rate) || 0,
+        discountType: 'Percent',
+        discountValue: 0,
+        gstSlab: (Number(r.gstSlab) || 0) as GstSlab,
+        hsnCode: medicine?.hsnCode || '3004',
+        batches: [
+          {
+            batchNo: r.batchNo,
+            mfgDate: r.mfgDate,
+            expiryDate: r.expiryDate,
+            mrp: Number(r.mrp) || 0,
+            sellingPrice: Number(r.mrp) || 0,
+            barcode: r.barcode ?? '',
+            rack: '',
+            receivedQty: Number(r.qty) || 0,
+            // free / damaged are loose units — stock is kept in packs
+            freeQty: round2((Number(r.freeQty) || 0) / perPack),
+            rejectedQty: round2((Number(r.damagedQty) || 0) / perPack),
+          },
+        ],
+      };
+    });
+    const date = this.toIso(raw.orderDate);
+    return {
+      supplierId: raw.supplierId,
+      supplierName: supplier?.name ?? '',
+      invoiceNo: String(raw.invoiceNo ?? '').trim() || poNumber,
+      invoiceDate: date,
+      receivedDate: date,
+      store: 'Main Store',
+      remarks: [poNumber, String(raw.remarks ?? '').trim()].filter(Boolean).join(' — '),
+      lines,
+      invoiceDiscount: 0,
+      additionalCharges: 0,
+      paymentMode: null,
+      amountPaid: 0,
+      paymentDate: '',
+      paymentRef: '',
+      dueDate: '',
+    };
   }
 
   approve(): void {

@@ -906,7 +906,8 @@
       "damaged.unit": "Damaged (Unit)",
       "total.unit": "Total (Unit)",
       "free.quantity.units": "Free Qty (Units)",
-      "damaged.quantity.units": "Damaged Qty (Units)"
+      "damaged.quantity.units": "Damaged Qty (Units)",
+      "po.stocked": "{{po}} saved and stock added ({{grn}})."
     }
   }
 }

@@ -878,7 +878,8 @@
       "damaged.unit": "क्षतिग्रस्त (यूनिट)",
       "total.unit": "कुल (यूनिट)",
       "free.quantity.units": "मुफ़्त मात्रा (यूनिट)",
-      "damaged.quantity.units": "क्षतिग्रस्त मात्रा (यूनिट)"
+      "damaged.quantity.units": "क्षतिग्रस्त मात्रा (यूनिट)",
+      "po.stocked": "{{po}} सहेजा गया और स्टॉक जोड़ा गया ({{grn}})।"
     }
   }
 }

@@ -906,7 +906,8 @@
       "damaged.unit": "କ୍ଷତିଗ୍ରସ୍ତ (ୟୁନିଟ୍)",
       "total.unit": "ମୋଟ (ୟୁନିଟ୍)",
       "free.quantity.units": "ମାଗଣା ପରିମାଣ (ୟୁନିଟ୍)",
-      "damaged.quantity.units": "କ୍ଷତିଗ୍ରସ୍ତ ପରିମାଣ (ୟୁନିଟ୍)"
+      "damaged.quantity.units": "କ୍ଷତିଗ୍ରସ୍ତ ପରିମାଣ (ୟୁନିଟ୍)",
+      "po.stocked": "{{po}} ସେଭ୍ ହେଲା ଓ ଷ୍ଟକ୍ ଯୋଡାଗଲା ({{grn}})।"
     }
   }
 }

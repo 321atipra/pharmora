@@ -97,15 +97,6 @@
         "menuId": ["MN400002"]
       },
       {
-        "subMenuId": "400003",
-        "subMenuName": "Sales Returns",
-        "subMenuPosition": 3,
-        "icon": "pi pi-undo",
-        "mobileIcon": "home",
-        "routerLink": "/sales-return",
-        "menuId": ["MN400003"]
-      },
-      {
         "subMenuId": "400001",
         "subMenuName": "Customers",
         "subMenuPosition": 4,
@@ -133,15 +124,6 @@
         "menuId": ["MN500001"]
       },
       {
-        "subMenuId": "500006",
-        "subMenuName": "Stock-In",
-        "subMenuPosition": 2,
-        "icon": "pi pi-truck",
-        "mobileIcon": "home",
-        "routerLink": "/stock-in",
-        "menuId": ["MN500006"]
-      },
-      {
         "subMenuId": "500002",
         "subMenuName": "Batches",
         "subMenuPosition": 3,
@@ -158,24 +140,6 @@
         "mobileIcon": "home",
         "routerLink": "/expiry",
         "menuId": ["MN500003"]
-      },
-      {
-        "subMenuId": "500004",
-        "subMenuName": "Stock Adjustments",
-        "subMenuPosition": 5,
-        "icon": "pi pi-sliders-h",
-        "mobileIcon": "home",
-        "routerLink": "/inventory/adjustment",
-        "menuId": ["MN500004"]
-      },
-      {
-        "subMenuId": "500005",
-        "subMenuName": "Physical Counts",
-        "subMenuPosition": 6,
-        "icon": "pi pi-list-check",
-        "mobileIcon": "home",
-        "routerLink": "/inventory/count",
-        "menuId": ["MN500005"]
       }
     ]
   }
