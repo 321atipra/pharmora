@@ -1,0 +1,153 @@
+// Pharmora — PostgreSQL schema.
+// Phase 1: login user + Catalogue (categories, GST rates, pack sizes,
+// generic names / compositions, medicines and their packs).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ScheduleType {
+  OTC
+  H
+  H1
+  X
+}
+
+// ── Login ──────────────────────────────────────────────
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  code         String   @unique @db.VarChar(20)
+  email        String   @unique @db.VarChar(150)
+  phone        String?  @db.VarChar(20)
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// ── Catalogue ──────────────────────────────────────────
+
+/// parentId null = top-level Category; otherwise a Sub-Category.
+/// GST lives on sub-categories (with history), medicines inherit it.
+model Category {
+  id          Int          @id @default(autoincrement())
+  name        String       @db.VarChar(100)
+  code        String?      @db.VarChar(20)
+  description String?      @db.VarChar(500)
+  status      RecordStatus @default(ACTIVE)
+  parentId    Int?         @map("parent_id")
+  parent      Category?    @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Category[]   @relation("CategoryTree")
+  gstRates    GstRate[]
+  medicines   Medicine[]
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@unique([parentId, name])
+  @@map("categories")
+}
+
+/// A GST rate that applies from effectiveFrom until the next entry starts.
+model GstRate {
+  id            Int      @id @default(autoincrement())
+  categoryId    Int      @map("category_id")
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  rate          Int
+  effectiveFrom DateTime @map("effective_from") @db.Date
+
+  @@unique([categoryId, effectiveFrom])
+  @@map("gst_rates")
+}
+
+/// How a medicine is packed, e.g. "Strip of 10 Tablets".
+model PackUnit {
+  id        Int            @id @default(autoincrement())
+  packType  String         @map("pack_type") @db.VarChar(30)
+  quantity  Int
+  baseUnit  String         @map("base_unit") @db.VarChar(30)
+  packs     MedicinePack[]
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  @@unique([packType, quantity, baseUnit])
+  @@map("pack_units")
+}
+
+/// Generic name / active ingredient, e.g. "Paracetamol".
+model Composition {
+  id        Int                   @id @default(autoincrement())
+  name      String                @db.VarChar(100)
+  /// Lower-cased name, so "paracetamol" and "Paracetamol" can't both exist.
+  nameKey   String                @unique @map("name_key") @db.VarChar(100)
+  usedFor   String?               @map("used_for") @db.VarChar(150)
+  status    RecordStatus          @default(ACTIVE)
+  medicines MedicineComposition[]
+  createdAt DateTime              @default(now()) @map("created_at")
+  updatedAt DateTime              @updatedAt @map("updated_at")
+
+  @@map("compositions")
+}
+
+model Medicine {
+  id                   Int                   @id @default(autoincrement())
+  /// System-generated, e.g. MED-0001.
+  code                 String                @unique @db.VarChar(20)
+  brandName            String                @map("brand_name") @db.VarChar(150)
+  strength             String?               @db.VarChar(50)
+  manufacturer         String                @db.VarChar(150)
+  /// Sub-category; the top-level category is its parent.
+  subCategoryId        Int                   @map("sub_category_id")
+  subCategory          Category              @relation(fields: [subCategoryId], references: [id], onDelete: Restrict)
+  scheduleType         ScheduleType          @default(OTC) @map("schedule_type")
+  prescriptionRequired Boolean               @default(false) @map("prescription_required")
+  reorderLevel         Int                   @default(0) @map("reorder_level")
+  rackLocation         String?               @map("rack_location") @db.VarChar(50)
+  mrp                  Decimal               @default(0) @db.Decimal(10, 2)
+  status               RecordStatus          @default(ACTIVE)
+  compositions         MedicineComposition[]
+  packs                MedicinePack[]
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  @@map("medicines")
+}
+
+/// Which generic names a medicine contains, in display order.
+model MedicineComposition {
+  medicineId    Int         @map("medicine_id")
+  medicine      Medicine    @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  compositionId Int         @map("composition_id")
+  composition   Composition @relation(fields: [compositionId], references: [id], onDelete: Restrict)
+  position      Int         @default(0)
+
+  @@id([medicineId, compositionId])
+  @@map("medicine_compositions")
+}
+
+/// One pack the store buys / sells a medicine in.
+model MedicinePack {
+  id           Int      @id @default(autoincrement())
+  medicineId   Int      @map("medicine_id")
+  medicine     Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  packUnitId   Int      @map("pack_unit_id")
+  packUnit     PackUnit @relation(fields: [packUnitId], references: [id], onDelete: Restrict)
+  /// Dosage form of this pack: Tablet, Syrup…
+  medicineType String   @map("medicine_type") @db.VarChar(30)
+  /// System-generated, e.g. MED-0001-P1.
+  sku          String   @unique @db.VarChar(30)
+  barcode      String?  @unique @db.VarChar(50)
+  hsnCode      String   @map("hsn_code") @db.VarChar(10)
+
+  @@map("medicine_packs")
+}

@@ -1,0 +1,417 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Analgesics",
+      "parentId": null,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "name": "Antibiotics",
+      "parentId": null,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "name": "Antacids",
+      "parentId": null,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "name": "Vitamins",
+      "parentId": null,
+      "gst": 18,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "name": "Antidiabetics",
+      "parentId": null,
+      "gst": 5,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 6,
+      "name": "Psychotropics",
+      "parentId": null,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 7,
+      "name": "Herbal",
+      "parentId": null,
+      "gst": 18,
+      "code": null,
+      "status": "Inactive"
+    },
+    {
+      "id": 101,
+      "name": "Antipyretics",
+      "parentId": 1,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 102,
+      "name": "NSAIDs",
+      "parentId": 1,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 103,
+      "name": "Penicillins",
+      "parentId": 2,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 104,
+      "name": "Macrolides",
+      "parentId": 2,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 105,
+      "name": "Cephalosporins",
+      "parentId": 2,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 106,
+      "name": "Proton Pump Inhibitors",
+      "parentId": 3,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 107,
+      "name": "H2 Blockers",
+      "parentId": 3,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 108,
+      "name": "Fat Soluble",
+      "parentId": 4,
+      "gst": 18,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 109,
+      "name": "Water Soluble",
+      "parentId": 4,
+      "gst": 18,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 110,
+      "name": "Biguanides",
+      "parentId": 5,
+      "gst": 5,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 111,
+      "name": "Insulins",
+      "parentId": 5,
+      "gst": 5,
+      "code": null,
+      "status": "Active"
+    },
+    {
+      "id": 112,
+      "name": "Benzodiazepines",
+      "parentId": 6,
+      "gst": 12,
+      "code": null,
+      "status": "Active"
+    }
+  ],
+  "compositions": [
+    {
+      "name": "Aceclofenac",
+      "usedFor": null
+    },
+    {
+      "name": "Albendazole",
+      "usedFor": null
+    },
+    {
+      "name": "Alprazolam",
+      "usedFor": null
+    },
+    {
+      "name": "Ambroxol",
+      "usedFor": null
+    },
+    {
+      "name": "Amlodipine",
+      "usedFor": "High blood pressure"
+    },
+    {
+      "name": "Amoxicillin",
+      "usedFor": "Bacterial infections"
+    },
+    {
+      "name": "Atorvastatin",
+      "usedFor": "High cholesterol"
+    },
+    {
+      "name": "Azithromycin",
+      "usedFor": "Bacterial infections"
+    },
+    {
+      "name": "Caffeine",
+      "usedFor": null
+    },
+    {
+      "name": "Calcium Carbonate",
+      "usedFor": null
+    },
+    {
+      "name": "Cefixime",
+      "usedFor": null
+    },
+    {
+      "name": "Cetirizine",
+      "usedFor": "Allergy"
+    },
+    {
+      "name": "Chlorpheniramine",
+      "usedFor": null
+    },
+    {
+      "name": "Cholecalciferol (Vitamin D3)",
+      "usedFor": null
+    },
+    {
+      "name": "Ciprofloxacin",
+      "usedFor": null
+    },
+    {
+      "name": "Clavulanic Acid",
+      "usedFor": null
+    },
+    {
+      "name": "Clopidogrel",
+      "usedFor": null
+    },
+    {
+      "name": "Dextromethorphan",
+      "usedFor": null
+    },
+    {
+      "name": "Diclofenac",
+      "usedFor": null
+    },
+    {
+      "name": "Domperidone",
+      "usedFor": null
+    },
+    {
+      "name": "Doxycycline",
+      "usedFor": null
+    },
+    {
+      "name": "Folic Acid",
+      "usedFor": null
+    },
+    {
+      "name": "Glimepiride",
+      "usedFor": null
+    },
+    {
+      "name": "Guaifenesin",
+      "usedFor": null
+    },
+    {
+      "name": "Ibuprofen",
+      "usedFor": "Pain, inflammation"
+    },
+    {
+      "name": "Insulin Glargine",
+      "usedFor": null
+    },
+    {
+      "name": "Levocetirizine",
+      "usedFor": null
+    },
+    {
+      "name": "Losartan",
+      "usedFor": null
+    },
+    {
+      "name": "Metformin",
+      "usedFor": "Type 2 diabetes"
+    },
+    {
+      "name": "Metronidazole",
+      "usedFor": null
+    },
+    {
+      "name": "Montelukast",
+      "usedFor": null
+    },
+    {
+      "name": "Multivitamin",
+      "usedFor": null
+    },
+    {
+      "name": "Omeprazole",
+      "usedFor": null
+    },
+    {
+      "name": "Ondansetron",
+      "usedFor": null
+    },
+    {
+      "name": "Oral Rehydration Salts",
+      "usedFor": null
+    },
+    {
+      "name": "Pantoprazole",
+      "usedFor": "Acidity, ulcers"
+    },
+    {
+      "name": "Paracetamol",
+      "usedFor": "Fever, pain"
+    },
+    {
+      "name": "Phenylephrine",
+      "usedFor": null
+    },
+    {
+      "name": "Ranitidine",
+      "usedFor": null
+    },
+    {
+      "name": "Rosuvastatin",
+      "usedFor": null
+    },
+    {
+      "name": "Salbutamol",
+      "usedFor": "Asthma"
+    },
+    {
+      "name": "Telmisartan",
+      "usedFor": null
+    },
+    {
+      "name": "Zinc",
+      "usedFor": null
+    }
+  ],
+  "packUnits": [
+    {
+      "packType": "Strip",
+      "quantity": 10,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Strip",
+      "quantity": 15,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Strip",
+      "quantity": 30,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Strip",
+      "quantity": 10,
+      "baseUnit": "Capsules"
+    },
+    {
+      "packType": "Bottle",
+      "quantity": 60,
+      "baseUnit": "ml"
+    },
+    {
+      "packType": "Bottle",
+      "quantity": 100,
+      "baseUnit": "ml"
+    },
+    {
+      "packType": "Bottle",
+      "quantity": 200,
+      "baseUnit": "ml"
+    },
+    {
+      "packType": "Tube",
+      "quantity": 15,
+      "baseUnit": "g"
+    },
+    {
+      "packType": "Tube",
+      "quantity": 30,
+      "baseUnit": "g"
+    },
+    {
+      "packType": "Vial",
+      "quantity": 10,
+      "baseUnit": "ml"
+    },
+    {
+      "packType": "Sachet",
+      "quantity": 1,
+      "baseUnit": "Units"
+    },
+    {
+      "packType": "Bottle",
+      "quantity": 30,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Box",
+      "quantity": 100,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Bottle",
+      "quantity": 30,
+      "baseUnit": "Capsules"
+    },
+    {
+      "packType": "Strip",
+      "quantity": 6,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Strip",
+      "quantity": 20,
+      "baseUnit": "Tablets"
+    },
+    {
+      "packType": "Box",
+      "quantity": 4,
+      "baseUnit": "Units"
+    }
+  ]
+}

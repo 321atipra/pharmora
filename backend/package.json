@@ -1,7 +1,7 @@
 {
-  "name": "backend",
+  "name": "pharmora-backend",
   "version": "0.0.1",
-  "description": "",
+  "description": "Pharmora API (NestJS + PostgreSQL)",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
@@ -17,9 +17,16 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node --env-file=.env -r ts-node/register prisma/seed.ts",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@neon/config": "^1.14.22",
+    "@neon/env": "^2.1.25",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",
