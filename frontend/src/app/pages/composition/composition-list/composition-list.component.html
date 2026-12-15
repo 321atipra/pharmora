@@ -1,0 +1,117 @@
+<p-toast />
+
+<app-breadcrumbs
+  icon="fa-solid fa-flask"
+  [title]="'app.title.generic.names' | translate"
+  [subtitle]="'app.title.generic.names.subtitle' | translate"
+>
+  <app-common-filters
+    mode="popup"
+    [fields]="FILTER_FIELDS"
+    [(value)]="filters"
+    (search)="search()"
+    (reset)="reset()"
+  ></app-common-filters>
+  <span class="page-head-sep"></span>
+  <app-common-export [buttons]="buttons" (action)="onExport($event)" [outlined]="true" />
+</app-breadcrumbs>
+
+<div [ngClass]="!isMobile ? 'list-card' : 'p-0 mt-2'">
+  <app-common-table
+    [data]="rows()"
+    [totalRecords]="rows().length"
+    [config]="TABLE_CONFIG"
+    (actionClick)="handleAction($event)"
+  ></app-common-table>
+</div>
+
+<!-- Add / Edit generic name -->
+<p-dialog
+  [visible]="dialogOpen()"
+  (visibleChange)="dialogOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="composition-dialog"
+  appendTo="body"
+>
+  <ng-template #header>
+    <div class="composition-dialog__head">
+      <span class="composition-dialog__icon"><i class="fa-solid fa-flask"></i></span>
+      {{ (editId !== null ? "app.title.edit.generic.name" : "app.title.add.generic.name") | translate }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="grid formgrid">
+      <div class="col-12 md:col-8 field">
+        <label class="required-field" for="compositionName">
+          {{ "app.label.generic.name" | translate }}
+        </label>
+        <input
+          pInputText
+          id="compositionName"
+          formControlName="name"
+          class="w-full"
+          [maxlength]="nameMax"
+          [placeholder]="'app.placeholder.generic.composition' | translate"
+        />
+        @if (hasError("name")) {
+          <small class="p-error">{{ "app.error.generic.name" | translate }}</small>
+        } @else if (hasError("name", "maxlength")) {
+          <small class="p-error">{{ "app.error.name.max" | translate }}</small>
+        } @else if (hasError("name", "duplicate")) {
+          <small class="p-error">{{ "app.error.generic.name.duplicate" | translate }}</small>
+        } @else if (nameLocked) {
+          <small class="field-hint">{{ "app.label.generic.name.locked" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 md:col-4 field">
+        <label class="required-field" for="compositionStatus">
+          {{ "app.label.status" | translate }}
+        </label>
+        <app-wrap-select
+          id="compositionStatus"
+          formControlName="status"
+          [options]="statusOptions"
+          [placeholder]="'app.placeholder.status' | translate"
+        />
+        @if (hasError("status")) {
+          <small class="p-error">{{ "app.error.status" | translate }}</small>
+        }
+      </div>
+
+      <div class="col-12 field">
+        <label for="compositionUsedFor">{{ "app.label.used.for" | translate }}</label>
+        <input
+          pInputText
+          id="compositionUsedFor"
+          formControlName="usedFor"
+          class="w-full"
+          [maxlength]="usedForMax"
+          [placeholder]="'app.placeholder.used.for' | translate"
+        />
+        @if (hasError("usedFor", "maxlength")) {
+          <small class="p-error">{{ "app.error.used.for.max" | translate }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="composition-dialog__actions">
+      <p-button
+        type="button"
+        [label]="'app.label.cancel' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="dialogOpen.set(false)"
+      />
+      <p-button
+        type="submit"
+        [label]="(editId !== null ? 'app.label.update' : 'app.label.save') | translate"
+        icon="pi pi-save"
+      />
+    </div>
+  </form>
+</p-dialog>

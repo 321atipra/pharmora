@@ -111,37 +111,35 @@
                       (change)="onNativeFileUpload($event, row, col.field)"
                     />
 
-                    <a
-                      class="text-sm flex align-items-center gap-1 cursor-pointer"
+                    <button
+                      type="button"
+                      class="btn-reset text-sm flex align-items-center gap-1 cursor-pointer"
                       [ngClass]="
                         row[col.field] ? 'text-primary' : 'text-400 cursor-not-allowed'
                       "
-                      role="button"
-                      tabindex="0"
+                      [disabled]="!row[col.field]"
                       [attr.aria-label]="'app.label.view' | translate"
-                      (click)="row[col.field] && previewFile(row[col.field])"
-                      (keydown.enter)="row[col.field] && previewFile(row[col.field])"
+                      (click)="previewFile(row[col.field])"
                     >
                       <i class="pi" [ngClass]="row[col.field] ? 'pi-eye' : 'pi-eye-slash'"> </i>
-                    </a>
+                    </button>
                   </div>
                 </ng-template>
 
                 <!-- READ MODE -->
                 <ng-template pTemplate="output">
                   @if (col.documentCountField; as docField) {
-                    <a
-                      class="text-sm flex align-items-center gap-2 cursor-pointer"
+                    <button
+                      type="button"
+                      class="btn-reset text-sm flex align-items-center gap-2 cursor-pointer"
                       [ngClass]="
                         row[docField]?.length
                           ? 'text-primary'
                           : 'text-400 cursor-not-allowed'
                       "
-                      role="button"
-                      tabindex="0"
+                      [disabled]="!row[docField]?.length"
                       [attr.aria-label]="'app.label.view' | translate"
-                      (click)="row[docField]?.length && onView(row)"
-                      (keydown.enter)="row[docField]?.length && onView(row)"
+                      (click)="onView(row)"
                     >
                       <i
                         class="pi"
@@ -152,18 +150,16 @@
                           ({{ row[docField].length }})
                         </span>
                       }
-                    </a>
+                    </button>
                   } @else {
-                    <a
-                      class="text-sm flex align-items-center gap-1 cursor-pointer text-primary"
-                      role="button"
-                      tabindex="0"
+                    <button
+                      type="button"
+                      class="btn-reset text-sm flex align-items-center gap-1 cursor-pointer text-primary"
                       [attr.aria-label]="'app.label.view' | translate"
                       (click)="onView(row)"
-                      (keydown.enter)="onView(row)"
                     >
                       <i class="pi pi-eye"></i>
-                    </a>
+                    </button>
                   }
                 </ng-template>
               </p-cellEditor>

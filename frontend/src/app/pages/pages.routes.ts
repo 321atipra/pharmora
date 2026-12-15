@@ -27,6 +27,12 @@ export default [
       import('./category/category.routes').then((m) => m.default),
   },
   {
+    path: 'composition',
+    data: { breadcrumb: 'Generic Names' },
+    loadChildren: () =>
+      import('./composition/composition.routes').then((m) => m.default),
+  },
+  {
     path: 'pack-size',
     data: { breadcrumb: 'Pack Sizes' },
     loadChildren: () =>

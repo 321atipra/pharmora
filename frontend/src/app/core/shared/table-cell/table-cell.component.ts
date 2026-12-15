@@ -23,6 +23,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CommentHistoryComponent } from '../comment-history/comment-history.component';
 
 @Component({
@@ -39,6 +40,7 @@ import { CommentHistoryComponent } from '../comment-history/comment-history.comp
     TagModule,
     OverlayPanelModule,
     CommentHistoryComponent,
+    TranslatePipe,
   ],
   templateUrl: './table-cell.component.html',
   styleUrl: './table-cell.component.scss',

@@ -215,7 +215,11 @@
       "keep.account.secure": "अपना खाता सुरक्षित रखें",
       "keep.account.secure.subtitle": "अपना डेटा सुरक्षित रखने के लिए पासवर्ड नियमित रूप से बदलें।",
       "stock": "उपलब्ध स्टॉक",
-      "stock.subtitle": "आपके स्टोर में अभी उपलब्ध दवाइयाँ"
+      "stock.subtitle": "आपके स्टोर में अभी उपलब्ध दवाइयाँ",
+      "generic.names": "जेनेरिक नाम",
+      "generic.names.subtitle": "दवा जोड़ते समय चुने जा सकने वाले सक्रिय घटक।",
+      "add.generic.name": "जेनेरिक नाम जोड़ें",
+      "edit.generic.name": "जेनेरिक नाम संपादित करें"
     }
   }
 }

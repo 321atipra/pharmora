@@ -903,7 +903,12 @@
       "batch.wise.stock": "बैच-वार स्टॉक",
       "no.batches": "इस दवा का अभी कोई बैच नहीं है।",
       "pin.menu": "मेनू पिन करें",
-      "select": "चुनें"
+      "select": "चुनें",
+      "used.for": "उपयोग",
+      "generic.name.saved": "जेनेरिक नाम सहेजा गया",
+      "generic.name.updated": "जेनेरिक नाम अपडेट किया गया",
+      "generic.name.deleted": "जेनेरिक नाम हटाया गया",
+      "generic.name.locked": "दवाइयाँ इस नाम का उपयोग करती हैं, इसलिए इसका नाम नहीं बदला जा सकता।"
     }
   }
 }

@@ -28,8 +28,9 @@
         @if (comments.length > 0) {
         <ul class="comment-history-list" style="margin: 0; padding: 0; list-style: none">
             @for (c of comments; track $index) {
-            <li class="notification-row" role="button" tabindex="0" [ngClass]="{ 'unread-notification': c.isUnread }" (click)="onNotificationRowClick(c)" (keydown.enter)="onNotificationRowClick(c)">
-                <div class="flex items-center gap-2 mb-1">
+            <li>
+              <button type="button" class="btn-reset notification-row w-full text-left" [ngClass]="{ 'unread-notification': c.isUnread }" (click)="onNotificationRowClick(c)">
+                <span class="flex items-center gap-2 mb-1">
                     <i class="fas fa-user-circle" style="color: #1976d2; font-size: 1.2em"></i>
                     <span class="font-semibold" style="color: #1976d2">
                       {{ c.user }}
@@ -37,10 +38,11 @@
                     <span class="text-xs text-gray-500" style="margin-left: auto">
                       {{ c.date | date: 'd MMM y, h:mm a' }}
                     </span>
-                </div>
-                <div class="text-gray-800 text-sm" style="margin-left: 2.1em; line-height: 1.5">
+                </span>
+                <span class="block text-gray-800 text-sm" style="margin-left: 2.1em; line-height: 1.5">
                   {{ c.text }}
-                </div>
+                </span>
+              </button>
             </li>
             }
         </ul>

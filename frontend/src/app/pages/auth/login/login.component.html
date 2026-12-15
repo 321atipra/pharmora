@@ -167,15 +167,15 @@
                 [placeholder]="'app.placeholder.password' | translate"
                 autocomplete="current-password"
               />
-              <i
-                class="pi password-toggle"
-                [class.pi-eye]="showPassword()"
-                [class.pi-eye-slash]="!showPassword()"
+              <button
+                type="button"
+                class="btn-reset password-toggle"
+                [attr.aria-label]="'app.label.show.password' | translate"
+                [attr.aria-pressed]="showPassword()"
                 (click)="togglePassword()"
-                (keydown.enter)="togglePassword()"
-                tabindex="0"
-                role="button"
-              ></i>
+              >
+                <i class="pi" [class.pi-eye]="showPassword()" [class.pi-eye-slash]="!showPassword()"></i>
+              </button>
             </div>
             @if (submitted() && hasError("password")) {
               <small class="auth-error">{{

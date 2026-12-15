@@ -269,7 +269,10 @@
       "registration.no": "Registration number is required.",
       "registration.no.max": "Registration number cannot exceed 30 characters.",
       "registration.no.duplicate": "This registration number is already used by another doctor.",
-      "password.rule": "Password must be at least 8 characters and include a letter, number and a special character."
+      "password.rule": "Password must be at least 8 characters and include a letter, number and a special character.",
+      "generic.name.duplicate": "This generic name already exists.",
+      "generic.name.in.use": "Medicines use this generic name. Mark it Inactive instead.",
+      "used.for.max": "Used for cannot exceed 150 characters."
     }
   }
 }

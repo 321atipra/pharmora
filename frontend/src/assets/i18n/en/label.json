@@ -931,7 +931,12 @@
       "batch.wise.stock": "Batch-wise Stock",
       "no.batches": "No batches for this medicine yet.",
       "pin.menu": "Pin menu",
-      "select": "Select"
+      "select": "Select",
+      "used.for": "Used For",
+      "generic.name.saved": "Generic name saved",
+      "generic.name.updated": "Generic name updated",
+      "generic.name.deleted": "Generic name deleted",
+      "generic.name.locked": "Medicines use this name, so it cannot be renamed."
     }
   }
 }

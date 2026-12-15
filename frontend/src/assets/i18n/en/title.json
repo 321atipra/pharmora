@@ -215,7 +215,11 @@
       "keep.account.secure": "Keep Your Account Secure",
       "keep.account.secure.subtitle": "Update your password regularly to keep your data safe.",
       "stock": "Available Stock",
-      "stock.subtitle": "Medicines available in your store right now"
+      "stock.subtitle": "Medicines available in your store right now",
+      "generic.names": "Generic Names",
+      "generic.names.subtitle": "Active ingredients you can pick when adding a medicine.",
+      "add.generic.name": "Add Generic Name",
+      "edit.generic.name": "Edit Generic Name"
     }
   }
 }

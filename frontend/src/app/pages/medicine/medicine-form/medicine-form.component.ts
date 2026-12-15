@@ -32,6 +32,7 @@ import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dia
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { MedicineService } from '@/core/service/medicine.service';
+import { CompositionService } from '@/core/service/composition.service';
 import { CategoryService } from '@/core/service/category.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
 import {
@@ -56,7 +57,6 @@ import {
   MedicinePackType,
   MedicinePrescriptionRequired,
   MedicineScheduleType,
-  MEDICINE_COMPOSITIONS,
   MEDICINE_TYPES,
   MEDICINE_TYPE_UNITS,
 } from '@/core/constrains/medicine.constant';
@@ -178,6 +178,7 @@ function packsValidator(packs: PackUnitService): ValidatorFn {
 export class MedicineFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(MedicineService);
+  private readonly compositionService = inject(CompositionService);
   private readonly categoryService = inject(CategoryService);
   private readonly packUnitService = inject(PackUnitService);
   private readonly appDialogService = inject(AppDialogService);
@@ -293,7 +294,7 @@ export class MedicineFormComponent implements OnInit {
       const key = name.trim().toLowerCase();
       if (key && !names.has(key)) names.set(key, name.trim());
     };
-    MEDICINE_COMPOSITIONS.forEach(add);
+    this.compositionService.activeNames().forEach(add);
     this.service.getAll().forEach((m) => splitComposition(m.genericName).forEach(add));
     extra.forEach(add);
     return [...names.values()]

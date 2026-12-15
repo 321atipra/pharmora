@@ -16,9 +16,18 @@
         "menuId": ["MN200001"]
       },
       {
+        "subMenuId": "200006",
+        "subMenuName": "Generic Names",
+        "subMenuPosition": 2,
+        "icon": "pi pi-sitemap",
+        "mobileIcon": "home",
+        "routerLink": "/composition",
+        "menuId": ["MN200006"]
+      },
+      {
         "subMenuId": "200002",
         "subMenuName": "Categories",
-        "subMenuPosition": 2,
+        "subMenuPosition": 3,
         "icon": "pi pi-th-large",
         "mobileIcon": "home",
         "routerLink": "/category",
@@ -27,7 +36,7 @@
       {
         "subMenuId": "200003",
         "subMenuName": "Pack Sizes",
-        "subMenuPosition": 3,
+        "subMenuPosition": 4,
         "icon": "pi pi-inbox",
         "mobileIcon": "home",
         "routerLink": "/pack-size",

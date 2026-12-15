@@ -97,12 +97,10 @@ import { environment } from '../../../environments/environment';
 
       <!-- User Footer -->
       @if (!layoutService.isSlimPlus()) {
-        <div
-          class="sidebar-footer"
-          role="button"
-          tabindex="0"
+        <button
+          type="button"
+          class="btn-reset sidebar-footer"
           (click)="openUserMenu($event)"
-          (keydown.enter)="openUserMenu($event)"
         >
           <p-avatar
             [label]="getUserInitials()"
@@ -112,15 +110,15 @@ import { environment } from '../../../environments/environment';
             [style]="{ 'background-color': '#14b8a6', color: '#ffffff' }"
           >
           </p-avatar>
-          <div class="user-info gap-2">
+          <span class="user-info gap-2">
             <span class="user-name">{{ userName }}</span>
             <span class="user-role">{{
               'app.label.administrator' | translate
             }}</span>
-          </div>
+          </span>
           <!-- shown in the top-menu layout only (see _sidebar_horizontal.scss) -->
           <i class="pi pi-angle-down user-menu-caret"></i>
-        </div>
+        </button>
       }
     </div>
 

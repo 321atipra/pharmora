@@ -47,25 +47,23 @@ import { ProfileDialogService } from '../../core/service/profile-dialog.service'
           <!-- Pages that are not in the main menu -->
           @for (link of QUICK_LINKS; track link.route) {
             <li>
-              <a
+              <button
+                type="button"
                 (click)="goTo(link.route)"
-                (keydown.enter)="goTo(link.route)"
-                tabindex="0"
-                class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
+                class="btn-reset w-full text-left cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
               >
                 <span><i [class]="link.icon + ' text-xl text-primary'"></i></span>
                 <div class="ml-4">
                   <span class="font-semibold">{{ link.label | translate }}</span>
                 </div>
-              </a>
+              </button>
             </li>
           }
           <li>
-            <a
+            <button
+              type="button"
               (click)="viewStore()"
-              (keydown.enter)="viewStore()"
-              tabindex="0"
-              class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
+              class="btn-reset w-full text-left cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
             >
               <span><i class="pi pi-shop text-xl text-primary"></i></span>
               <div class="ml-4">
@@ -73,15 +71,13 @@ import { ProfileDialogService } from '../../core/service/profile-dialog.service'
                   'app.label.store.information' | translate
                 }}</span>
               </div>
-            </a>
+            </button>
           </li>
           <li>
-            <a
-              role="button"
-              tabindex="0"
+            <button
+              type="button"
               (click)="changePassword()"
-              (keydown.enter)="changePassword()"
-              class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
+              class="btn-reset w-full text-left cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
             >
               <span><i class="pi pi-lock text-xl text-primary"></i></span>
               <div class="ml-4">
@@ -89,15 +85,13 @@ import { ProfileDialogService } from '../../core/service/profile-dialog.service'
                   'app.label.change.password' | translate
                 }}</span>
               </div>
-            </a>
+            </button>
           </li>
           <li>
-            <a
-              role="button"
-              tabindex="0"
+            <button
+              type="button"
               (click)="confirmLogout()"
-              (keydown.enter)="confirmLogout()"
-              class="cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
+              class="btn-reset w-full text-left cursor-pointer flex mb-4 p-4 align-items-center border-1 surface-border border-round hover:surface-100 transition-colors transition-duration-150"
             >
               <span
                 ><i
@@ -112,7 +106,7 @@ import { ProfileDialogService } from '../../core/service/profile-dialog.service'
                   >{{ 'app.label.sign.out' | translate }}</span
                 >
               </div>
-            </a>
+            </button>
           </li>
         </ul>
       </div>

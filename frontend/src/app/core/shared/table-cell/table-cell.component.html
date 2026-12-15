@@ -61,9 +61,10 @@
         }
       </span>
       @if (isNotifyColumn(col, row)) {
-      <i class="pi pi-bell text-orange-500" role="button" tabindex="0" (click)="onNotifyClick(row, col, $event)"
-        (keypress.space)="showCommentHistory($event, row)" (keydown.enter)="showCommentHistory($event, row)"
-        pBadge severity="danger" tooltipPosition="top"></i>
+      <button type="button" class="btn-reset" [attr.aria-label]="'app.label.comments' | translate"
+        (click)="onNotifyClick(row, col, $event)">
+        <i class="pi pi-bell text-orange-500" pBadge severity="danger" tooltipPosition="top"></i>
+      </button>
       }
       <app-comment-history #commentHistoryOverlay [comments]="getCommentsForActivity()"
         (notificationClick)="onNotificationRowClick($event)" (markAllClicked)="onMarkAllRead($event)">
