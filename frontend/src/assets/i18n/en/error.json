@@ -279,7 +279,8 @@
       "value.duplicate": "This value already exists for this type.",
       "sort.order.min": "Order can’t be negative.",
       "lookup.system": "Built-in values can’t be deleted.",
-      "lookup.in.use": "Records use this value, so it can’t be deleted — make it inactive instead."
+      "lookup.in.use": "Records use this value, so it can’t be deleted — make it inactive instead.",
+      "qty.exceeds.stock": "Only {{qty}} in stock for this batch."
     }
   }
 }

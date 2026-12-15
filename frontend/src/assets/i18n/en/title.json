@@ -223,7 +223,8 @@
       "master.data": "Master Data",
       "master.data.subtitle": "Dropdown values used across the app — medicine types, GST slabs, payment terms…",
       "add.value": "Add Value",
-      "edit.value": "Edit Value"
+      "edit.value": "Edit Value",
+      "printed.invoice": "Printed Invoice"
     }
   }
 }
