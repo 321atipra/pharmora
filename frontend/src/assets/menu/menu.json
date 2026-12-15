@@ -1,7 +1,7 @@
 [
   {
     "menuId": "200000",
-    "menuName": "SETUP",
+    "menuName": "CATALOGUE",
     "menuPosition": 5,
     "icon": "pi pi-book",
     "mobileIcon": "home",
@@ -32,11 +32,20 @@
         "mobileIcon": "home",
         "routerLink": "/pack-size",
         "menuId": ["MN200003"]
-      },
+      }
+    ]
+  },
+  {
+    "menuId": "700000",
+    "menuName": "DIRECTORY",
+    "menuPosition": 6,
+    "icon": "pi pi-users",
+    "mobileIcon": "home",
+    "subMenuResponse": [
       {
         "subMenuId": "200005",
         "subMenuName": "Doctors",
-        "subMenuPosition": 4,
+        "subMenuPosition": 1,
         "icon": "pi pi-user-plus",
         "mobileIcon": "home",
         "routerLink": "/doctor",
@@ -45,7 +54,7 @@
       {
         "subMenuId": "700001",
         "subMenuName": "Staff",
-        "subMenuPosition": 6,
+        "subMenuPosition": 2,
         "icon": "pi pi-id-card",
         "mobileIcon": "home",
         "routerLink": "/staff",
