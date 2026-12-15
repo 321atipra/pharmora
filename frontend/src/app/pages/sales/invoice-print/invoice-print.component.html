@@ -1,0 +1,144 @@
+@let inv = invoice();
+@let s = store();
+<div
+  class="inv-sheet"
+  [class.inv-cancelled]="cancelled()"
+>
+  @if (cancelled()) {
+    <div class="inv-watermark" aria-hidden="true">
+      {{ "app.label.cancelled" | translate }}
+    </div>
+  }
+
+  <!-- Header: store on the left, bill details on the right -->
+  <div class="inv-head">
+    <div class="inv-store">
+      <div class="inv-store-name">{{ s.storeName }}</div>
+      @if (s.address) {
+        <div class="inv-pre">{{ s.address }}</div>
+      }
+      @if (s.phone) {
+        <div>{{ "app.label.phone" | translate }}: {{ s.phone }}</div>
+      }
+      @if (s.drugLicenseNo) {
+        <div>{{ "app.label.dl.no" | translate }}: {{ s.drugLicenseNo }}</div>
+      }
+      @if (s.gstin) {
+        <div>{{ "app.label.gstin" | translate }}: {{ s.gstin }}</div>
+      }
+    </div>
+    <div class="inv-meta">
+      <div class="inv-title">
+        {{ "app.label.tax.invoice" | translate }}
+        @if (cancelled()) {
+          <span class="inv-cancel-tag">{{ "app.label.cancelled" | translate }}</span>
+        }
+      </div>
+      <div>{{ "app.label.invoice" | translate }}: <strong>{{ inv.invoiceNumber }}</strong></div>
+      <div>{{ "app.label.date" | translate }}: {{ inv.invoiceDate | date: "dd/MM/yyyy" }}</div>
+      <div>{{ "app.label.time" | translate }}: {{ printedAt() | date: "HH:mm:ss" }}</div>
+      <div>{{ "app.label.patient.name" | translate }}: <strong>{{ inv.customerName }}</strong></div>
+      @if (inv.prescriptionRef?.doctorName) {
+        <div>{{ "app.label.doctor.short" | translate }}: {{ inv.prescriptionRef?.doctorName }}</div>
+      }
+    </div>
+  </div>
+
+  <!-- Items -->
+  <table class="inv-table">
+    <thead>
+      <tr>
+        <th class="c">{{ "app.label.sl.no" | translate }}</th>
+        <th>{{ "app.label.hsn" | translate }}</th>
+        <th class="l">{{ "app.label.product" | translate }}</th>
+        <th>{{ "app.label.pack" | translate }}</th>
+        <th class="l">{{ "app.label.batch" | translate }}</th>
+        <th>{{ "app.label.exp.dt" | translate }}</th>
+        <th class="r">{{ "app.label.mrp" | translate }}</th>
+        <th class="r">{{ "app.label.qty" | translate }}</th>
+        <th class="r">{{ "app.label.amount" | translate }}</th>
+        <th class="r">{{ "app.label.cgst.pct" | translate }}</th>
+        <th class="r">{{ "app.label.sgst.pct" | translate }}</th>
+        <th class="r">{{ "app.label.total" | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of inv.items; track $index; let i = $index) {
+        <tr>
+          <td class="c">{{ i + 1 }}</td>
+          <td>{{ item.hsnCode ?? "" }}</td>
+          <td class="l">{{ item.medicineName }}</td>
+          <td>{{ packOf(item) }}</td>
+          <td class="l">{{ item.batchNo }}</td>
+          <td>{{ item.expiryDate | date: "MM/yy" }}</td>
+          <td class="r">{{ item.printedMrp ?? item.mrp | number: "1.2-2" }}</td>
+          <td class="r">{{ item.qty }}</td>
+          <td class="r">{{ item.taxableValue ?? 0 | number: "1.2-2" }}</td>
+          <td class="r">{{ halfRate(item.gstSlab) | number: "1.1-2" }}</td>
+          <td class="r">{{ halfRate(item.gstSlab) | number: "1.1-2" }}</td>
+          <td class="r">{{ item.lineTotal | number: "1.2-2" }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <!-- Tax summary + bill value -->
+  <table class="inv-foot">
+    <thead>
+      <tr>
+        <th class="l"></th>
+        <th class="r">{{ "app.label.tot.taxable" | translate }}</th>
+        <th class="r">{{ "app.label.tot.cgst" | translate }}</th>
+        <th class="r">{{ "app.label.tot.sgst" | translate }}</th>
+        <th class="r">{{ "app.label.disc" | translate }}</th>
+        <th class="r">{{ "app.label.round.off.short" | translate }}</th>
+        <th class="r">{{ "app.label.bill.value" | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (g of inv.gstSummary; track g.gstRate; let first = $first) {
+        <tr>
+          <td class="l">{{ "app.label.on.gst.rate" | translate: { rate: (g.gstRate | number: "1.1-2") } }}</td>
+          <td class="r">{{ g.taxable | number: "1.2-2" }}</td>
+          <td class="r">{{ g.cgst | number: "1.2-2" }}</td>
+          <td class="r">{{ g.sgst | number: "1.2-2" }}</td>
+          @if (first) {
+            <td class="r">{{ discount() | number: "1.2-2" }}</td>
+            <td class="r">{{ inv.roundOff | number: "1.2-2" }}</td>
+            <td class="r inv-bill-value">{{ inv.grandTotal | number: "1.2-2" }}</td>
+          } @else {
+            <td></td>
+            <td></td>
+            <td></td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="l"></td>
+          <td class="r">{{ inv.taxableTotal | number: "1.2-2" }}</td>
+          <td class="r">0.00</td>
+          <td class="r">0.00</td>
+          <td class="r">{{ discount() | number: "1.2-2" }}</td>
+          <td class="r">{{ inv.roundOff | number: "1.2-2" }}</td>
+          <td class="r inv-bill-value">{{ inv.grandTotal | number: "1.2-2" }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="inv-words">
+    {{ "app.label.rupees.in.words" | translate: { words: words() } }}
+  </div>
+
+  <div class="inv-bottom">
+    <div class="inv-notes">
+      <div>{{ "app.label.goods.not.refundable" | translate }}</div>
+      <div class="inv-accept">{{ "app.label.accept.cards" | translate }}</div>
+    </div>
+    <div class="inv-sign">
+      <div>{{ "app.label.for.store" | translate: { store: s.storeName } }}</div>
+      <div class="inv-sign-space"></div>
+      <div class="inv-sign-line">{{ "app.label.authorised.signatory" | translate }}</div>
+    </div>
+  </div>
+</div>

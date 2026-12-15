@@ -17,10 +17,17 @@ export interface StockLedgerEntry {
   batchNo: string;
   movementType: MovementType;
   refNo: string;
+  /** Loose units in. */
   inQty: number;
+  /** Loose units out. */
   outQty: number;
-  /** Running batch balance after this movement — computed by the service. */
+  /** Running batch balance (loose units) after this movement — from the server. */
   balance: number;
+  unitsPerPack: number;
+  saleUnit: string;
+  packType: string;
+  /** The balance formatted, e.g. "3 Strip + 5 Tablets". */
+  qtyLabel: string;
   /** Movement value in INR (qty x cost). */
   value: number;
   note?: string;
@@ -35,8 +42,16 @@ export interface StockSummary {
   medicineName: string;
   categoryName: string;
   rackLocation: string;
-  /** Sellable packs: active, not expired. */
+  /** Sellable loose units: active, not expired. */
   availableQty: number;
+  /** Sellable stock in packs (compared with reorderLevel, which is in packs). */
+  availablePacks: number;
+  unitsPerPack: number;
+  saleUnit: string;
+  packType: string;
+  /** availableQty formatted, e.g. "3 Strip + 5 Tablets". */
+  qtyLabel: string;
+  /** In packs. */
   reorderLevel: number;
   batchCount: number;
   /** yyyy-MM-dd, '' when nothing is sellable. */

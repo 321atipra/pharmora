@@ -21,6 +21,10 @@ interface MovementDto {
   inQty: number;
   outQty: number;
   balance: number;
+  unitsPerPack: number;
+  saleUnit: string;
+  packType: string;
+  qtyLabel: string;
   value: number;
   note: string | null;
 }
@@ -33,6 +37,11 @@ interface StockSummaryDto {
   categoryName: string;
   rackLocation: string | null;
   availableQty: number;
+  availablePacks: number;
+  unitsPerPack: number;
+  saleUnit: string;
+  packType: string;
+  qtyLabel: string;
   reorderLevel: number;
   batchCount: number;
   nearestExpiry: string | null;
@@ -52,6 +61,10 @@ const toEntry = (m: MovementDto): StockLedgerEntry => ({
   inQty: m.inQty,
   outQty: m.outQty,
   balance: m.balance,
+  unitsPerPack: m.unitsPerPack || 1,
+  saleUnit: m.saleUnit,
+  packType: m.packType,
+  qtyLabel: m.qtyLabel,
   value: m.value,
   note: m.note ?? undefined,
 });
@@ -63,6 +76,11 @@ const toSummary = (s: StockSummaryDto): StockSummary => ({
   categoryName: s.categoryName,
   rackLocation: str(s.rackLocation),
   availableQty: s.availableQty,
+  availablePacks: s.availablePacks,
+  unitsPerPack: s.unitsPerPack || 1,
+  saleUnit: s.saleUnit,
+  packType: s.packType,
+  qtyLabel: s.qtyLabel,
   reorderLevel: s.reorderLevel,
   batchCount: s.batchCount,
   nearestExpiry: str(s.nearestExpiry),
@@ -100,7 +118,7 @@ export class InventoryService implements Loadable {
     return this._ledger().filter((e) => e.medicineId === medicineId);
   }
 
-  /** Stock position per medicine (available packs, stock level, value). */
+  /** Stock position per medicine (available units / packs, stock level, value). */
   getSummary(): StockSummary[] {
     return this._summary();
   }

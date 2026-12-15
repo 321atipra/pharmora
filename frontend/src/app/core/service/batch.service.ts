@@ -34,7 +34,13 @@ interface BatchDto {
   mrp: number;
   sellingPrice: number;
   costPrice: number;
+  /** Loose units. */
   qtyOnHand: number;
+  packs: number;
+  unitsPerPack: number;
+  saleUnit: string;
+  packType: string;
+  qtyLabel: string;
   stockValue: number;
   barcode: string | null;
   rack: string | null;
@@ -60,6 +66,12 @@ const toBatch = (b: BatchDto): Batch => ({
   barcode: b.barcode ?? undefined,
   rack: b.rack ?? undefined,
   qtyOnHand: b.qtyOnHand,
+  packs: b.packs,
+  unitsPerPack: b.unitsPerPack || 1,
+  saleUnit: b.saleUnit,
+  packType: b.packType,
+  qtyLabel: b.qtyLabel,
+  stockValue: b.stockValue,
   supplierName: str(b.supplierName),
   grnNumber: str(b.grnNumber),
   status: b.status,
@@ -76,6 +88,7 @@ export interface OpeningStockRequest {
   mrp: number;
   sellingPrice?: number;
   costPrice: number;
+  /** Packs (opening stock is entered in packs). */
   qty: number;
   rack?: string;
 }
@@ -128,13 +141,13 @@ export class BatchService implements Loadable {
     await this.sync.refresh('batch', 'inventory');
   }
 
-  /** Purchase return — packs sent back to the supplier. */
+  /** Purchase return — `qty` is loose units sent back to the supplier. */
   async returnToSupplier(id: number, qty: number, reason: string, date?: string): Promise<void> {
     await this.api.post(`stock/batches/${id}/return`, { qty, reason, date });
     await this.sync.refresh('batch', 'inventory', 'supplier');
   }
 
-  /** Physical count — sets the batch to the packs actually on the shelf. */
+  /** Physical count — sets the batch to the loose units actually on the shelf. */
   async adjust(batchId: number, countedQty: number, reason: string): Promise<void> {
     await this.api.post('stock/adjustments', { batchId, countedQty, reason });
     await this.sync.refresh('batch', 'inventory');

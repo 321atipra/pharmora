@@ -51,6 +51,8 @@ import {
 import { Customer, CustomerPurchase } from '@/core/interface/customer.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { BillTotals } from '@/core/interface/pos-billing.interface';
+import { billTotals, formatQty, splitUnits } from '@/core/utils/bill-math';
+import { InvoicePrintComponent } from '../invoice-print/invoice-print.component';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import {
   InvoiceStatus,
@@ -72,16 +74,32 @@ interface PosLineRow {
   packUnitId?: number;
   packLabel: string;
   packOptions: { label: string; value: number }[];
-  /** Printed MRP of the batch; `mrp` below is the price charged (batch selling price). */
+  /** Printed MRP of the batch per pack; `mrp` below is the price charged per pack (GST incl). */
   printedMrp: number;
-  /** Available quantity on the FEFO batch — upper bound for the qty stepper. */
+  /** Loose units on the batch — upper bound for the quantity. */
   stock: number;
+  /** The batch stock formatted, e.g. "3 Strip + 5 Tablets". */
+  stockLabel: string;
+  /** Sellable units in one pack (1 for bottles / tubes). */
+  unitsPerPack: number;
+  /** e.g. "Strip". */
+  packType: string;
+  /** e.g. "Tablets" (the pack type when unitsPerPack is 1). */
+  saleUnit: string;
+  /** Selling price of one loose unit. */
+  unitPrice: number;
   scheduleType: ScheduleType;
+  /** Loose units sold = packQty * unitsPerPack + looseQty. */
   qty: number;
+  /** Whole packs entered. */
+  packQty: number;
+  /** Loose units entered on top of the packs. */
+  looseQty: number;
+  /** Price per pack, GST included. */
   mrp: number;
   discountPct: number;
   gstSlab: number;
-  /** Computed = qty * mrp * (1 - discountPct / 100) * (1 + gstSlab / 100). */
+  /** Charged for the line, GST included, after the line discount. */
   lineTotal: number;
 }
 
@@ -126,6 +144,7 @@ const PAYMENT_MODE_ICONS: Readonly<Record<string, string>> = {
     InputIconModule,
     BreadcrumbsComponent,
     WrapSelectComponent,
+    InvoicePrintComponent,
   ],
   templateUrl: './pos-billing.component.html',
   styleUrl: './pos-billing.component.scss',
@@ -148,6 +167,8 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   readonly viewMode = signal(false);
   readonly status = signal<SalesInvoiceStatus | null>(null);
   readonly invoiceNumber = signal<string>('');
+  /** The saved bill shown on the view page (and printed). */
+  readonly viewInvoice = signal<SalesInvoice | null>(null);
   readonly scheduled = signal(false);
   readonly showNote = signal(false);
   /** A save / hold is on its way to the server. */
@@ -202,9 +223,11 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     subTotal: 0,
     itemDiscount: 0,
     billDiscount: 0,
+    taxableTotal: 0,
     gstTotal: 0,
     cgst: 0,
     sgst: 0,
+    gstSummary: [],
     roundOff: 0,
     grandTotal: 0,
   });
@@ -272,11 +295,13 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       this.viewMode.set(true);
       const existing = this.service.getById(Number(idParam));
       if (existing) {
+        this.viewInvoice.set(existing);
         this.status.set(existing.status);
         this.invoiceNumber.set(existing.invoiceNumber);
         this.form.patchValue({
           customerId: existing.customerId,
           customerName: existing.customerName,
+          billDiscount: existing.billDiscount,
           paymentMode: existing.paymentMode,
           paidAmount: existing.paidAmount,
           prescription: {
@@ -290,6 +315,10 @@ export class PosBillingComponent implements OnInit, OnDestroy {
         }
         this.lineRows.set(existing.items.map((it) => this.itemToRow(it)));
         this.form.disable();
+        // opened from checkout with ?print=1 — open the print dialog once rendered
+        if (this.route.snapshot.queryParamMap.get('print') === '1') {
+          setTimeout(() => this.print(), 400);
+        }
       }
     }
 
@@ -464,7 +493,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     this.addMedicineById(pick.id);
   }
 
-  /** Packs of this batch still free after what the cart already takes from it. */
+  /** Loose units of this batch still free after what the cart already takes from it. */
   private freeQty(batch: SaleBatch, exceptRowId?: number): number {
     const inCart = this.lineRows()
       .filter((r) => r.batchId === batch.batchId && r.id !== exceptRowId)
@@ -506,6 +535,11 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     row.printedMrp = batch.mrp;
     row.mrp = batch.sellingPrice;
     row.stock = batch.availableQty;
+    row.stockLabel = batch.qtyLabel;
+    row.unitsPerPack = Math.max(1, batch.unitsPerPack);
+    row.packType = batch.packType;
+    row.saleUnit = batch.saleUnit;
+    row.unitPrice = batch.unitPrice;
     row.gstSlab = this.gstFor(row.medicineId, batch.packUnitId);
   }
 
@@ -514,8 +548,10 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     const packUnitId = Number((event.target as HTMLSelectElement).value);
     const batch = this.nextBatch(row.medicineId, packUnitId, row.id);
     if (!batch) return;
+    // keep the same number of packs + loose units, within the new batch's stock
+    const units = row.packQty * Math.max(1, batch.unitsPerPack) + row.looseQty;
     this.applyBatch(row, batch);
-    row.qty = Math.min(row.qty, this.freeQty(batch, row.id));
+    this.setUnits(row, Math.min(Math.max(1, units), this.freeQty(batch, row.id)));
     this.refreshRow(row);
   }
 
@@ -554,15 +590,24 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       packOptions: this.packOptionsOf(medicine.id),
       printedMrp: 0,
       stock: 0,
+      stockLabel: '',
+      unitsPerPack: 1,
+      packType: '',
+      saleUnit: '',
+      unitPrice: 0,
       scheduleType: medicine.scheduleType as ScheduleType,
       qty: 1,
+      packQty: 0,
+      looseQty: 1,
       mrp: 0,
       discountPct: 0,
       gstSlab: 0,
       lineTotal: 0,
     };
     this.applyBatch(row, batch);
-    row.lineTotal = +this.service.lineTotal(row).toFixed(2);
+    // one whole pack by default (or what is left of the batch)
+    this.setUnits(row, Math.min(row.unitsPerPack, this.freeQty(batch)));
+    row.lineTotal = this.service.lineTotal(row);
     this.lineRows.set([...this.lineRows(), row]);
     this.recompute();
   }
@@ -594,8 +639,53 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   }
 
   // ── Cart table (live editing) ─────────────────────────
+  /** Sets the line quantity in loose units and the packs + loose inputs from it. */
+  private setUnits(row: PosLineRow, units: number): void {
+    row.qty = units;
+    const { packs, loose } = splitUnits(units, row.unitsPerPack);
+    row.packQty = packs;
+    row.looseQty = loose;
+  }
+
+  /** Loose units this line may take from its batch (other lines of the batch excluded). */
+  private maxUnits(row: PosLineRow): number {
+    const others = this.lineRows()
+      .filter((r) => r.batchId === row.batchId && r.id !== row.id)
+      .reduce((sum, r) => sum + r.qty, 0);
+    return Math.max(0, row.stock - others);
+  }
+
+  /**
+   * Packs or loose-units input changed: units = packs × unitsPerPack + loose,
+   * capped at the batch stock and at least one unit.
+   */
+  onQtyInput(row: PosLineRow, part: 'pack' | 'loose', event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const raw = Math.floor(Number(input.value));
+    const value = Number.isFinite(raw) && raw > 0 ? raw : 0;
+    const packs = part === 'pack' ? value : row.packQty;
+    const loose = part === 'loose' ? value : row.looseQty;
+    let units = packs * row.unitsPerPack + loose;
+    const max = this.maxUnits(row);
+    if (units > max) {
+      units = max;
+      this.messageService.add({
+        severity: 'warn',
+        summary: this.translate.instant('app.title.pos.billing'),
+        detail: this.translate.instant('app.error.qty.exceeds.stock', {
+          qty: row.stockLabel,
+        }),
+      });
+    }
+    this.setUnits(row, Math.max(1, units));
+    // the inputs may already show the same bound value, so write it back directly
+    input.value = String(part === 'pack' ? row.packQty : row.looseQty);
+    this.refreshRow(row);
+  }
+
+  /** Adds one more pack (or what is left of the batch) to a line. */
   incQty(row: PosLineRow): void {
-    if (row.qty >= row.stock) {
+    if (row.qty >= this.maxUnits(row)) {
       // this batch is used up — continue from the next-expiring batch of the same pack
       if (this.nextBatch(row.medicineId, row.packUnitId)) {
         this.addMedicineById(row.medicineId, row.packUnitId);
@@ -608,13 +698,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       });
       return;
     }
-    row.qty += 1;
-    this.refreshRow(row);
-  }
-
-  decQty(row: PosLineRow): void {
-    if (row.qty <= 1) return;
-    row.qty -= 1;
+    this.setUnits(row, Math.min(row.qty + row.unitsPerPack, this.maxUnits(row)));
     this.refreshRow(row);
   }
 
@@ -639,7 +723,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   }
 
   private refreshRow(row: PosLineRow): void {
-    row.lineTotal = +this.service.lineTotal(row).toFixed(2);
+    row.lineTotal = this.service.lineTotal(row);
     this.lineRows.set([...this.lineRows()]);
     this.recompute();
   }
@@ -650,7 +734,10 @@ export class PosBillingComponent implements OnInit, OnDestroy {
     const batch =
       batches.find((b) => b.batchId === item.batchId) ??
       batches.find((b) => b.batchNo === item.batchNo);
-    return {
+    const unitsPerPack = Math.max(1, item.unitsPerPack ?? batch?.unitsPerPack ?? 1);
+    // a held bill reopened: units back into packs + loose for the inputs
+    const { packs, loose } = splitUnits(item.qty, unitsPerPack);
+    const row: PosLineRow = {
       id: this.nextLineId++,
       medicineId: item.medicineId,
       medicineName: item.medicineName,
@@ -663,57 +750,70 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       packOptions: this.packOptionsOf(item.medicineId),
       printedMrp: item.printedMrp ?? batch?.mrp ?? item.mrp,
       stock: batch?.availableQty ?? 0,
+      stockLabel: batch?.qtyLabel ?? '',
+      unitsPerPack,
+      packType: item.packType ?? batch?.packType ?? '',
+      saleUnit: item.saleUnit ?? batch?.saleUnit ?? '',
+      unitPrice: Math.round((item.mrp / unitsPerPack) * 100) / 100,
       scheduleType: item.scheduleType,
       qty: item.qty,
+      packQty: packs,
+      looseQty: loose,
       mrp: item.mrp,
       discountPct: item.discountPct,
       gstSlab: item.gstSlab,
-      lineTotal: +this.service.lineTotal(item).toFixed(2),
+      lineTotal: 0,
     };
+    // a saved bill keeps the server's figures; a recalled one is repriced live
+    row.lineTotal = this.viewMode() ? item.lineTotal : this.service.lineTotal(row);
+    return row;
+  }
+
+  /** The line quantity as text, e.g. "1 Strip + 5 Tablets". */
+  qtyLabelOf(row: PosLineRow): string {
+    return formatQty(row.qty, row.unitsPerPack, row.packType, row.saleUnit);
   }
 
   private recompute(): void {
-    let subTotal = 0;
-    let itemDiscount = 0;
-    let gstTotal = 0;
-    let hasScheduled = false;
+    const rows = this.lineRows();
+    const hasScheduled = rows.some(
+      (r) =>
+        r.scheduleType === ScheduleTypeConstant.H ||
+        r.scheduleType === ScheduleTypeConstant.H1 ||
+        r.scheduleType === ScheduleTypeConstant.X,
+    );
 
-    this.lineRows().forEach((r) => {
-      const qty = Number(r.qty) || 0;
-      const mrp = Number(r.mrp) || 0;
-      const disc = Number(r.discountPct) || 0;
-      const gst = Number(r.gstSlab) || 0;
-      const schedule = r.scheduleType;
-      const gross = qty * mrp;
-      const discountAmt = gross * (disc / 100);
-      const net = gross - discountAmt;
-      subTotal += gross;
-      itemDiscount += discountAmt;
-      gstTotal += (net * gst) / 100;
-      if (
-        schedule === ScheduleTypeConstant.H ||
-        schedule === ScheduleTypeConstant.H1 ||
-        schedule === ScheduleTypeConstant.X
-      ) {
-        hasScheduled = true;
-      }
-    });
-
-    const billDiscount = Number(this.form.get('billDiscount')?.value) || 0;
-    const rawTotal = subTotal - itemDiscount - billDiscount + gstTotal;
-    const grandTotal = Math.max(0, Math.round(rawTotal));
-    const roundOff = +(grandTotal - rawTotal).toFixed(2);
-
-    this.totals.set({
-      subTotal: +subTotal.toFixed(2),
-      itemDiscount: +itemDiscount.toFixed(2),
-      billDiscount: +billDiscount.toFixed(2),
-      gstTotal: +gstTotal.toFixed(2),
-      cgst: +(gstTotal / 2).toFixed(2),
-      sgst: +(gstTotal / 2).toFixed(2),
-      roundOff,
-      grandTotal,
-    });
+    const saved = this.viewInvoice();
+    if (saved) {
+      // a saved bill shows exactly what the server stored
+      this.totals.set({
+        subTotal: saved.subTotal,
+        itemDiscount: saved.itemDiscount,
+        billDiscount: saved.billDiscount,
+        taxableTotal: saved.taxableTotal,
+        gstTotal: saved.gstTotal,
+        cgst: saved.gstSummary.reduce((sum, g) => sum + g.cgst, 0),
+        sgst: saved.gstSummary.reduce((sum, g) => sum + g.sgst, 0),
+        gstSummary: saved.gstSummary,
+        roundOff: saved.roundOff,
+        grandTotal: saved.grandTotal,
+      });
+    } else {
+      // prices include GST: the same maths the server runs when the bill is saved
+      const billDiscount = Number(this.form.get('billDiscount')?.value) || 0;
+      this.totals.set(
+        billTotals(
+          rows.map((r) => ({
+            qty: Number(r.qty) || 0,
+            rate: Number(r.mrp) || 0,
+            unitsPerPack: r.unitsPerPack,
+            discountPct: Number(r.discountPct) || 0,
+            gstRate: Number(r.gstSlab) || 0,
+          })),
+          billDiscount,
+        ),
+      );
+    }
 
     if (hasScheduled !== this.scheduled()) {
       this.scheduled.set(hasScheduled);
@@ -1010,7 +1110,21 @@ export class PosBillingComponent implements OnInit, OnDestroy {
       ),
     });
     this.refreshDaySummary();
-    setTimeout(() => this.router.navigate(['/sales']), 700);
+    // "Yes, print" opens the saved bill and its print dialog
+    setTimeout(
+      () =>
+        print
+          ? this.router.navigate(['/sales/view', created.id], {
+              queryParams: { print: 1 },
+            })
+          : this.router.navigate(['/sales']),
+      700,
+    );
+  }
+
+  /** Prints the A5 invoice (the print CSS hides everything else). */
+  print(): void {
+    window.print();
   }
 
   private refreshDaySummary(): void {

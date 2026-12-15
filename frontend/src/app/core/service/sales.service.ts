@@ -2,7 +2,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { BatchService } from './batch.service';
 import { ApiService, str } from './api.service';
 import { DataSyncService, type Loadable } from './data-sync.service';
+import { lineMoney, round2 } from '../utils/bill-math';
 import {
+  GstSummaryRow,
   PaymentMode,
   SaleBatch,
   SaleItem,
@@ -22,12 +24,22 @@ interface SaleItemDto {
   batchNo: string;
   expiryDate: string;
   packLabel: string;
+  packType: string;
+  saleUnit: string;
+  hsnCode: string | null;
+  /** Loose units. */
   qty: number;
+  unitsPerPack: number;
+  qtyLabel: string;
+  /** Price per pack, GST included. */
   rate: number;
   mrp: number;
   discountPct: number;
   gstRate: number;
+  /** Charged, GST included, after the line discount. */
   lineTotal: number;
+  taxableValue: number;
+  gstAmount: number;
 }
 
 /** Bill as GET /api/sales returns it. */
@@ -35,6 +47,7 @@ interface SaleDto {
   id: number;
   invoiceNumber: string | null;
   invoiceDate: string;
+  createdAt: string;
   customerId: number | null;
   customerName: string;
   customerPhone: string | null;
@@ -48,7 +61,9 @@ interface SaleDto {
   subTotal: number;
   itemDiscount: number;
   billDiscount: number;
+  taxableTotal: number;
   gstTotal: number;
+  gstSummary: GstSummaryRow[];
   roundOff: number;
   grandTotal: number;
   cancelReason: string | null;
@@ -61,6 +76,11 @@ const toItem = (i: SaleItemDto): SaleItem => ({
   batchNo: i.batchNo,
   batchId: i.batchId,
   packLabel: i.packLabel,
+  packType: i.packType,
+  saleUnit: i.saleUnit,
+  unitsPerPack: i.unitsPerPack || 1,
+  qtyLabel: i.qtyLabel,
+  hsnCode: i.hsnCode,
   expiryDate: i.expiryDate,
   scheduleType: i.scheduleType as ScheduleType,
   qty: i.qty,
@@ -69,20 +89,25 @@ const toItem = (i: SaleItemDto): SaleItem => ({
   discountPct: i.discountPct,
   gstSlab: i.gstRate,
   lineTotal: i.lineTotal,
+  taxableValue: i.taxableValue,
+  gstAmount: i.gstAmount,
 });
 
 const toInvoice = (s: SaleDto): SalesInvoice => ({
   id: s.id,
   invoiceNumber: s.invoiceNumber ?? `BILL-${s.id}`,
   invoiceDate: s.invoiceDate,
+  createdAt: s.createdAt,
   customerId: s.customerId,
   customerName: s.customerName,
   items: s.items.map(toItem),
   subTotal: s.subTotal,
   itemDiscount: s.itemDiscount,
   billDiscount: s.billDiscount,
-  discountTotal: Math.round((s.itemDiscount + s.billDiscount) * 100) / 100,
+  discountTotal: round2(s.itemDiscount + s.billDiscount),
+  taxableTotal: s.taxableTotal,
   gstTotal: s.gstTotal,
+  gstSummary: s.gstSummary ?? [],
   roundOff: s.roundOff,
   grandTotal: s.grandTotal,
   paymentMode: s.paymentMode as PaymentMode,
@@ -117,17 +142,6 @@ const toBody = (r: SaveSaleRequest) => ({
     discountPct: i.discountPct,
   })),
 });
-
-function lineTotalOf(item: {
-  qty: number;
-  mrp: number;
-  discountPct: number;
-  gstSlab: number;
-}): number {
-  const gross = item.qty * item.mrp;
-  const net = gross * (1 - item.discountPct / 100);
-  return Math.round(net * (1 + item.gstSlab / 100) * 100) / 100;
-}
 
 const todayIso = (): string => {
   const d = new Date();
@@ -164,7 +178,8 @@ export class SalesService implements Loadable {
   }
 
   /**
-   * BR-SAL-01 / BRD 7.1 — sellable batches from the Batch Inventory cache,
+   * BR-SAL-01 / BRD 7.1 — sellable batches from the Batch Inventory cache
+   * (same rows as GET sales/sellable-batches; availableQty is loose units),
    * earliest expiry first (FEFO). Expired, blocked and empty batches are
    * never offered. packUnitId limits the list to one pack size. The server
    * re-checks the batch when the bill is saved.
@@ -187,8 +202,14 @@ export class SalesService implements Loadable {
         batchNo: b.batchNo,
         expiryDate: b.expiryDate,
         availableQty: b.qtyOnHand,
+        unitsPerPack: b.unitsPerPack,
+        saleUnit: b.saleUnit,
+        packType: b.packType,
+        qtyLabel: b.qtyLabel,
         mrp: b.mrp,
         sellingPrice: b.sellingPrice ?? b.mrp,
+        unitPrice: round2((b.sellingPrice ?? b.mrp) / Math.max(1, b.unitsPerPack)),
+        nearExpiry: b.status === 'Near Expiry',
         packUnitId: b.packUnitId,
         packLabel: b.packLabel,
         blocked: false,
@@ -237,13 +258,24 @@ export class SalesService implements Loadable {
     this._invoices.update((list) => list.filter((i) => i.id !== id));
   }
 
+  /**
+   * What the customer pays for a line (GST included, after the line
+   * discount) — the server's maths: qty is loose units, mrp is per pack.
+   */
   lineTotal(item: {
     qty: number;
     mrp: number;
+    unitsPerPack?: number;
     discountPct: number;
     gstSlab: number;
   }): number {
-    return lineTotalOf(item);
+    return lineMoney({
+      qty: item.qty,
+      rate: item.mrp,
+      unitsPerPack: item.unitsPerPack ?? 1,
+      discountPct: item.discountPct,
+      gstRate: item.gstSlab,
+    }).total;
   }
 
   private async afterSave(saved: SalesInvoice): Promise<void> {

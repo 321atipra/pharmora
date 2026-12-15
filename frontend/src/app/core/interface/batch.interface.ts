@@ -39,7 +39,20 @@ export interface Batch {
   costPrice: number;
   barcode?: string;
   rack?: string;
+  /** Loose units on hand (tablets, capsules … or whole bottles). */
   qtyOnHand: number;
+  /** Quantity in packs, e.g. 3.5. */
+  packs: number;
+  /** Sellable units in one pack (1 for ml / g packs). */
+  unitsPerPack: number;
+  /** e.g. "Tablets", or the pack type when unitsPerPack is 1. */
+  saleUnit: string;
+  /** e.g. "Strip". */
+  packType: string;
+  /** Server-formatted quantity, e.g. "3 Strip + 5 Tablets". */
+  qtyLabel: string;
+  /** Stock value at cost (worked out by the server). */
+  stockValue: number;
   supplierName: string;
   /** Originating GRN — batch traceability (BR-BAT-02 / REQ-BAT-07). */
   grnNumber: string;
