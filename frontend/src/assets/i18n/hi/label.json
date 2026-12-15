@@ -861,7 +861,24 @@
       "add.stock": "स्टॉक जोड़ें",
       "note.per.unit": "नोट: प्रति यूनिट –",
       "pack.quantity": "पैक और मात्रा",
-      "rates": "दरें"
+      "rates": "दरें",
+      "mfg.expiry": "निर्माण और समाप्ति",
+      "pack": "पैक",
+      "quantity.pack": "मात्रा (पैक)",
+      "pricing.pack": "मूल्य (₹/पैक)",
+      "total.amount.rs": "कुल राशि (₹)",
+      "actions": "कार्रवाई",
+      "free": "मुफ़्त",
+      "damaged": "क्षतिग्रस्त",
+      "damaged.quantity": "क्षतिग्रस्त मात्रा",
+      "mfg": "निर्माण",
+      "exp": "समाप्ति",
+      "received.pack": "प्राप्त (पैक)",
+      "free.unit": "मुफ़्त (यूनिट)",
+      "damaged.unit": "क्षतिग्रस्त (यूनिट)",
+      "total.unit": "कुल (यूनिट)",
+      "free.quantity.units": "मुफ़्त मात्रा (यूनिट)",
+      "damaged.quantity.units": "क्षतिग्रस्त मात्रा (यूनिट)"
     }
   }
 }

@@ -889,7 +889,24 @@
       "add.stock": "ଷ୍ଟକ୍ ଯୋଡନ୍ତୁ",
       "note.per.unit": "ଟିପ୍ପଣୀ: ପ୍ରତି ୟୁନିଟ୍ –",
       "pack.quantity": "ପ୍ୟାକ୍ ଓ ପରିମାଣ",
-      "rates": "ଦର"
+      "rates": "ଦର",
+      "mfg.expiry": "ନିର୍ମାଣ ଓ ମିଆଦ",
+      "pack": "ପ୍ୟାକ୍",
+      "quantity.pack": "ପରିମାଣ (ପ୍ୟାକ୍)",
+      "pricing.pack": "ମୂଲ୍ୟ (₹/ପ୍ୟାକ୍)",
+      "total.amount.rs": "ମୋଟ ରାଶି (₹)",
+      "actions": "କାର୍ଯ୍ୟ",
+      "free": "ମାଗଣା",
+      "damaged": "କ୍ଷତିଗ୍ରସ୍ତ",
+      "damaged.quantity": "କ୍ଷତିଗ୍ରସ୍ତ ପରିମାଣ",
+      "mfg": "ନିର୍ମାଣ",
+      "exp": "ମିଆଦ",
+      "received.pack": "ପ୍ରାପ୍ତ (ପ୍ୟାକ୍)",
+      "free.unit": "ମାଗଣା (ୟୁନିଟ୍)",
+      "damaged.unit": "କ୍ଷତିଗ୍ରସ୍ତ (ୟୁନିଟ୍)",
+      "total.unit": "ମୋଟ (ୟୁନିଟ୍)",
+      "free.quantity.units": "ମାଗଣା ପରିମାଣ (ୟୁନିଟ୍)",
+      "damaged.quantity.units": "କ୍ଷତିଗ୍ରସ୍ତ ପରିମାଣ (ୟୁନିଟ୍)"
     }
   }
 }

@@ -204,7 +204,9 @@
       "stock.in.subtitle": "ଯୋଗାଣକାରୀ ଇନଭଏସ୍ ବ୍ୟାଚ୍-ଅନୁସାରେ ଷ୍ଟକ୍‌ରେ ଗ୍ରହଣ କରନ୍ତୁ",
       "view.stock.in": "ଷ୍ଟକ୍-ଇନ୍",
       "add.stock.purchase": "ଷ୍ଟକ୍ ଯୋଡନ୍ତୁ (କ୍ରୟ)",
-      "add.stock.purchase.subtitle": "ଔଷଧ କ୍ରୟ ବିବରଣୀ ଯୋଡି ଷ୍ଟକ୍ ଅପଡେଟ୍ କରନ୍ତୁ।"
+      "add.stock.purchase.subtitle": "ଔଷଧ କ୍ରୟ ବିବରଣୀ ଯୋଡି ଷ୍ଟକ୍ ଅପଡେଟ୍ କରନ୍ତୁ।",
+      "edit.stock.purchase": "ଷ୍ଟକ୍ ସମ୍ପାଦନ (କ୍ରୟ)",
+      "purchased.medicines": "କ୍ରୟ କରାଯାଇଥିବା ଔଷଧ"
     }
   }
 }

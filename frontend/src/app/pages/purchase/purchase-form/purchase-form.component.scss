@@ -14,26 +14,11 @@
   text-align: center;
 }
 
-.approval-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  border: 1px dashed var(--app-border);
-  font-size: 0.875rem;
-  color: var(--app-text-sec);
-
-  .pi {
-    margin-top: 0.15rem;
-    color: var(--app-primary-dark);
-  }
-}
-
 .summary-panel {
   padding: 0.75rem 1rem;
   border-radius: 12px;
   background: var(--app-surface);
+  border: 1px solid var(--app-border);
 }
 
 .summary-row {
@@ -51,9 +36,10 @@
   }
 
   &--total {
-    margin-top: 0.35rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--app-border);
+    margin: 0.4rem -0.5rem 0;
+    padding: 0.55rem 0.5rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--app-primary) 12%, #ffffff);
     font-size: 1rem;
     font-weight: 700;
     color: var(--app-text-dark);
@@ -63,6 +49,166 @@
       font-weight: 700;
     }
   }
+}
+
+/* ── Purchased Medicines grid (two-row grouped header, editable cells) ── */
+.po-grid-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--app-border);
+}
+
+.po-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(11rem, 1.7fr) minmax(6rem, 0.9fr) minmax(8.5rem, 1.1fr) minmax(6.5rem, 0.9fr)
+    repeat(3, minmax(4.4rem, 0.6fr)) minmax(4rem, 0.5fr)
+    repeat(2, minmax(6rem, 0.9fr)) minmax(6rem, 0.8fr) minmax(7rem, 0.9fr) minmax(5.5rem, 0.7fr);
+  min-width: 78rem;
+
+  &--readonly {
+    grid-template-columns:
+      minmax(11rem, 1.7fr) minmax(6rem, 0.9fr) minmax(8.5rem, 1.1fr) minmax(6.5rem, 0.9fr)
+      repeat(3, minmax(4.4rem, 0.6fr)) minmax(4rem, 0.5fr)
+      repeat(2, minmax(6rem, 0.9fr)) minmax(5rem, 0.7fr) minmax(7rem, 0.9fr);
+  }
+}
+
+.po-grid__th {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.5rem;
+  background: var(--app-primary-dark);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  border-right: 1px solid color-mix(in srgb, #ffffff 22%, transparent);
+
+  &--span2 {
+    grid-row: span 2;
+  }
+
+  &--qty {
+    grid-column: span 4;
+  }
+
+  &--price {
+    grid-column: span 2;
+  }
+
+  &--group {
+    border-bottom: 1px solid color-mix(in srgb, #ffffff 25%, transparent);
+  }
+
+  &--sub {
+    font-size: 0.75rem;
+    background: color-mix(in srgb, var(--app-primary-dark) 88%, #000000);
+  }
+}
+
+.po-grid__td {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.6rem;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--app-border);
+  font-size: 0.85rem;
+  color: var(--app-text);
+  text-align: center;
+
+  &--medicine {
+    justify-content: flex-start;
+    gap: 0.6rem;
+    text-align: left;
+
+    strong {
+      display: block;
+      color: var(--app-text-dark);
+    }
+
+    small {
+      display: block;
+      color: var(--app-text-sec);
+      font-size: 0.75rem;
+    }
+  }
+
+  &--invalid {
+    box-shadow: inset 3px 0 0 var(--app-danger);
+  }
+
+  &--dates {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.78rem;
+    text-align: left;
+  }
+
+  &--actions {
+    gap: 0.4rem;
+  }
+}
+
+.med-icon {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
+  color: var(--app-primary-dark);
+}
+
+.total-chip {
+  min-width: 2.6rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--app-primary) 14%, #ffffff);
+  color: var(--app-primary-dark);
+  font-weight: 700;
+}
+
+.amount-chip {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--app-success) 16%, #ffffff);
+  color: color-mix(in srgb, var(--app-success) 60%, #000000);
+  font-weight: 700;
+}
+
+.row-btn {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+
+  &--edit {
+    border: 1px solid var(--app-primary);
+    color: var(--app-primary-dark);
+  }
+
+  &--delete {
+    border: 1px solid var(--app-danger);
+    color: var(--app-danger);
+  }
+}
+
+.po-grid-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--app-border);
+  border-radius: 12px;
+  color: var(--app-text-muted);
 }
 
 /* Add Stock (Purchase) popup */

@@ -889,7 +889,24 @@
       "add.stock": "Add Stock",
       "note.per.unit": "Note: Per Unit –",
       "pack.quantity": "Pack & Quantity",
-      "rates": "Rates"
+      "rates": "Rates",
+      "mfg.expiry": "Mfg. & Expiry",
+      "pack": "Pack",
+      "quantity.pack": "Quantity (Pack)",
+      "pricing.pack": "Pricing (₹/Pack)",
+      "total.amount.rs": "Total Amount (₹)",
+      "actions": "Actions",
+      "free": "Free",
+      "damaged": "Damaged",
+      "damaged.quantity": "Damaged Qty",
+      "mfg": "Mfg",
+      "exp": "Exp",
+      "received.pack": "Received (Pack)",
+      "free.unit": "Free (Unit)",
+      "damaged.unit": "Damaged (Unit)",
+      "total.unit": "Total (Unit)",
+      "free.quantity.units": "Free Qty (Units)",
+      "damaged.quantity.units": "Damaged Qty (Units)"
     }
   }
 }

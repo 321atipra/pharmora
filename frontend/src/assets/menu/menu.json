@@ -34,15 +34,6 @@
         "menuId": ["MN200003"]
       },
       {
-        "subMenuId": "200004",
-        "subMenuName": "Discounts",
-        "subMenuPosition": 4,
-        "icon": "pi pi-percentage",
-        "mobileIcon": "home",
-        "routerLink": "/discount",
-        "menuId": ["MN200004"]
-      },
-      {
         "subMenuId": "700001",
         "subMenuName": "Staff",
         "subMenuPosition": 5,

@@ -27,7 +27,7 @@
             </div>
           </div>
 
-          <div class="col-12 md:col-6 field">
+          <div class="col-12 md:col-4 field">
             <label class="required-field" for="supplierId">
               {{ "app.label.supplier" | translate }}
             </label>
@@ -47,7 +47,7 @@
             }
           </div>
 
-          <div class="col-12 md:col-6 field">
+          <div class="col-12 md:col-4 field">
             <label class="required-field" for="orderDate">
               {{ "app.label.order.date" | translate }}
             </label>
@@ -64,6 +64,23 @@
                 {{ "app.error.order.date" | translate }}
               </small>
             }
+          </div>
+
+          <div class="col-12 md:col-4 field">
+            <label for="invoiceNo">
+              {{ "app.label.invoice.no" | translate }}
+            </label>
+            <div class="field-icon">
+              <i class="pi pi-receipt" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="invoiceNo"
+                formControlName="invoiceNo"
+                class="w-full"
+                maxlength="40"
+                [placeholder]="'app.placeholder.invoice.no' | translate"
+              />
+            </div>
           </div>
 
           <div class="col-12 field">
@@ -88,7 +105,7 @@
           <div class="col-12">
             <div class="form-section">
               <span class="form-section__icon"><i class="pi pi-box"></i></span>
-              {{ "app.title.line.items" | translate }}
+              {{ "app.title.purchased.medicines" | translate }}
               <span class="row-count">{{ lineRows().length }}</span>
               @if (!isReadOnly) {
                 <p-button
@@ -96,7 +113,7 @@
                   type="button"
                   size="small"
                   icon="pi pi-plus"
-                  [label]="'app.label.add' | translate"
+                  [label]="'app.label.add.medicine' | translate"
                   (onClick)="addItem()"
                 />
               }
@@ -104,13 +121,87 @@
           </div>
 
           <div class="col-12">
-            <app-common-edit-table
-              [data]="lineRows()"
-              [totalRecords]="lineRows().length"
-              [config]="PO_LINES_CONFIG"
-              (actionClick)="handleAction($event)"
-            >
-            </app-common-edit-table>
+            @if (lineRows().length) {
+              <div class="po-grid-wrap">
+                <div class="po-grid" [class.po-grid--readonly]="isReadOnly">
+                  <!-- two-row header: grouped Quantity and Pricing -->
+                  <div class="po-grid__th po-grid__th--span2">{{ "app.label.medicine" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--span2">{{ "app.label.batch.no" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--span2">{{ "app.label.mfg.expiry" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--span2">{{ "app.label.pack" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--group po-grid__th--qty">{{ "app.label.quantity" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--group po-grid__th--price">{{ "app.label.pricing.pack" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--span2">{{ "app.label.gst.percent" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--span2">{{ "app.label.total.amount.rs" | translate }}</div>
+                  @if (!isReadOnly) {
+                    <div class="po-grid__th po-grid__th--span2">{{ "app.label.actions" | translate }}</div>
+                  }
+                  <div class="po-grid__th po-grid__th--sub">{{ "app.label.received.pack" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--sub">{{ "app.label.free.unit" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--sub">{{ "app.label.damaged.unit" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--sub">{{ "app.label.total.unit" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--sub">{{ "app.label.purchase.rate" | translate }}</div>
+                  <div class="po-grid__th po-grid__th--sub">{{ "app.label.mrp" | translate }}</div>
+
+                  @for (row of lineRows(); track row.id) {
+                    <div class="po-grid__td po-grid__td--medicine" [class.po-grid__td--invalid]="submitted() && lineInvalid(row)">
+                      <span class="med-icon"><i class="pi pi-link"></i></span>
+                      <span>
+                        <strong>{{ row.brandName }}</strong>
+                        @if (row.genericName) {
+                          <small>{{ row.genericName }}</small>
+                        }
+                      </span>
+                    </div>
+                    <div class="po-grid__td">{{ row.batchNo || "—" }}</div>
+                    <div class="po-grid__td po-grid__td--dates">
+                      <span>{{ "app.label.mfg" | translate }}: {{ formatDate(row.mfgDate) }}</span>
+                      <span>{{ "app.label.exp" | translate }}: {{ formatDate(row.expiryDate) }}</span>
+                    </div>
+                    <div class="po-grid__td">{{ row.packLabel || "—" }}</div>
+
+                    <div class="po-grid__td po-grid__td--num">{{ row.qty }}</div>
+                    <div class="po-grid__td po-grid__td--num">{{ row.freeQty }}</div>
+                    <div class="po-grid__td po-grid__td--num">{{ row.damagedQty }}</div>
+                    <div class="po-grid__td"><span class="total-chip">{{ row.totalQty }}</span></div>
+
+                    <div class="po-grid__td po-grid__td--num">{{ row.rate | number: "1.2-2" }}</div>
+                    <div class="po-grid__td po-grid__td--num">{{ row.mrp | number: "1.2-2" }}</div>
+                    <div class="po-grid__td po-grid__td--num">{{ row.gstSlab }}%</div>
+                    <div class="po-grid__td"><span class="amount-chip">{{ row.lineTotal | number: "1.2-2" }}</span></div>
+
+                    @if (!isReadOnly) {
+                      <div class="po-grid__td po-grid__td--actions">
+                        <button
+                          type="button"
+                          class="row-btn row-btn--edit"
+                          [attr.aria-label]="'app.label.edit' | translate"
+                          (click)="editItem(row)"
+                        >
+                          <i class="pi pi-pencil"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="row-btn row-btn--delete"
+                          [attr.aria-label]="'app.label.delete' | translate"
+                          (click)="removeLine(row.id)"
+                        >
+                          <i class="pi pi-trash"></i>
+                        </button>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="po-grid-empty">
+                <i class="pi pi-box" aria-hidden="true"></i>
+                {{ "app.label.no.medicines" | translate }}
+              </div>
+            }
+            @if (submitted() && lineRows().length === 0) {
+              <small class="p-error">{{ "app.error.select.medicine.add" | translate }}</small>
+            }
           </div>
         </div>
       </div>
@@ -125,20 +216,7 @@
             </div>
           </div>
 
-          <div class="col-12 lg:col-7">
-            <div class="approval-note">
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
-              @if (approvalBand() === "auto") {
-                <span>{{ "app.label.band.auto" | translate }}</span>
-              } @else if (approvalBand() === "manager") {
-                <span>{{ "app.label.band.manager" | translate }}</span>
-              } @else {
-                <span>{{ "app.label.band.owner" | translate }}</span>
-              }
-            </div>
-          </div>
-
-          <div class="col-12 lg:col-5">
+          <div class="col-12 lg:col-5 lg:col-offset-7">
             <div class="summary-panel">
               <div class="summary-row">
                 <span>{{ "app.label.sub.total" | translate }}</span>
@@ -201,7 +279,9 @@
     <div class="item-dialog__head">
       <span class="item-dialog__icon"><i class="pi pi-box"></i></span>
       <div>
-        <div class="item-dialog__title">{{ "app.title.add.stock.purchase" | translate }}</div>
+        <div class="item-dialog__title">
+          {{ (editingLineId() === null ? "app.title.add.stock.purchase" : "app.title.edit.stock.purchase") | translate }}
+        </div>
         <div class="item-dialog__subtitle">{{ "app.title.add.stock.purchase.subtitle" | translate }}</div>
       </div>
     </div>
@@ -215,7 +295,7 @@
         {{ "app.label.medicine.details" | translate }}
       </div>
       <div class="grid formgrid">
-        <div class="col-12 md:col-4 field">
+        <div class="col-12 md:col-6 lg:col-3 field">
           <label class="required-field" for="itemMedicine">{{ "app.label.medicine" | translate }}</label>
           <app-wrap-select
             id="itemMedicine"
@@ -228,7 +308,7 @@
           }
         </div>
 
-        <div class="col-12 md:col-4 field">
+        <div class="col-12 md:col-6 lg:col-3 field">
           <label class="required-field" for="itemBatch">{{ "app.label.batch.no" | translate }}</label>
           <input
             pInputText
@@ -243,7 +323,22 @@
           }
         </div>
 
-        <div class="col-12 md:col-4 field">
+        <div class="col-12 md:col-6 lg:col-3 field">
+          <label for="itemMfg">{{ "app.label.mfg.date" | translate }}</label>
+          <app-wrap-datepicker
+            inputId="itemMfg"
+            formControlName="mfgDate"
+            [maxDate]="today"
+            [placeholder]="'app.placeholder.mfg.date' | translate"
+          />
+          @if (itemError("mfgDate", "future")) {
+            <small class="p-error">{{ "app.error.mfg.future" | translate }}</small>
+          } @else if (itemSubmitted() && itemForm.hasError("mfgAfterExpiry")) {
+            <small class="p-error">{{ "app.error.mfg.after.expiry" | translate }}</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 lg:col-3 field">
           <label class="required-field" for="itemExpiry">{{ "app.label.expiry.date" | translate }}</label>
           <app-wrap-datepicker
             inputId="itemExpiry"
@@ -268,7 +363,7 @@
         {{ "app.label.pack.quantity" | translate }}
       </div>
       <div class="grid formgrid">
-        <div class="col-12 md:col-4 field">
+        <div class="col-12 md:col-6 lg:col-4 field">
           <label class="required-field" for="itemPack">{{ "app.label.pack.size" | translate }}</label>
           <app-wrap-select
             id="itemPack"
@@ -281,8 +376,8 @@
           }
         </div>
 
-        <div class="col-12 md:col-4 field">
-          <label class="required-field" for="itemQty">{{ "app.label.quantity" | translate }}</label>
+        <div class="col-12 md:col-6 lg:col-2 field">
+          <label class="required-field" for="itemQty">{{ "app.label.received.qty" | translate }}</label>
           <p-inputNumber
             inputId="itemQty"
             formControlName="qty"
@@ -299,14 +394,41 @@
           }
         </div>
 
-        <div class="col-12 md:col-4 field">
+        <div class="col-12 md:col-4 lg:col-2 field">
+          <label for="itemFree">{{ "app.label.free.quantity.units" | translate }}</label>
+          <p-inputNumber
+            inputId="itemFree"
+            formControlName="freeQty"
+            class="w-full"
+            styleClass="w-full"
+            [min]="0"
+            [useGrouping]="false"
+          />
+        </div>
+
+        <div class="col-12 md:col-4 lg:col-2 field">
+          <label for="itemDamaged">{{ "app.label.damaged.quantity.units" | translate }}</label>
+          <p-inputNumber
+            inputId="itemDamaged"
+            formControlName="damagedQty"
+            class="w-full"
+            styleClass="w-full"
+            [min]="0"
+            [useGrouping]="false"
+          />
+          @if (itemSubmitted() && itemForm.hasError("damagedTooMany")) {
+            <small class="p-error">{{ "app.error.damaged.too.many" | translate }}</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-4 lg:col-2 field">
           <label for="itemTotalQty">{{ "app.label.total.quantity" | translate }}</label>
           <input
             pInputText
             id="itemTotalQty"
             class="w-full"
             [disabled]="true"
-            [value]="itemUnitsPerPack ? itemUnitsPerPack + ' × ' + (itemForm.get('qty')?.value || 0) + ' = ' + itemTotalQty : '—'"
+            [value]="itemTotalWorking"
           />
         </div>
       </div>
@@ -380,7 +502,7 @@
     <div class="item-total">
       <div class="item-total__amount">
         <i class="pi pi-calculator" aria-hidden="true"></i>
-        {{ "app.label.line.total" | translate }}:
+        {{ "app.label.total.amount" | translate }}:
         <strong>&#8377;{{ itemTotal | number: "1.2-2" }}</strong>
       </div>
       <div class="item-total__note">
@@ -412,7 +534,11 @@
         [outlined]="true"
         (onClick)="itemDialogOpen.set(false)"
       />
-      <p-button type="submit" [label]="'app.label.add.stock' | translate" icon="pi pi-plus" />
+      <p-button
+        type="submit"
+        [label]="(editingLineId() === null ? 'app.label.add.stock' : 'app.label.update') | translate"
+        [icon]="editingLineId() === null ? 'pi pi-plus' : 'pi pi-save'"
+      />
     </div>
   </form>
 </p-dialog>

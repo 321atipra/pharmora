@@ -261,7 +261,10 @@
       "supplier.invoice.no": "Supplier invoice number is required.",
       "pack.size.select": "Select a pack size.",
       "mrp.below.rate": "MRP cannot be less than the purchase rate.",
-      "selling.price": "Enter the selling price."
+      "selling.price": "Enter the selling price.",
+      "mfg.future": "Mfg. date cannot be in the future.",
+      "mfg.after.expiry": "Mfg. date must be before the expiry date.",
+      "damaged.too.many": "Damaged cannot be more than the units received + free."
     }
   }
 }

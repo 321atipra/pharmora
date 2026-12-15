@@ -283,7 +283,8 @@
       "composition": "Select ingredients",
       "rate": "Enter rate",
       "mrp": "Enter MRP",
-      "selling.price": "Enter selling price"
+      "selling.price": "Enter selling price",
+      "mfg.date": "Select mfg. date"
     }
   }
 }

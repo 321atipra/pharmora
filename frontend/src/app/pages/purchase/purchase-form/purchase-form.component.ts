@@ -29,7 +29,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { DecimalPipe } from '@angular/common';
 import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.component';
-import { CommonEditTableComponent } from '@/core/shared/common-edit-table/common-edit-table.component';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
@@ -57,14 +56,23 @@ import {
   PurchasePackType,
 } from '@/core/constrains/purchase.constant';
 
-/** One PO line as a plain table row for the config-driven edit table. */
+/** One PO line as shown in the Purchased Medicines grid. */
 interface PoLineRow {
   id: number;
   medicineId: number | null;
   medicineName: string;
+  /** Brand on the first line of the medicine cell, generic below it. */
+  brandName: string;
+  genericName: string;
   batchNo: string;
+  mfgDate: string;
   expiryDate: string;
+  /** Packs received (charged). */
   qty: number;
+  /** Free units — loose tablets / bottles (not charged). */
+  freeQty: number;
+  /** Damaged units (not stocked). */
+  damagedQty: number;
   packType: number | string;
   packUnitId: number | null;
   packLabel: string;
@@ -99,7 +107,6 @@ interface PoLineRow {
     InputNumberModule,
     InputTextModule,
     BreadcrumbsComponent,
-    CommonEditTableComponent,
     WrapSelectComponent,
     WrapDatepickerComponent,
   ],
@@ -155,96 +162,22 @@ export class PurchaseFormComponent implements OnInit {
     orderDate: [new Date(), Validators.required],
     // not shown on the form — saved as the order date unless an older PO already has one
     expectedDate: [null as Date | null],
+    invoiceNo: ['', Validators.maxLength(40)],
     remarks: [''],
   });
 
-  /** PO lines as plain rows consumed by the config-driven edit table. */
+  /** PO lines (edited through the Add Stock popup). */
   readonly lineRows = signal<PoLineRow[]>([]);
   private nextId = 1;
 
-  readonly PO_LINES_CONFIG = {
-    tableId: 'PO_LINES',
-    dataKey: 'id',
-    columns: [
-      {
-        field: 'medicineName',
-        header: 'app.label.medicine',
-        readonly: true,
-        width: '16%',
-      },
-      {
-        field: 'batchNo',
-        header: 'app.label.batch.no',
-        readonly: true,
-        width: '9%',
-      },
-      {
-        field: 'expiryDate',
-        header: 'app.label.expiry.date',
-        readonly: true,
-        width: '9%',
-      },
-      {
-        field: 'packLabel',
-        header: 'app.label.pack.size',
-        readonly: true,
-        width: '13%',
-      },
-      {
-        field: 'qty',
-        header: 'app.label.quantity',
-        type: 'number',
-        min: 1,
-        width: '6%',
-      },
-      {
-        field: 'totalQty',
-        header: 'app.label.total.quantity',
-        readonly: true,
-        width: '7%',
-      },
-      {
-        field: 'rate',
-        header: 'app.label.purchase.rate',
-        type: 'number',
-        min: 0,
-        width: '10%',
-      },
-      {
-        field: 'mrp',
-        header: 'app.label.mrp',
-        type: 'number',
-        min: 0,
-        width: '8%',
-      },
-      {
-        field: 'gstSlab',
-        header: 'app.label.gst.percent',
-        type: 'dropdown',
-        options: this.gstOptions,
-        width: '8%',
-      },
-      {
-        field: 'lineTotal',
-        currency: true,
-        header: 'app.label.line.total',
-        type: 'tag',
-        align: 'right',
-        width: '14%',
-      },
-    ],
-    actions: [
-      {
-        buttonId: ActionConstant.DELETE,
-        icon: 'pi pi-trash',
-        tooltip: 'Delete',
-        size: 'rounded',
-        severity: 'danger',
-        class: 'bg-white outlined text-[14px] border-red-300 text-red-600',
-        type: 'BUTTON',
-      },
-    ],
-  };
+  /** "2028-12-12" → "12-Dec-2028". */
+  formatDate(iso: string): string {
+    if (!iso) return '—';
+    const d = this.fromIso(iso);
+    if (!d) return iso;
+    const m = d.toLocaleString('en-GB', { month: 'short' });
+    return `${String(d.getDate()).padStart(2, '0')}-${m}-${d.getFullYear()}`;
+  }
 
   /** Running subtotal / GST / grand total derived from the line rows. */
   readonly totals = computed(() => {
@@ -277,10 +210,9 @@ export class PurchaseFormComponent implements OnInit {
         this.status.set(existing.status);
         this.form.patchValue({
           supplierId: existing.supplierId,
-          orderDate: existing.orderDate ? new Date(existing.orderDate) : null,
-          expectedDate: existing.expectedDate
-            ? new Date(existing.expectedDate)
-            : null,
+          orderDate: this.fromIso(existing.orderDate),
+          expectedDate: this.fromIso(existing.expectedDate),
+          invoiceNo: existing.invoiceNo ?? '',
           remarks: existing.remarks,
         });
         this.lineRows.set(existing.items.map((it) => this.buildRow(it)));
@@ -291,22 +223,31 @@ export class PurchaseFormComponent implements OnInit {
 
   private buildRow(item?: Partial<POItem>): PoLineRow {
     const qty = item?.qty ?? 1;
+    const freeQty = item?.freeQty ?? 0;
+    const damagedQty = item?.damagedQty ?? 0;
     const rate = item?.rate ?? null;
     const gstSlab = item?.gstSlab ?? 12;
     const unitsPerPack = item?.unitsPerPack ?? 1;
+    const medicine =
+      item?.medicineId != null ? this.medicineService.getById(item.medicineId) : undefined;
     return {
       id: this.nextId++,
       medicineId: item?.medicineId ?? null,
       medicineName: item?.medicineName ?? '',
+      brandName: medicine?.brandName ?? item?.medicineName ?? '',
+      genericName: medicine?.genericName ?? '',
       batchNo: item?.batchNo ?? '',
+      mfgDate: item?.mfgDate ?? '',
       expiryDate: item?.expiryDate ?? '',
       qty,
+      freeQty,
+      damagedQty,
       packType: item?.packType ?? PurchasePackType.STRIP,
       packUnitId: item?.packUnitId ?? null,
       // older orders only have a pack type
       packLabel: item?.packLabel ?? String(item?.packType ?? ''),
       unitsPerPack,
-      totalQty: (Number(qty) || 0) * unitsPerPack,
+      totalQty: this.stockUnits(qty, freeQty, damagedQty, unitsPerPack),
       rate,
       mrp: item?.mrp ?? null,
       sellingPrice: item?.sellingPrice ?? null,
@@ -317,6 +258,19 @@ export class PurchaseFormComponent implements OnInit {
       // rate is per pack: packs × rate, plus GST
       lineTotal: this.computeLineTotal(qty, rate, gstSlab),
     };
+  }
+
+  /** Units going into stock: received packs × units per pack + free units − damaged units. */
+  private stockUnits(qty: number, free: number, damaged: number, unitsPerPack: number): number {
+    const units = (Number(qty) || 0) * (unitsPerPack || 1) + (Number(free) || 0) - (Number(damaged) || 0);
+    return Math.max(0, units);
+  }
+
+  /** A line the grid flags: no received packs, no rate, or MRP below the rate. */
+  lineInvalid(r: PoLineRow): boolean {
+    const rate = Number(r.rate) || 0;
+    const mrp = Number(r.mrp) || 0;
+    return r.qty < 1 || rate <= 0 || mrp <= 0 || mrp < rate;
   }
 
   private computeLineTotal(
@@ -353,6 +307,12 @@ export class PurchaseFormComponent implements OnInit {
       gstSlab: [12 as number | null, Validators.required],
       // Batch & stock
       batchNo: ['', [Validators.required, Validators.maxLength(30)]],
+      mfgDate: [
+        null as Date | null,
+        // made in the past, not in the future
+        (c: AbstractControl) =>
+          c.value instanceof Date && c.value > this.today ? { future: true } : null,
+      ],
       expiryDate: [
         null as Date | null,
         [
@@ -363,14 +323,29 @@ export class PurchaseFormComponent implements OnInit {
         ],
       ],
       qty: [1 as number | null, [Validators.required, Validators.min(1)]],
+      freeQty: [0 as number | null, Validators.min(0)],
+      damagedQty: [0 as number | null, Validators.min(0)],
       mrp: [null as number | null, [Validators.required, Validators.min(0.01)]],
     },
     {
       validators: (g: AbstractControl) => {
         const rate = Number(g.get('rate')?.value) || 0;
         const mrp = Number(g.get('mrp')?.value) || 0;
+        // free and damaged are units; received is packs
+        const packId = g.get('packUnitId')?.value as number | null;
+        const unit = packId != null ? this.packUnitService.getById(packId) : undefined;
+        const perPack = unit ? sellableUnitsPerPack(unit) : 1;
+        const received =
+          (Number(g.get('qty')?.value) || 0) * perPack + (Number(g.get('freeQty')?.value) || 0);
+        const damaged = Number(g.get('damagedQty')?.value) || 0;
+        const mfg = g.get('mfgDate')?.value;
+        const exp = g.get('expiryDate')?.value;
+        const errors: Record<string, boolean> = {};
         // MRP is the selling ceiling — it can't be below the purchase rate
-        return rate && mrp && mrp < rate ? { mrpBelowRate: true } : null;
+        if (rate && mrp && mrp < rate) errors['mrpBelowRate'] = true;
+        if (damaged > received) errors['damagedTooMany'] = true;
+        if (mfg instanceof Date && exp instanceof Date && mfg >= exp) errors['mfgAfterExpiry'] = true;
+        return Object.keys(errors).length ? errors : null;
       },
     },
   );
@@ -397,6 +372,23 @@ export class PurchaseFormComponent implements OnInit {
         if (m) this.itemForm.get('gstSlab')?.setValue(m.gstSlab);
         this.cdr.markForCheck();
       });
+
+    // quantities are counted against the pack size — locked until one is picked
+    this.itemForm
+      .get('packUnitId')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((packId: number | null) => {
+        this.setQtyLocked(packId == null);
+        this.cdr.markForCheck();
+      });
+  }
+
+  private setQtyLocked(locked: boolean): void {
+    for (const name of ['qty', 'freeQty', 'damagedQty']) {
+      const c = this.itemForm.get(name);
+      if (locked) c?.disable({ emitEvent: false });
+      else c?.enable({ emitEvent: false });
+    }
   }
 
   /** Sellable units in one pack of the picked pack size (0 until one is picked). */
@@ -408,7 +400,19 @@ export class PurchaseFormComponent implements OnInit {
 
   /** Total quantity = units per pack × number of packs. */
   get itemTotalQty(): number {
-    return this.itemUnitsPerPack * (Number(this.itemForm.get('qty')?.value) || 0);
+    const { qty, freeQty, damagedQty } = this.itemForm.getRawValue();
+    return this.itemUnitsPerPack ? this.stockUnits(qty, freeQty, damagedQty, this.itemUnitsPerPack) : 0;
+  }
+
+  /** The working shown in Total Quantity, e.g. "15 × 5 + 3 − 2 = 76". */
+  get itemTotalWorking(): string {
+    const units = this.itemUnitsPerPack;
+    if (!units) return '—';
+    const { qty, freeQty, damagedQty } = this.itemForm.getRawValue();
+    let text = `${units} × ${Number(qty) || 0}`;
+    if (Number(freeQty)) text += ` + ${Number(freeQty)}`;
+    if (Number(damagedQty)) text += ` − ${Number(damagedQty)}`;
+    return `${text} = ${this.itemTotalQty}`;
   }
 
   /** Purchase rate or MRP for one unit (one tablet, one bottle): pack price ÷ units per pack. */
@@ -439,21 +443,49 @@ export class PurchaseFormComponent implements OnInit {
     return !!control && control.hasError(error) && this.itemSubmitted();
   }
 
+  /** Line being edited in the popup (null = adding a new one). */
+  readonly editingLineId = signal<number | null>(null);
+
   addItem(): void {
+    this.editingLineId.set(null);
     this.itemForm.reset({
       medicineId: null,
       packUnitId: null,
       rate: null,
       gstSlab: 12,
       batchNo: '',
+      mfgDate: null,
       expiryDate: null,
       qty: 1,
+      freeQty: 0,
+      damagedQty: 0,
       mrp: null,
     });
     this.itemForm.get('packUnitId')?.disable({ emitEvent: false });
+    this.setQtyLocked(true);
     this.itemPackOptions.set([]);
     this.itemSubmitted.set(false);
     this.itemDialogOpen.set(true);
+  }
+
+  /** Open the popup filled in with a line — batch, expiry, pack size and the rest can change. */
+  editItem(row: PoLineRow): void {
+    this.addItem();
+    this.editingLineId.set(row.id);
+    // the medicine first: it loads its pack sizes and GST slab
+    this.itemForm.get('medicineId')?.setValue(row.medicineId);
+    this.itemForm.patchValue({
+      packUnitId: row.packUnitId,
+      batchNo: row.batchNo,
+      mfgDate: this.fromIso(row.mfgDate),
+      expiryDate: this.fromIso(row.expiryDate),
+      qty: row.qty,
+      freeQty: row.freeQty,
+      damagedQty: row.damagedQty,
+      rate: row.rate,
+      mrp: row.mrp,
+      gstSlab: row.gstSlab,
+    });
   }
 
   saveItem(): void {
@@ -466,16 +498,17 @@ export class PurchaseFormComponent implements OnInit {
     const medicine = this.medicineService.getById(v.medicineId);
     const unit = this.packUnitService.getById(v.packUnitId);
     const medPack = medicine?.packs?.find((x) => x.packUnitId === v.packUnitId);
-    this.lineRows.update((rows) => [
-      ...rows,
-      this.buildRow({
+    const line = this.buildRow({
         medicineId: v.medicineId,
         medicineName: medicine ? `${medicine.brandName} (${medicine.genericName})` : '',
         dosageForm: medPack?.medicineType ?? medicine?.unitOfMeasure,
         barcode: medPack?.barcode || undefined,
         batchNo: String(v.batchNo ?? '').trim(),
+        mfgDate: this.toIso(v.mfgDate),
         expiryDate: this.toIso(v.expiryDate),
         qty: Number(v.qty),
+        freeQty: Number(v.freeQty) || 0,
+        damagedQty: Number(v.damagedQty) || 0,
         packType: unit?.packType ?? PurchasePackType.STRIP,
         packUnitId: unit?.id,
         packLabel: unit ? packUnitLabel(unit) : '',
@@ -483,27 +516,21 @@ export class PurchaseFormComponent implements OnInit {
         rate: Number(v.rate),
         mrp: Number(v.mrp),
         gstSlab: Number(v.gstSlab),
-      }),
-    ]);
+      });
+    const editingId = this.editingLineId();
+    if (editingId === null) {
+      this.lineRows.update((rows) => [...rows, line]);
+    } else {
+      // keep the line's place and id in the table
+      this.lineRows.update((rows) =>
+        rows.map((r) => (r.id === editingId ? { ...line, id: editingId } : r)),
+      );
+    }
     this.itemDialogOpen.set(false);
   }
 
-  handleAction(event: { action: string; row: PoLineRow }): void {
-    if (event.action === ActionConstant.DELETE) {
-      this.lineRows.update((rows) => rows.filter((r) => r.id !== event.row.id));
-      return;
-    }
-    // Config-mode edits the plain row object directly; recompute the
-    // derived line total (and refresh the signal) whenever a row is saved.
-    if (event.action === ActionConstant.SAVE_INIT && event.row) {
-      event.row.totalQty = (Number(event.row.qty) || 0) * event.row.unitsPerPack;
-      event.row.lineTotal = this.computeLineTotal(
-        event.row.qty,
-        event.row.rate,
-        event.row.gstSlab,
-      );
-      this.lineRows.set([...this.lineRows()]);
-    }
+  removeLine(id: number): void {
+    this.lineRows.update((rows) => rows.filter((r) => r.id !== id));
   }
 
   get isEdit(): boolean {
@@ -533,8 +560,19 @@ export class PurchaseFormComponent implements OnInit {
     return !!control && control.hasError(error) && this.submitted();
   }
 
+  /** Date → "yyyy-mm-dd" in local time (toISOString would shift a day in IST). */
+  /** "yyyy-mm-dd" → local Date (new Date("yyyy-mm-dd") is UTC). */
+  private fromIso(iso: string | null | undefined): Date | null {
+    const [y, m, d] = (iso ?? '').slice(0, 10).split('-').map(Number);
+    return y && m && d ? new Date(y, m - 1, d) : null;
+  }
+
   private toIso(value: unknown): string {
-    if (value instanceof Date) return value.toISOString().slice(0, 10);
+    if (value instanceof Date) {
+      const m = String(value.getMonth() + 1).padStart(2, '0');
+      const d = String(value.getDate()).padStart(2, '0');
+      return `${value.getFullYear()}-${m}-${d}`;
+    }
     if (typeof value === 'string') return value.slice(0, 10);
     return '';
   }
@@ -560,13 +598,16 @@ export class PurchaseFormComponent implements OnInit {
         medicineId: row.medicineId as number,
         medicineName,
         batchNo: row.batchNo || undefined,
+        mfgDate: row.mfgDate || undefined,
         expiryDate: row.expiryDate || undefined,
         qty,
+        freeQty: row.freeQty,
+        damagedQty: row.damagedQty,
         packType: String(row.packType),
         packUnitId: row.packUnitId ?? undefined,
         packLabel: row.packLabel,
         unitsPerPack: row.unitsPerPack,
-        totalQty: qty * row.unitsPerPack,
+        totalQty: this.stockUnits(qty, row.freeQty, row.damagedQty, row.unitsPerPack),
         rate,
         mrp: row.mrp != null ? Number(row.mrp) || 0 : undefined,
         sellingPrice: row.sellingPrice != null ? Number(row.sellingPrice) || 0 : undefined,
@@ -587,6 +628,7 @@ export class PurchaseFormComponent implements OnInit {
       subTotal: 0,
       gstTotal: 0,
       grandTotal: 0,
+      invoiceNo: String(raw.invoiceNo ?? '').trim() || undefined,
       remarks: raw.remarks ?? '',
       approvedBy,
     };
@@ -598,7 +640,11 @@ export class PurchaseFormComponent implements OnInit {
   onSubmit(): void {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.lineRows().length === 0) {
+    if (
+      this.form.invalid ||
+      this.lineRows().length === 0 ||
+      this.lineRows().some((r) => this.lineInvalid(r))
+    ) {
       this.messageService.add({
         severity: 'error',
         summary: this.translate.instant('app.title.purchase.order'),

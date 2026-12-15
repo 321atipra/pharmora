@@ -13,9 +13,15 @@ export interface POItem {
   medicineName: string;
   batchNo?: string;
   /** yyyy-mm-dd */
+  mfgDate?: string;
+  /** yyyy-mm-dd */
   expiryDate?: string;
-  /** Number of packs ordered. */
+  /** Packs received (charged). */
   qty: number;
+  /** Free units — loose tablets / bottles (not charged). */
+  freeQty?: number;
+  /** Damaged units (not stocked). */
+  damagedQty?: number;
   /** Pack type — Strip, Box, Bottle… (older orders: Strip / Box / Loose). */
   packType: POPackType | string;
   /** Pack Size picked for the medicine, e.g. "Strip of 10 Tablets". */
@@ -23,7 +29,7 @@ export interface POItem {
   packLabel?: string;
   /** Sellable units in one pack (10 for a strip of 10, 1 for a bottle). */
   unitsPerPack?: number;
-  /** qty × unitsPerPack. */
+  /** qty × unitsPerPack + freeQty − damagedQty (units). */
   totalQty?: number;
   /** Purchase rate per pack. */
   rate: number;
@@ -52,6 +58,8 @@ export interface PurchaseOrder {
   subTotal: number;
   gstTotal: number;
   grandTotal: number;
+  /** Supplier invoice number. */
+  invoiceNo?: string;
   remarks: string;
   approvedBy: string;
 }
