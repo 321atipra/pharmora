@@ -54,7 +54,7 @@
               <app-wrap-select
                 id="gender"
                 formControlName="gender"
-                [options]="genderOptions"
+                [options]="genderOptions()"
                 [placeholder]="'app.placeholder.gender' | translate"
               />
             </div>
@@ -312,7 +312,7 @@
                 <app-wrap-select
                   id="p-state"
                   formControlName="state"
-                  [options]="stateOptions"
+                  [options]="stateOptions()"
                   [placeholder]="'app.placeholder.state' | translate"
                 />
               </div>
@@ -469,7 +469,7 @@
                   <app-wrap-select
                     id="c-state"
                     formControlName="state"
-                    [options]="stateOptions"
+                    [options]="stateOptions()"
                     [placeholder]="'app.placeholder.state' | translate"
                   />
                 </div>

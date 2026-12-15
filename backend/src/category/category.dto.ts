@@ -10,13 +10,12 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { API_STATUSES, type ApiStatus } from '../common/status';
-
-/** GST slabs offered by the frontend. */
-export const GST_SLABS = [0, 5, 12, 18, 28];
+import { IsLookup } from '../lookup/lookup.validator';
 
 export class GstRateDto {
-  @ApiProperty({ enum: GST_SLABS, example: 12 })
-  @IsIn(GST_SLABS)
+  @ApiProperty({ example: 12, description: 'A GST slab from Master Data.' })
+  @IsInt()
+  @IsLookup('GST_SLAB')
   rate!: number;
 
   @ApiProperty({ example: '2026-04-01', description: 'yyyy-MM-dd' })
@@ -58,11 +57,12 @@ export class CreateCategoryDto extends UpdateCategoryDto {
   parentId?: number;
 
   @ApiPropertyOptional({
-    enum: GST_SLABS,
-    description: 'Required for a sub-category.',
+    example: 12,
+    description: 'Required for a sub-category; a GST slab from Master Data.',
   })
   @ValidateIf((o: CreateCategoryDto) => o.parentId !== undefined)
-  @IsIn(GST_SLABS)
+  @IsInt()
+  @IsLookup('GST_SLAB')
   gstRate?: number;
 
   @ApiPropertyOptional({

@@ -12,17 +12,7 @@ import {
 } from 'class-validator';
 import { DATE_RULE, GSTIN_RULE, PHONE_RULE } from '../common/rules';
 import { API_STATUSES, type ApiStatus } from '../common/status';
-
-export const PAYMENT_TERMS = [
-  'Advance',
-  'COD',
-  'Net 15',
-  'Net 30',
-  'Net 45',
-  'Net 60',
-  'Net 90',
-];
-export const PAYMENT_MODES = ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque'];
+import { IsLookup } from '../lookup/lookup.validator';
 
 export class SaveSupplierDto {
   @ApiProperty({ example: 'MedPlus Distributors' })
@@ -63,8 +53,12 @@ export class SaveSupplierDto {
   @MaxLength(500)
   address?: string;
 
-  @ApiProperty({ enum: PAYMENT_TERMS })
-  @IsIn(PAYMENT_TERMS)
+  @ApiProperty({
+    example: 'Net 30',
+    description: 'A Supplier Payment Term from Master Data.',
+  })
+  @IsString()
+  @IsLookup('PAYMENT_TERM')
   paymentTerm!: string;
 
   @ApiProperty({ enum: API_STATUSES })
@@ -82,8 +76,12 @@ export class SupplierPaymentDto {
   @Min(0.01)
   amount!: number;
 
-  @ApiProperty({ enum: PAYMENT_MODES })
-  @IsIn(PAYMENT_MODES)
+  @ApiProperty({
+    example: 'UPI',
+    description: 'A Payment Mode from Master Data.',
+  })
+  @IsString()
+  @IsLookup('PAYMENT_MODE')
   paymentMode!: string;
 
   @ApiPropertyOptional({ example: 'UTR 4521…' })

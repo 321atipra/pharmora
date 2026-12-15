@@ -17,31 +17,6 @@ export interface PackUnit {
 
 export type CreatePackUnitRequest = Omit<PackUnit, 'id' | 'medicineCount'>;
 
-/** Pack type choices. */
-export const PACK_TYPES: readonly string[] = [
-  'Strip',
-  'Bottle',
-  'Box',
-  'Tube',
-  'Vial',
-  'Ampoule',
-  'Sachet',
-  'Jar',
-  'Pouch',
-  'Other',
-];
-
-/** Base unit choices (what one pack contains). */
-export const BASE_UNITS: readonly string[] = [
-  'Tablets',
-  'Capsules',
-  'ml',
-  'g',
-  'Units',
-  'Doses',
-  'Pieces',
-];
-
 /**
  * Measured contents (a 60 ml syrup, a 30 g tube, a 200-dose inhaler) are sold
  * as one whole pack, not split.

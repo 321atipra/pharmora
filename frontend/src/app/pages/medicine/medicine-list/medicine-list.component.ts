@@ -24,7 +24,7 @@ import { apiError } from '@/core/service/api.service';
 import { Medicine } from '@/core/interface/medicine.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
-import { MEDICINE_TYPES } from '@/core/constrains/medicine.constant';
+import { LookupService } from '@/core/service/lookup.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
 import { PackUnit, packUnitLabel } from '@/core/interface/pack-unit.interface';
 import { ExportAction } from '@/core/constrains/export.constant';
@@ -59,6 +59,7 @@ interface MedicineRow extends Medicine {
 export class MedicineListComponent {
   private readonly service = inject(MedicineService);
   private readonly packUnitService = inject(PackUnitService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -131,10 +132,7 @@ export class MedicineListComponent {
   };
 
   readonly categoryOptions: SelectOption[] = this.buildCategoryOptions();
-  readonly typeOptions: SelectOption[] = MEDICINE_TYPES.map((t) => ({
-    label: t,
-    value: t,
-  }));
+  readonly typeOptions: SelectOption[] = this.lookupService.filterOptions('MEDICINE_TYPE');
   readonly statusOptions: SelectOption[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },

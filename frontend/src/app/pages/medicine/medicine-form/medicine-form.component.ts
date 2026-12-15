@@ -37,6 +37,7 @@ import { apiError } from '@/core/service/api.service';
 import { CompositionService } from '@/core/service/composition.service';
 import { CategoryService } from '@/core/service/category.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
+import { LookupService } from '@/core/service/lookup.service';
 import {
   PackUnit,
   packUnitLabel,
@@ -55,7 +56,6 @@ import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
 import {
   MedicinePrescriptionRequired,
   MedicineScheduleType,
-  MEDICINE_TYPES,
   MEDICINE_TYPE_UNITS,
 } from '@/core/constrains/medicine.constant';
 
@@ -181,6 +181,7 @@ export class MedicineFormComponent implements OnInit {
   private readonly compositionService = inject(CompositionService);
   private readonly categoryService = inject(CategoryService);
   private readonly packUnitService = inject(PackUnitService);
+  private readonly lookupService = inject(LookupService);
   private readonly appDialogService = inject(AppDialogService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -204,10 +205,8 @@ export class MedicineFormComponent implements OnInit {
   /** Composition picker: active generic names (+ the ones this medicine already has). */
   compositionOptions: SelectOption<string | number>[] = this.buildCompositionOptions();
 
-  readonly typeOptions: SelectOption<string | number>[] = MEDICINE_TYPES.map((t) => ({
-    label: t,
-    value: t,
-  }));
+  /** Active medicine types from the lookup master (+ the ones this medicine already uses). */
+  typeOptions: SelectOption<string | number>[] = this.lookupService.options('MEDICINE_TYPE');
   readonly yesNoOptions: SelectOption<string | number>[] = [
     { label: 'Yes', value: MedicinePrescriptionRequired.YES },
     { label: 'No', value: MedicinePrescriptionRequired.NO },
@@ -255,7 +254,14 @@ export class MedicineFormComponent implements OnInit {
         this.categoryOptions = [...this.categoryOptions, { label: m.category, value: m.category }];
       }
       // packs saved before the type moved onto the pack take the medicine's type
-      const legacyType = MEDICINE_TYPES.includes(m.unitOfMeasure) ? m.unitOfMeasure : undefined;
+      const legacyType = this.lookupService.has('MEDICINE_TYPE', m.unitOfMeasure)
+        ? m.unitOfMeasure
+        : undefined;
+      this.typeOptions = this.lookupService.optionsWith(
+        'MEDICINE_TYPE',
+        ...(m.packs ?? []).map((p) => p.medicineType),
+        legacyType,
+      );
       if (m.packs?.length) {
         m.packs.forEach((p) =>
           this.packs.push(this.buildPack({ ...p, medicineType: p.medicineType ?? legacyType })),

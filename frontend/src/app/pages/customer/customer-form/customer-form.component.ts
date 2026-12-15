@@ -28,6 +28,7 @@ import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { CustomerService } from '@/core/service/customer.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { apiError } from '@/core/service/api.service';
 import {
   CreateCustomerRequest,
@@ -67,6 +68,7 @@ type PurchaseRow = CustomerPurchase & { dateDisplay: string };
 export class CustomerFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(CustomerService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -101,11 +103,8 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
     formattedColumns: { currency: ['amount'] },
   };
 
-  readonly typeOptions: SelectOption[] = [
-    { label: 'Walk-in', value: CustomerTypeEnum.WALK_IN },
-    { label: 'Registered', value: CustomerTypeEnum.REGISTERED },
-    { label: 'Credit', value: CustomerTypeEnum.CREDIT },
-  ];
+  /** Customer types from the lookup master (+ this customer's own, if since deactivated). */
+  typeOptions: SelectOption[] = this.lookupService.options('CUSTOMER_TYPE');
   readonly statusOptions: SelectOption[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },
@@ -128,6 +127,7 @@ export class CustomerFormComponent implements OnInit, OnDestroy {
       const existing = this.service.getById(this.editId);
       if (existing) {
         this.form.patchValue(existing);
+        this.typeOptions = this.lookupService.optionsWith('CUSTOMER_TYPE', existing.customerType);
       }
       this.service
         .loadPurchases(this.editId)

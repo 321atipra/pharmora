@@ -1,4 +1,8 @@
-export type CustomerType = 'Walk-in' | 'Registered' | 'Credit';
+/**
+ * Customer type — a value of the CUSTOMER_TYPE lookup master ('Walk-in',
+ * 'Registered', 'Credit', or one added there). Credit rules key on 'Credit'.
+ */
+export type CustomerType = string;
 export type CustomerStatus = 'Active' | 'Inactive';
 
 export interface Customer {

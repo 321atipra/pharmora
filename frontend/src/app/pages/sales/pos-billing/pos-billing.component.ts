@@ -37,6 +37,7 @@ import { SalesService } from '@/core/service/sales.service';
 import { MedicineService } from '@/core/service/medicine.service';
 import { CustomerService } from '@/core/service/customer.service';
 import { DoctorService } from '@/core/service/doctor.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { apiError } from '@/core/service/api.service';
 import {
   PaymentMode,
@@ -98,6 +99,14 @@ interface DaySummary {
   avgBill: number;
 }
 
+/** Icons for the built-in sale payment modes. */
+const PAYMENT_MODE_ICONS: Readonly<Record<string, string>> = {
+  [PaymentModeConstant.CASH]: 'pi pi-money-bill',
+  [PaymentModeConstant.CARD]: 'pi pi-credit-card',
+  [PaymentModeConstant.UPI]: 'pi pi-qrcode',
+  [PaymentModeConstant.CREDIT]: 'pi pi-book',
+};
+
 @Component({
   selector: 'app-pos-billing',
   standalone: true,
@@ -127,6 +136,7 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   private readonly medicineService = inject(MedicineService);
   private readonly customerService = inject(CustomerService);
   private readonly doctorService = inject(DoctorService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -171,16 +181,20 @@ export class PosBillingComponent implements OnInit, OnDestroy {
   /** Quick-add chips — most recently sold medicines, padded with actives. */
   readonly quickPicks: QuickPick[] = this.buildQuickPicks();
 
-  readonly paymentModes: {
-    value: PaymentMode;
-    label: string;
-    icon: string;
-  }[] = [
-    { value: PaymentModeConstant.CASH, label: 'Cash', icon: 'pi pi-money-bill' },
-    { value: PaymentModeConstant.CARD, label: 'Card', icon: 'pi pi-credit-card' },
-    { value: PaymentModeConstant.UPI, label: 'UPI', icon: 'pi pi-qrcode' },
-    { value: PaymentModeConstant.CREDIT, label: 'Credit', icon: 'pi pi-book' },
-  ];
+  /**
+   * Payment mode buttons: active SALE_PAYMENT_MODE values from the lookup
+   * master (+ the bill's own mode, if since deactivated). Known modes keep
+   * their icon; modes added in the master get a generic wallet icon.
+   */
+  get paymentModes(): { value: PaymentMode; label: string; icon: string }[] {
+    return this.lookupService
+      .optionsWith('SALE_PAYMENT_MODE', this.selectedPaymentMode)
+      .map((o) => ({
+        value: o.value,
+        label: o.label,
+        icon: PAYMENT_MODE_ICONS[o.value] ?? 'pi pi-wallet',
+      }));
+  }
 
   readonly quickCash: number[] = [200, 500, 1000];
 

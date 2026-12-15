@@ -11,9 +11,7 @@ import {
 } from 'class-validator';
 import { DATE_RULE, GSTIN_RULE, PHONE_RULE } from '../common/rules';
 import { API_STATUSES, type ApiStatus } from '../common/status';
-
-export const CUSTOMER_TYPES = ['Walk-in', 'Registered', 'Credit'];
-export const CUSTOMER_PAYMENT_MODES = ['Cash', 'Card', 'UPI', 'Bank Transfer'];
+import { IsLookup } from '../lookup/lookup.validator';
 
 export class SaveCustomerDto {
   @ApiProperty({ example: 'Ramesh Kulkarni' })
@@ -37,8 +35,12 @@ export class SaveCustomerDto {
   @Matches(GSTIN_RULE, { message: 'Enter a valid 15-character GSTIN.' })
   gstin?: string;
 
-  @ApiProperty({ enum: CUSTOMER_TYPES })
-  @IsIn(CUSTOMER_TYPES)
+  @ApiProperty({
+    example: 'Registered',
+    description: 'A Customer Type from Master Data.',
+  })
+  @IsString()
+  @IsLookup('CUSTOMER_TYPE')
   customerType!: string;
 
   @ApiProperty({
@@ -64,8 +66,12 @@ export class CustomerPaymentDto {
   @Min(0.01)
   amount!: number;
 
-  @ApiProperty({ enum: CUSTOMER_PAYMENT_MODES })
-  @IsIn(CUSTOMER_PAYMENT_MODES)
+  @ApiProperty({
+    example: 'UPI',
+    description: 'A Payment Mode from Master Data.',
+  })
+  @IsString()
+  @IsLookup('PAYMENT_MODE')
   paymentMode!: string;
 
   @ApiPropertyOptional()

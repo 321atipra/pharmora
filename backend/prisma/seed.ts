@@ -9,6 +9,12 @@ import { PrismaClient, RecordStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  LOOKUP_TYPE_KEYS,
+  LOOKUP_TYPES,
+  type LookupTypeConfig,
+  lookupKey,
+} from '../src/lookup/lookup.types';
 
 interface SeedData {
   categories: {
@@ -121,20 +127,45 @@ async function seedStore(): Promise<void> {
   });
 }
 
+/** Dropdown values for Master Data; adds missing ones, never changes saved ones. */
+async function seedLookups(): Promise<void> {
+  for (const type of LOOKUP_TYPE_KEYS) {
+    const cfg: LookupTypeConfig = LOOKUP_TYPES[type];
+    await prisma.lookupValue.createMany({
+      data: cfg.defaults.map((value, i) => ({
+        type,
+        value,
+        valueKey: lookupKey(value),
+        sortOrder: i + 1,
+        isSystem: cfg.system.includes(value),
+      })),
+      skipDuplicates: true,
+    });
+    // values the code relies on stay built in even if added by hand earlier
+    await prisma.lookupValue.updateMany({
+      where: { type, valueKey: { in: cfg.system.map(lookupKey) } },
+      data: { isSystem: true, status: 'ACTIVE' },
+    });
+  }
+}
+
 async function main(): Promise<void> {
   await seedAdmin();
   await seedStore();
+  await seedLookups();
   await seedCategories();
   await seedPackUnits();
   await seedCompositions();
-  const [users, categories, packUnits, compositions] = await Promise.all([
-    prisma.user.count(),
-    prisma.category.count(),
-    prisma.packUnit.count(),
-    prisma.composition.count(),
-  ]);
+  const [users, categories, packUnits, compositions, lookups] =
+    await Promise.all([
+      prisma.user.count(),
+      prisma.category.count(),
+      prisma.packUnit.count(),
+      prisma.composition.count(),
+      prisma.lookupValue.count(),
+    ]);
   console.log(
-    `Seeded: ${users} user, ${categories} categories, ${packUnits} pack sizes, ${compositions} generic names.`,
+    `Seeded: ${users} user, ${categories} categories, ${packUnits} pack sizes, ${compositions} generic names, ${lookups} master data values.`,
   );
 }
 

@@ -1,4 +1,8 @@
-export type PaymentMode = 'Cash' | 'Card' | 'UPI' | 'Credit';
+/**
+ * Sale payment mode — a value of the SALE_PAYMENT_MODE lookup master ('Cash',
+ * 'Card', 'UPI', 'Credit', or one added there). Credit rules key on 'Credit'.
+ */
+export type PaymentMode = string;
 
 export type SalesInvoiceStatus = 'Paid' | 'Credit' | 'Held' | 'Cancelled';
 

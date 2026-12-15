@@ -4,6 +4,7 @@ Component,
 DestroyRef,
 OnInit,
 inject,
+signal,
 } from '@angular/core';
 import { Location } from '@angular/common';
 import {
@@ -27,11 +28,11 @@ import { BreadcrumbsComponent } from '@/core/shared/breadcrumbs/breadcrumbs.comp
 import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.component';
 import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
+import { LookupService } from '@/core/service/lookup.service';
 import { StaffService } from '@/core/service/staff.service';
 import { CreateStaffRequest, Staff } from '@/core/interface/staff.interface';
 import { apiError } from '@/core/service/api.service';
 import { SelectOption } from '@/core/interface/select-option.interface';
-import { INDIA_STATES } from '@/core/constrains/india-states.constant';
 
 /** Controls for one Indian postal address. */
 function buildAddressGroup(fb: FormBuilder): FormGroup {
@@ -85,6 +86,7 @@ function adultValidator(c: AbstractControl): ValidationErrors | null {
 export class StaffFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(StaffService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -109,16 +111,24 @@ export class StaffFormComponent implements OnInit {
     aadhaar: ['', Validators.pattern(/^[2-9]\d{11}$/)],
   });
 
-  readonly stateOptions: SelectOption[] = INDIA_STATES.map((st) => ({
-    label: st,
-    value: st,
-  }));
+  /** States from the lookup master (+ the ones this staff member's addresses already use). */
+  readonly stateOptions = signal<SelectOption[]>(this.lookupService.options('STATE'));
 
-  readonly genderOptions: SelectOption[] = [
-    { label: this.translate.instant('app.label.male'), value: 'Male' },
-    { label: this.translate.instant('app.label.female'), value: 'Female' },
-    { label: this.translate.instant('app.label.other'), value: 'Other' },
-  ];
+  /** Genders from the lookup master (+ this staff member's own, if since deactivated). */
+  readonly genderOptions = signal<SelectOption[]>(this.buildGenderOptions());
+
+  /** Built-in genders keep their translated label; values added in the master show as-is. */
+  private buildGenderOptions(current?: string | null): SelectOption[] {
+    const keys: Record<string, string> = {
+      Male: 'app.label.male',
+      Female: 'app.label.female',
+      Other: 'app.label.other',
+    };
+    return this.lookupService.optionsWith('GENDER', current).map((o) => ({
+      label: keys[o.value] ? this.translate.instant(keys[o.value]) : o.label,
+      value: o.value,
+    }));
+  }
 
   /** Age in whole years from the Date of Birth field (null when empty). */
   get age(): number | null {
@@ -169,6 +179,14 @@ export class StaffFormComponent implements OnInit {
       joiningDate: existing.joiningDate ? new Date(existing.joiningDate) : null,
       dateOfBirth: existing.dateOfBirth ? new Date(existing.dateOfBirth) : null,
     });
+    this.stateOptions.set(
+      this.lookupService.optionsWith(
+        'STATE',
+        existing.permanentAddress?.state,
+        existing.communicationAddress?.state,
+      ),
+    );
+    this.genderOptions.set(this.buildGenderOptions(existing.gender));
     this.syncCommunicationAddress(this.form.get('sameAsPermanent')?.value);
   }
 

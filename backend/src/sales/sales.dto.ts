@@ -17,6 +17,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { DATE_RULE } from '../common/rules';
+import { IsLookup } from '../lookup/lookup.validator';
 
 export const SALE_STATUS = {
   HELD: 'Held',
@@ -29,7 +30,6 @@ export const SAVE_STATUSES = [
   SALE_STATUS.PAID,
   SALE_STATUS.CREDIT,
 ];
-export const SALE_PAYMENT_MODES = ['Cash', 'Card', 'UPI', 'Credit'];
 
 export class SaleItemDto {
   @ApiProperty({
@@ -92,8 +92,12 @@ export class SaveSaleDto {
   @MaxLength(50)
   prescriptionNo?: string;
 
-  @ApiProperty({ enum: SALE_PAYMENT_MODES })
-  @IsIn(SALE_PAYMENT_MODES)
+  @ApiProperty({
+    example: 'Cash',
+    description: 'A Billing Payment Mode from Master Data.',
+  })
+  @IsString()
+  @IsLookup('SALE_PAYMENT_MODE')
   paymentMode!: string;
 
   @ApiPropertyOptional({

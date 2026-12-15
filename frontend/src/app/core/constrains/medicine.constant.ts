@@ -22,28 +22,10 @@ export enum MedicinePackType {
   LOOSE = 'Loose',
 }
 
-/** Medicine type (dosage form) choices — stored in Medicine.unitOfMeasure. */
-export const MEDICINE_TYPES: readonly string[] = [
-  'Tablet',
-  'Capsule',
-  'Syrup',
-  'Suspension',
-  'Injection',
-  'Drops',
-  'Cream',
-  'Ointment',
-  'Gel',
-  'Lotion',
-  'Powder',
-  'Sachet',
-  'Inhaler',
-  'Spray',
-  'Other',
-];
-
 /**
  * Which pack base units fit each medicine type — a Tablet is packed in
- * tablets (strip/bottle/box of N tablets), never in ml. Missing type = any.
+ * tablets (strip/bottle/box of N tablets), never in ml. A type not listed here
+ * (e.g. one added in the lookup master) allows any unit.
  */
 export const MEDICINE_TYPE_UNITS: Readonly<Record<string, readonly string[]>> = {
   Tablet: ['Tablets'],

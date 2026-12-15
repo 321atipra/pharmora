@@ -19,8 +19,7 @@ import {
   PINCODE_RULE,
 } from '../common/rules';
 import { API_STATUSES, type ApiStatus } from '../common/status';
-
-export const GENDERS = ['Male', 'Female', 'Other'];
+import { IsLookup } from '../lookup/lookup.validator';
 
 export class AddressDto {
   @ApiProperty()
@@ -53,10 +52,12 @@ export class AddressDto {
   @MaxLength(60)
   district?: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    example: 'Maharashtra',
+    description: 'A State from Master Data.',
+  })
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(60)
+  @IsLookup('STATE')
   state!: string;
 
   @ApiProperty({ example: '411001' })
@@ -90,9 +91,13 @@ export class SaveStaffDto {
   @Matches(DATE_RULE, { message: 'Date must be yyyy-MM-dd.' })
   joiningDate!: string;
 
-  @ApiPropertyOptional({ enum: GENDERS })
+  @ApiPropertyOptional({
+    example: 'Female',
+    description: 'A Gender from Master Data.',
+  })
   @IsOptional()
-  @IsIn(GENDERS)
+  @IsString()
+  @IsLookup('GENDER')
   gender?: string;
 
   @ApiPropertyOptional({ example: '1994-02-17' })

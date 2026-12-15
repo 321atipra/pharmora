@@ -26,6 +26,7 @@ import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.compo
 import { WrapDatepickerComponent } from '@/core/shared/wrap-datepicker/wrap-datepicker.component';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { CategoryService, toIsoDate } from '@/core/service/category.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { DataSyncService } from '@/core/service/data-sync.service';
 import { apiError } from '@/core/service/api.service';
 import {
@@ -80,6 +81,7 @@ export class CategoryFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(CategoryService);
   private readonly sync = inject(DataSyncService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -94,13 +96,8 @@ export class CategoryFormComponent implements OnInit {
   /** Saved sub-categories removed in this edit — deleted on Save. */
   private removedIds: number[] = [];
 
-  readonly gstOptions: SelectOption<string | number | null>[] = [
-    { label: '0%', value: 0 },
-    { label: '5%', value: 5 },
-    { label: '12%', value: 12 },
-    { label: '18%', value: 18 },
-    { label: '28%', value: 28 },
-  ];
+  /** GST slabs from the lookup master (+ the rates this category's rows already use). */
+  gstOptions: SelectOption<string | number | null>[] = this.lookupService.gstOptions();
 
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(80)]],
@@ -135,6 +132,9 @@ export class CategoryFormComponent implements OnInit {
         for (const child of this.service.getChildren(existing.id)) {
           this.subCategories.push(this.buildRow(child));
         }
+        this.gstOptions = this.lookupService.gstOptions(
+          ...this.subCategories.controls.map((row) => row.get('defaultGstSlab')?.value as number | null),
+        );
       }
     }
     // "+" on a category row (or a brand-new category) starts with one empty row

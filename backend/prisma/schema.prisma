@@ -165,6 +165,28 @@ model MedicinePack {
   @@map("medicine_packs")
 }
 
+// ── Master data (dropdown values) ──────────────────────
+
+/// One dropdown value, e.g. type PAYMENT_TERM, value "Net 30".
+/// Built-in (isSystem) values are ones the code relies on: they can't be
+/// renamed, switched off or deleted.
+model LookupValue {
+  id        Int          @id @default(autoincrement())
+  type      String       @db.VarChar(30)
+  value     String       @db.VarChar(60)
+  /// Lower-cased value, so "Cash" and "cash" can't both exist in a type.
+  valueKey  String       @map("value_key") @db.VarChar(60)
+  sortOrder Int          @default(0) @map("sort_order")
+  isSystem  Boolean      @default(false) @map("is_system")
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@unique([type, valueKey])
+  @@index([type, sortOrder])
+  @@map("lookup_values")
+}
+
 // ── Store ──────────────────────────────────────────────
 
 /// One row (id = 1): the store's own details printed on bills.
@@ -504,7 +526,7 @@ model SalesInvoice {
   doctor         Doctor?     @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   prescriptionNo String?     @map("prescription_no") @db.VarChar(50)
   /// Cash, Card, UPI, Credit.
-  paymentMode    String      @map("payment_mode") @db.VarChar(10)
+  paymentMode    String      @map("payment_mode") @db.VarChar(20)
   paidAmount     Decimal     @default(0) @map("paid_amount") @db.Decimal(12, 2)
   /// Held, Paid, Credit, Cancelled.
   status         String      @db.VarChar(10)

@@ -488,7 +488,7 @@
           <app-wrap-select
             id="itemGst"
             formControlName="gstSlab"
-            [options]="gstOptions"
+            [options]="gstOptions()"
             [placeholder]="'app.placeholder.gst' | translate"
           />
           @if (itemError("gstSlab")) {

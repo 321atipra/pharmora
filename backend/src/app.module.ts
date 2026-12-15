@@ -21,6 +21,7 @@ import { StaffModule } from './staff/staff.module';
 import { StockInModule } from './stock-in/stock-in.module';
 import { StockModule } from './stock/stock.module';
 import { SupplierModule } from './supplier/supplier.module';
+import { LookupModule } from './lookup/lookup.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { SupplierModule } from './supplier/supplier.module';
         process.env.NODE_ENV === 'production' ? '.env.production' : '.env',
     }),
     PrismaModule,
+    LookupModule,
     AuthModule,
     CategoryModule,
     CompositionModule,

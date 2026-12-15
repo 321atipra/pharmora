@@ -17,6 +17,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { API_STATUSES, type ApiStatus } from '../common/status';
+import { IsLookup } from '../lookup/lookup.validator';
 
 export const SCHEDULE_TYPES = ['OTC', 'H', 'H1', 'X'] as const;
 export type ScheduleTypeValue = (typeof SCHEDULE_TYPES)[number];
@@ -33,10 +34,12 @@ export class MedicinePackDto {
   @IsInt()
   packUnitId!: number;
 
-  @ApiProperty({ example: 'Tablet', description: 'Dosage form of this pack.' })
+  @ApiProperty({
+    example: 'Tablet',
+    description: 'Dosage form of this pack; a Medicine Type from Master Data.',
+  })
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(30)
+  @IsLookup('MEDICINE_TYPE')
   medicineType!: string;
 
   @ApiPropertyOptional({ example: '8901234567890' })

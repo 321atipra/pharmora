@@ -16,12 +16,10 @@ import { CommonTableConfig } from '@/core/interface/common-table-config';
 import { FilterField } from '@/core/interface/common-filter-config';
 import { ActionConstant } from '@/core/constrains/action-constant';
 import { SalesService } from '@/core/service/sales.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { SalesInvoice } from '@/core/interface/sales.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
-import {
-  InvoiceStatus,
-  PaymentModeConstant,
-} from '@/core/constrains/sales.constant';
+import { InvoiceStatus } from '@/core/constrains/sales.constant';
 import { ExportAction } from '@/core/constrains/export.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 
@@ -48,6 +46,7 @@ type InvoiceRow = SalesInvoice & {
 })
 export class InvoiceListComponent {
   private readonly service = inject(SalesService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly layoutService = inject(LayoutService);
 
@@ -59,12 +58,8 @@ export class InvoiceListComponent {
     ExportAction.NEW,
   ];
 
-  readonly paymentModeOptions: SelectOption[] = [
-    { label: 'Cash', value: PaymentModeConstant.CASH },
-    { label: 'Card', value: PaymentModeConstant.CARD },
-    { label: 'UPI', value: PaymentModeConstant.UPI },
-    { label: 'Credit', value: PaymentModeConstant.CREDIT },
-  ];
+  readonly paymentModeOptions: SelectOption[] =
+    this.lookupService.filterOptions('SALE_PAYMENT_MODE');
   readonly statusOptions: SelectOption[] = [
     { label: 'Paid', value: InvoiceStatus.PAID },
     { label: 'Credit', value: InvoiceStatus.CREDIT },

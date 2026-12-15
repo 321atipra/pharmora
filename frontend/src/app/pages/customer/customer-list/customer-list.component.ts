@@ -17,11 +17,11 @@ import { ActionConstant } from '@/core/constrains/action-constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { CustomerService } from '@/core/service/customer.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { apiError } from '@/core/service/api.service';
 import { Customer } from '@/core/interface/customer.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
-import { CustomerTypeEnum } from '@/core/constrains/customer.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { NgClass } from '@angular/common';
 
@@ -42,6 +42,7 @@ import { NgClass } from '@angular/common';
 })
 export class CustomerListComponent {
   private readonly service = inject(CustomerService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -53,11 +54,7 @@ export class CustomerListComponent {
   }
 
 
-  readonly typeOptions: SelectOption[] = [
-    { label: 'Walk-in', value: CustomerTypeEnum.WALK_IN },
-    { label: 'Registered', value: CustomerTypeEnum.REGISTERED },
-    { label: 'Credit', value: CustomerTypeEnum.CREDIT },
-  ];
+  readonly typeOptions: SelectOption[] = this.lookupService.filterOptions('CUSTOMER_TYPE');
   readonly statusOptions: SelectOption[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },

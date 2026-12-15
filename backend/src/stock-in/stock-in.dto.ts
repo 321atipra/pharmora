@@ -15,7 +15,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { DATE_RULE } from '../common/rules';
-import { PAYMENT_MODES } from '../supplier/supplier.dto';
+import { IsLookup } from '../lookup/lookup.validator';
 
 export const DISCOUNT_TYPES = ['Percent', 'Amount'];
 export const STOCK_IN_STATUS = { DRAFT: 'Draft', POSTED: 'Posted' } as const;
@@ -164,9 +164,13 @@ export class SaveStockInDto {
   @Min(0)
   additionalCharges?: number;
 
-  @ApiPropertyOptional({ enum: PAYMENT_MODES })
+  @ApiPropertyOptional({
+    example: 'UPI',
+    description: 'A Payment Mode from Master Data.',
+  })
   @IsOptional()
-  @IsIn(PAYMENT_MODES)
+  @IsString()
+  @IsLookup('PAYMENT_MODE')
   paymentMode?: string;
 
   @ApiPropertyOptional()

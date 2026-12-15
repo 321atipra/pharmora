@@ -19,11 +19,11 @@ import { ExportAction } from '@/core/constrains/export.constant';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { SupplierService } from '@/core/service/supplier.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { apiError } from '@/core/service/api.service';
 import { Supplier } from '@/core/interface/supplier.interface';
 import { SelectOption } from '@/core/interface/select-option.interface';
 import { StatusConstant } from '@/core/constrains/table-status-constant.enum';
-import { SupplierPaymentTerm } from '@/core/constrains/supplier.constant';
 import { LayoutService } from '@/layout/service/layout.service';
 import { NgClass } from '@angular/common';
 
@@ -45,6 +45,7 @@ import { NgClass } from '@angular/common';
 })
 export class SupplierListComponent {
   private readonly service = inject(SupplierService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -60,15 +61,7 @@ export class SupplierListComponent {
     ExportAction.NEW,
   ];
 
-  readonly paymentTermOptions: SelectOption[] = [
-    { label: 'Advance', value: SupplierPaymentTerm.ADVANCE },
-    { label: 'COD', value: SupplierPaymentTerm.COD },
-    { label: 'Net 15', value: SupplierPaymentTerm.NET_15 },
-    { label: 'Net 30', value: SupplierPaymentTerm.NET_30 },
-    { label: 'Net 45', value: SupplierPaymentTerm.NET_45 },
-    { label: 'Net 60', value: SupplierPaymentTerm.NET_60 },
-    { label: 'Net 90', value: SupplierPaymentTerm.NET_90 },
-  ];
+  readonly paymentTermOptions: SelectOption[] = this.lookupService.filterOptions('PAYMENT_TERM');
   readonly statusOptions: SelectOption[] = [
     { label: 'Active', value: StatusConstant.ACTIVE },
     { label: 'Inactive', value: StatusConstant.INACTIVE },

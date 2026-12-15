@@ -1,7 +1,8 @@
 export type StaffRole =
   'Admin' | 'Pharmacist' | 'Cashier' | 'Manager' | 'Store Keeper';
 export type StaffStatus = 'Active' | 'Inactive';
-export type StaffGender = 'Male' | 'Female' | 'Other';
+/** A value of the GENDER lookup master ('Male', 'Female', 'Other', …). */
+export type StaffGender = string;
 
 /** An Indian postal address. */
 export interface StaffAddress {

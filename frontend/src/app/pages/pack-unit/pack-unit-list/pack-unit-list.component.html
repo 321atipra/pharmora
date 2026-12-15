@@ -51,7 +51,7 @@
         <app-wrap-select
           id="packType"
           formControlName="packType"
-          [options]="packTypeOptions"
+          [options]="formPackTypeOptions"
           [placeholder]="'app.placeholder.pack.type' | translate"
         />
         @if (hasError("packType")) {
@@ -88,7 +88,7 @@
         <app-wrap-select
           id="baseUnit"
           formControlName="baseUnit"
-          [options]="baseUnitOptions"
+          [options]="formBaseUnitOptions"
           [placeholder]="'app.placeholder.base.unit' | translate"
         />
         @if (hasError("baseUnit")) {

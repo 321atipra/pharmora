@@ -44,6 +44,7 @@ import { AppDialogService } from '@/core/service/app-dialog.service';
 import { apiError } from '@/core/service/api.service';
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { MedicineService } from '@/core/service/medicine.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
 import {
   packUnitLabel,
@@ -126,6 +127,7 @@ export class PurchaseFormComponent implements OnInit {
   private readonly appDialogService = inject(AppDialogService);
   private readonly medicineService = inject(MedicineService);
   private readonly packUnitService = inject(PackUnitService);
+  private readonly lookupService = inject(LookupService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
@@ -137,13 +139,8 @@ export class PurchaseFormComponent implements OnInit {
   editId: number | null = null;
   readonly status = signal<POStatus | null>(null);
 
-  readonly gstOptions: SelectOption<number | string>[] = [
-    { label: '0%', value: 0 },
-    { label: '5%', value: 5 },
-    { label: '12%', value: 12 },
-    { label: '18%', value: 18 },
-    { label: '28%', value: 28 },
-  ];
+  /** GST slabs from the lookup master (+ the item's current rate, if since deactivated). */
+  readonly gstOptions = signal<SelectOption<number | string>[]>(this.lookupService.gstOptions(12));
 
   /** BR-PUR-02 — only Active suppliers with GSTIN + Drug License populated. */
   readonly supplierOptions: SelectOption<number | string>[] =
@@ -361,6 +358,14 @@ export class PurchaseFormComponent implements OnInit {
   readonly itemPackOptions = signal<SelectOption<number | string>[]>([]);
 
   constructor() {
+    // keep the item's rate in the GST list even when it is no longer an active slab
+    this.itemForm
+      .get('gstSlab')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((gst: number | string | null) =>
+        this.gstOptions.set(this.lookupService.gstOptions(gst)),
+      );
+
     // medicine → its pack sizes (picked when there is only one) and its GST slab
     this.itemForm
       .get('medicineId')

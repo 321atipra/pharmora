@@ -25,11 +25,10 @@ import { WrapSelectComponent } from '@/core/shared/wrap-select/wrap-select.compo
 import { ConfirmDialogComponent } from '@/core/shared/confirm-dialog/confirm-dialog.component';
 import { AppDialogService } from '@/core/service/app-dialog.service';
 import { PackUnitService } from '@/core/service/pack-unit.service';
+import { LookupService } from '@/core/service/lookup.service';
 import { apiError } from '@/core/service/api.service';
 import {
-  BASE_UNITS,
   CreatePackUnitRequest,
-  PACK_TYPES,
   PackUnit,
   packUnitLabel,
 } from '@/core/interface/pack-unit.interface';
@@ -70,6 +69,7 @@ interface PackUnitRow extends PackUnit {
 })
 export class PackUnitListComponent {
   private readonly service = inject(PackUnitService);
+  private readonly lookupService = inject(LookupService);
   private readonly fb = inject(FormBuilder);
   private readonly appDialogService = inject(AppDialogService);
   private readonly messageService = inject(MessageService);
@@ -82,14 +82,11 @@ export class PackUnitListComponent {
 
   readonly buttons = [ExportAction.NEW];
 
-  readonly packTypeOptions: SelectOption<string | number>[] = PACK_TYPES.map((t) => ({
-    label: t,
-    value: t,
-  }));
-  readonly baseUnitOptions: SelectOption<string | number>[] = BASE_UNITS.map((u) => ({
-    label: u,
-    value: u,
-  }));
+  /** Filter choices: every pack type / base unit in the lookup master. */
+  readonly packTypeOptions: SelectOption<string | number>[] =
+    this.lookupService.filterOptions('PACK_TYPE');
+  readonly baseUnitOptions: SelectOption<string | number>[] =
+    this.lookupService.filterOptions('BASE_UNIT');
 
   filters: Record<string, unknown> = { packType: null, baseUnit: null };
   readonly FILTER_FIELDS: FilterField[] = [
@@ -140,6 +137,9 @@ export class PackUnitListComponent {
 
   // ── Add / Edit popup ─────────────────────────────────────
   readonly dialogOpen = signal(false);
+  /** Popup choices: active values (+ the edited pack size's own, if since deactivated). */
+  formPackTypeOptions: SelectOption<string | number>[] = [];
+  formBaseUnitOptions: SelectOption<string | number>[] = [];
   editId: number | null = null;
   submitted = false;
   readonly saving = signal(false);
@@ -164,6 +164,8 @@ export class PackUnitListComponent {
 
   openDialog(unit?: PackUnit): void {
     this.editId = unit?.id ?? null;
+    this.formPackTypeOptions = this.lookupService.optionsWith('PACK_TYPE', unit?.packType);
+    this.formBaseUnitOptions = this.lookupService.optionsWith('BASE_UNIT', unit?.baseUnit);
     this.submitted = false;
     this.form.reset({
       packType: unit?.packType ?? null,

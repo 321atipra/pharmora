@@ -7,6 +7,7 @@ import { CompositionService } from './composition.service';
 import { CustomerService } from './customer.service';
 import { DoctorService } from './doctor.service';
 import { InventoryService } from './inventory.service';
+import { LookupService } from './lookup.service';
 import { MedicineService } from './medicine.service';
 import { NotificationService } from './notification.service';
 import { PackUnitService } from './pack-unit.service';
@@ -31,6 +32,7 @@ export interface Loadable {
  */
 const registry = () => ({
   settings: SettingsService,
+  lookup: LookupService,
   packUnit: PackUnitService,
   composition: CompositionService,
   category: CategoryService,
