@@ -1,0 +1,10 @@
+{
+  // Playwright tests run in Node, not the browser: give them Node's types.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts", "../playwright.config.ts"]
+}

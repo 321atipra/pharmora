@@ -58,3 +58,32 @@ export async function firstId(
   const { body } = await apiGet<{ id: number }[]>(request, path);
   return Array.isArray(body) ? body[0]?.id : undefined;
 }
+
+/** POST / DELETE an API path as the admin user (for setting up and cleaning up). */
+export async function apiSend<T = unknown>(
+  request: APIRequestContext,
+  method: 'post' | 'delete',
+  path: string,
+  data?: unknown,
+): Promise<{ status: number; body: T }> {
+  const res = await request[method](`${API_URL}/${path}`, {
+    headers: { Authorization: `Bearer ${await apiToken(request)}` },
+    data,
+  });
+  const text = await res.text();
+  return { status: res.status(), body: (text ? JSON.parse(text) : null) as T };
+}
+
+/** Picks an option in a dropdown (PrimeNG select) by the select's id. */
+export async function pickOption(page: Page, selectId: string, option: string | RegExp): Promise<void> {
+  await page.locator(`p-select#${selectId}`).click();
+  await page.getByRole('option', { name: option }).first().click();
+}
+
+/** The text of the newest toast message. */
+export function toast(page: Page) {
+  return page.locator('.p-toast-message').last();
+}
+
+/** A unique number for test data, e.g. "482913". */
+export const stamp = (): string => Date.now().toString().slice(-6);

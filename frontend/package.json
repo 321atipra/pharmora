@@ -41,6 +41,7 @@
     "@angular/compiler-cli": "^19.2.0",
     "@playwright/test": "^1.66.0",
     "@types/jasmine": "~5.1.0",
+    "@types/node": "^26.1.1",
     "angular-eslint": "^19.4.0",
     "autoprefixer": "^10.5.2",
     "eslint": "^9.18.0",
